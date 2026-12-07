@@ -55,6 +55,8 @@ React Query não é usado (o Apollo Client já faz cache).
 ### 2.2 Versões e gerenciador
 Fixar a versão LTS do Node em `.nvmrc` e em `engines` de cada `package.json`. Gerenciador único: **npm**, com `package-lock.json` versionado. Versões das bibliotecas travadas pelo lockfile. **Fixar na F0/F1/F5:** `graphql@16` (o Apollo Server 5 e o TypeGraphQL exigem a v16; a v17 quebra a instalação), `class-validator` e `graphql-scalars` (peers do TypeGraphQL, que ainda é pré-lançamento 2.0.0-rc), uma versão **estável** do Prisma (não usar pré-lançamento), `rxjs` (peer do Apollo Client), Tailwind v4. Antes de travar o lockfile, conferir `npm info <pacote> peerDependencies` e rodar `npm ci` limpo.
 
+**Módulos:** o backend usa **CommonJS** (sem `"type": "module"`; `module: commonjs` no `tsconfig`), para não exigir extensão `.js` nos imports e reduzir atrito com decoradores e Prisma. O frontend usa ESM (padrão do Vite).
+
 ### 2.3 Variáveis de ambiente [E]
 Carregadas com **dotenv**; `.env` fora do git; `.env.example` versionado, com todas as chaves e sem valores secretos.
 
