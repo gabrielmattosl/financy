@@ -1,0 +1,80 @@
+# AGENTS.md — Financy
+
+Regras fixas para qualquer agente de código neste repositório. Caminhos sempre relativos à raiz do projeto. Sem segredos e sem caminhos locais neste arquivo.
+
+## Início de toda sessão (nesta ordem)
+1. Ler `docs/FSD.md` e `docs/DESIGN.md` (especificação e visual).
+2. Ler `docs/PLANO.md`, `docs/STATUS.md` e `docs/ERROS.md`.
+3. Ler o brief da tarefa em `docs/fases/<tarefa>-brief.md`.
+4. Declarar em uma frase qual tarefa vai fazer e em qual branch. Aguardar confirmação do usuário antes de escrever código.
+
+## Fim de toda sessão
+1. Rodar `lint`, `typecheck`, `test` e `build` dos projetos tocados e colar a saída em `docs/fases/<tarefa>-resultado.md`.
+2. Atualizar `docs/STATUS.md` (branch, estado, próximo passo).
+3. Registrar erros e soluções em `docs/ERROS.md` (rótulos `[spec]` se o FSD estiver errado ou ambíguo, `[design]` se o DESIGN faltar algo).
+4. Commitar e parar. Quem abre o PR é o usuário.
+
+## Git
+- Nunca commitar na `main`. Cada tarefa tem sua branch a partir da `main`: `feat/…`, `fix/…`, `test/…`, `docs/…`, `chore/…`, `refactor/…`.
+- Commits em Conventional Commits, em português, um por unidade coesa: `feat(auth): cadastro e login com JWT`.
+- Proibido: `--no-verify`, `git push --force`, reescrever histórico publicado, alterar a proteção da `main`.
+- A branch `extras` nunca entra na `main` antes do envio do desafio.
+
+## Escopo
+- Fazer só o que está no brief. O que for além vira nota em `docs/fases/<tarefa>-resultado.md`, não código.
+- Não alterar `docs/FSD.md`, `docs/DESIGN.md`, `docs/PRD.md` nem `docs/DECISOES_TECNICAS.md`. Se achar falha neles, registrar em `docs/ERROS.md` e parar naquele ponto.
+- Em conflito entre o FSD e o enunciado do desafio, vale o enunciado: parar e registrar.
+- Não implementar nada da seção 13 do FSD ("Recursos não incluídos").
+- Não adicionar dependência sem necessidade; conferir `npm info <pacote> peerDependencies` antes.
+
+## Segurança (obrigatório; detalhes na seção 10 do FSD)
+- Nunca ler, editar nem commitar arquivos `.env`. Só o `.env.example` é versionado.
+- Nenhum SQL por concatenação ou interpolação; somente o Prisma Client (SQL bruto só com parâmetros).
+- Todo service recebe `userId` do contexto e filtra por ele; o dono nunca vem do cliente.
+- Senha só com hash; nunca em resposta, log ou teste. Token nunca no banco nem no log.
+- Proibido `dangerouslySetInnerHTML`, `eval` e `innerHTML` no front.
+- Todo botão de ação fica desativado com indicador de carregamento enquanto a ação roda.
+
+## Checagem por tipo de arquivo
+Ao criar ou alterar um arquivo, conferir a lista do tipo dele antes de commitar. Se algum item não puder ser cumprido, registrar em `docs/ERROS.md` e avisar no resultado.
+
+**Resolver (`backend/src/modules/*/*.resolver.ts`)**
+- [ ] Só valida a entrada com o schema Zod do módulo e chama o service; nenhuma regra de negócio, nenhum Prisma.
+- [ ] Tipos explícitos em todo decorador (`@Field(() => String)`, `@Arg('id', () => ID)`).
+- [ ] Operação protegida chama o guarda de autenticação; só `register` e `login` são públicas.
+- [ ] Passa o `userId` do contexto ao service; nunca usa um dono vindo da entrada.
+
+**Service (`backend/src/modules/*/*.service.ts`)**
+- [ ] É o único lugar que usa o Prisma Client; sem SQL concatenado.
+- [ ] Todo método recebe `userId` e filtra por ele em leitura, atualização e exclusão.
+- [ ] Recurso inexistente ou de outra pessoa lança `NOT_FOUND`; título duplicado vira `CATEGORY_DUPLICATE`.
+- [ ] Soma vazia vira `0` (`?? 0`); dinheiro sempre em centavos inteiros; datas só como texto `YYYY-MM-DD` na saída.
+- [ ] Não loga senha, token nem e-mail completo.
+
+**Contexto, middlewares e erros (`context.ts`, `app.ts`, `format-error.ts`)**
+- [ ] Token ausente, inválido ou expirado resulta em usuário não autenticado, sem detalhe na resposta.
+- [ ] Erro inesperado vira `INTERNAL` com mensagem genérica; os detalhes só vão para o log.
+- [ ] `helmet`, `cors` e limite de corpo mantidos; nada de credenciais no CORS.
+
+**Prisma e migrações (`backend/prisma/`)**
+- [ ] Mudança de esquema gera uma nova migração; nunca editar migração já aplicada.
+- [ ] Índices e constraints conforme a seção 4 do FSD.
+
+**Teste (`backend/tests/`, `frontend/src/**/*.test.*`)**
+- [ ] Banco SQLite próprio e temporário; `NODE_ENV=test` e segredo de teste fixo; nunca o banco de desenvolvimento nem o `.env`.
+- [ ] Backend: caso de acesso cruzado entre dois usuários em toda operação de categoria e transação.
+
+**Componente, página e modal do front**
+- [ ] Cores, fontes, raios e ícones só do `docs/DESIGN.md`; tokens do Tailwind, sem valor solto.
+- [ ] Botão de ação com `disabled` e indicador de carregamento durante a ação.
+- [ ] Texto de usuário renderizado como texto; sem `dangerouslySetInnerHTML`, `eval` ou `innerHTML`.
+- [ ] Estados de carregando, vazio e erro tratados; mensagens da seção 6.2 do FSD.
+- [ ] Moeda e data só pelas funções de `lib/format.ts`; nunca `new Date` sobre texto `YYYY-MM-DD`.
+- [ ] Mutação refaz as consultas `categories`, `transactions` e `dashboard`.
+
+## Outros agentes
+Não invocar nenhum outro agente ou CLI de IA (claude, hermes, codex, gemini, agy). Se achar que precisa de revisão ou ajuda, escrever no resultado da tarefa e parar.
+
+## Comandos
+Backend (`backend/`): `npm ci`, `npm run dev`, `npm test`, `npm run lint`, `npm run typecheck`, `npm run build`, `npm run db:migrate`, `npm run db:deploy`, `npm run schema:emit`.
+Frontend (`frontend/`): `npm ci`, `npm run dev`, `npm test`, `npm run lint`, `npm run typecheck`, `npm run build`, `npm run codegen`.
