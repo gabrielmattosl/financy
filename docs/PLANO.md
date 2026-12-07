@@ -5,7 +5,7 @@ Roteiro de fases. Cada fase se divide em branches pequenas (uma tarefa, um PR). 
 | Fase | Entrega | Branches sugeridas |
 |---|---|---|
 | F0 | Estrutura inicial: repo, `.gitignore`, `.nvmrc`, `AGENTS.md`, docs, CI base, README esqueleto | `chore/estrutura-inicial`, `chore/ci-base` |
-| F1 | Backend base: env (Zod/dotenv), Prisma + migração, Express + Apollo, helmet/cors, `/health`, logger, format-error | `feat/backend-base`, `feat/env-validacao`, `feat/prisma-schema` |
+| F1 | Backend base: env (Zod/dotenv), Prisma + migração, Express + Apollo, helmet/cors, `/health`, logger, format-error | `chore/backend-tooling`, `feat/env-validacao`, `feat/backend-servidor`, `feat/prisma-schema`, `feat/apollo-base` |
 | F2 | Autenticação | `feat/auth-cadastro-login`, `feat/auth-contexto`, `feat/perfil-nome` |
 | F3 | Categorias | `feat/categorias-crud`, `feat/categorias-overview` |
 | F4 | Transações e Dashboard | `feat/transacoes-crud`, `feat/transacoes-filtros-paginacao`, `feat/dashboard` |
