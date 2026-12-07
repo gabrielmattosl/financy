@@ -1,0 +1,36 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [backend, frontend]
+    defaults:
+      run:
+        working-directory: ${{ matrix.project }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: ${{ matrix.project }}/package-lock.json
+      - run: npm ci
+      - run: npm run lint --if-present
+      - run: npm run typecheck --if-present
+      - run: npm test --if-present
+      - run: npm run build --if-present
+      - name: Auditoria de dependências (apenas aviso)
+        run: npm audit --omit=dev || true
+      - name: Esquema GraphQL atualizado (backend)
+        if: matrix.project == 'backend'
+        run: |
+          if npm run | grep -q "schema:emit"; then
+            npm run schema:emit
+            git diff --exit-code schema.graphql
+          fi
