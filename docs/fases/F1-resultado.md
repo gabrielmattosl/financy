@@ -11,6 +11,7 @@
   - `backend/.prettierignore`
   - `backend/vitest.config.ts`
   - `backend/src/server.ts`
+  - `backend/tests/tsconfig.json`
   - `backend/tests/unit/smoke.test.ts`
   - `docs/fases/F1-resultado.md`
   - `docs/STATUS.md`
