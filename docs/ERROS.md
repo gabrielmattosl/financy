@@ -1,6 +1,7 @@
 # ERROS — Financy
 
-Memória de erros. Ler antes de começar uma tarefa para não repetir. Rótulos: `[spec]` falha ou ambiguidade no FSD, `[design]` falta algo no DESIGN, `[ambiente]`, `[código]`.
+Memória de erros. Ler antes de começar uma tarefa para não repetir. Rótulos: `[spec]` falha ou ambiguidade no FSD, `[design]` falta algo no DESIGN, `[ambiente]`, `[código]`, `[processo]`.
 
 | Data | Rótulo | Tarefa | Erro | Causa | Solução |
 |---|---|---|---|---|---|
+| 2026-12-07 | `[processo]` | F1.3 | `docs/STATUS.md` ficou desatualizado depois do merge das tarefas F1.1 e F1.2 | O `STATUS.md` era atualizado ao fim da sessão, antes de o PR existir e ser mesclado | Adicionado passo em `AGENTS.md` ("Início de toda sessão") para conferir `git log main` e atualizar em `docs/STATUS.md` as tarefas já mescladas com estado "concluída" e número do PR |

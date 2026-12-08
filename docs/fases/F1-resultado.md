@@ -136,3 +136,78 @@ npm notice run tsc -p tsconfig.json
 ### Dúvidas, itens fora do brief e riscos
 - Em `NODE_ENV=test`, `env` usa inicialização lazy via `Proxy` e `loadEnv()` não chama `dotenv.config()`, garantindo que importar `parseEnv` em testes unitários nunca leia `.env` nem encerre o Vitest com `process.exit(1)`. Fora de `test` (`development`, `production` ou omitido), `env` executa `loadEnv()` imediatamente no import (fail-fast conforme FSD 2.3).
 - `CORS_ORIGIN` foi normalizado como `string[]` (`[]` = qualquer origem; lista separada por vírgula com trim), pronto para consumo direto pelo middleware `cors` na Tarefa 3 (`feat/backend-servidor`).
+
+
+---
+
+## Tarefa 3 — `feat/backend-servidor`
+- Branch: `feat/backend-servidor` (criada a partir da `main` em `b8bf75f`)
+- Arquivos criados ou alterados:
+  - `backend/package.json`
+  - `backend/package-lock.json`
+  - `backend/src/lib/logger.ts`
+  - `backend/src/app.ts`
+  - `backend/src/server.ts`
+  - `backend/tests/unit/smoke.test.ts`
+  - `backend/tests/unit/logger.test.ts`
+  - `backend/tests/integration/app.test.ts`
+  - `AGENTS.md`
+  - `docs/STATUS.md`
+  - `docs/ERROS.md`
+  - `docs/fases/F1-resultado.md`
+- O que foi feito:
+  - Criado `backend/src/lib/logger.ts` conforme FSD 10.2, emitindo uma linha JSON por evento na saída padrão (`{ level, time, event, ... }`) sem dependência externa e protegendo os campos fixos contra sobrescrita por metadados.
+  - Criado `backend/src/app.ts` com fábrica `createApp({ nodeEnv, corsOrigin })` usando Express 5, `helmet` (CSP desligado fora de `production` e ativo em `production`), `cors` conforme FSD 10.1 #9 (`origin` vindo de `CORS_ORIGIN` ou `*` quando vazio, métodos `GET`, `POST`, `OPTIONS`, cabeçalhos no padrão do pacote, `credentials: false`), `express.json({ limit: '100kb' })` e rota `GET /health` respondendo `200` com `{ status: 'ok' }`.
+  - Atualizado `backend/src/server.ts` com `import 'reflect-metadata'` e `import { env } from './env'` primeiro, subindo o servidor na porta `env.PORT`, logando `server.started` e tratando `unhandledRejection`, `uncaughtException` e erros do servidor logando `error.unhandled` e encerrando com código 1.
+  - Atualizado `backend/tests/unit/smoke.test.ts` para não importar `server.ts` (que agora inicia o servidor HTTP).
+  - Criados 2 testes unitários em `backend/tests/unit/logger.test.ts` e 7 testes de integração com `supertest` em `backend/tests/integration/app.test.ts` cobrindo `GET /health`, cabeçalhos do `helmet` (com e sem CSP), cabeçalhos e preflight de `cors` (origem aberta e lista restrita, sem credenciais) e limite de corpo JSON de 100 kb (`413`).
+  - Validado manualmente que `npm run dev` sobe na porta configurada, loga `server.started` em JSON e responde `200 {"status":"ok"}` em `GET /health`.
+  - Aplicados os 3 ajustes de processo/documentação solicitados: atualização de F1.1 (PR #3) e F1.2 (PR #4) em `docs/STATUS.md`, inclusão do passo de conferência do `git log main` em `AGENTS.md` e registro do rótulo `[processo]` e ocorrência em `docs/ERROS.md`.
+
+### Versões escolhidas na Tarefa 3 (conferidas via `npm info dist-tags` e `peerDependencies`)
+| Pacote | Versão em `package.json` | Motivo |
+|---|---|---|
+| `express` | `^5.3.0` | `latest` estável da linha Express 5 (sem `peerDependencies`), conforme FSD 2.1 |
+| `helmet` | `^8.3.0` | `latest` estável (sem `peerDependencies`; já inclui tipos TS), conforme FSD 10.1 #9 |
+| `cors` | `^2.8.6` | `latest` estável (sem `peerDependencies`), conforme FSD 10.1 #9 |
+| `reflect-metadata` | `^0.2.2` | `latest` estável (sem `peerDependencies`), exigido no topo de `server.ts` para TypeGraphQL (FSD 3.2) |
+| `supertest` | `^7.3.2` | `latest` estável (devDependency), para testes HTTP do Express |
+| `@types/express` | `^5.0.6` | `latest` estável alinhado ao Express 5 |
+| `@types/cors` | `^2.8.19` | `latest` estável alinhado ao `cors@2.8.6` |
+| `@types/supertest` | `^7.2.1` | `latest` estável alinhado ao `supertest@7.x` |
+
+### Saída de `npm ci && npm run lint && npm run typecheck && npm test && npm run build`
+```text
+added 252 packages in 2s
+
+82 packages are looking for funding
+  run `npm fund` for details
+npm warn install-scripts 2 packages had install scripts blocked because they are not covered by allowScripts:
+npm warn install-scripts   @swc/core@1.16.30 (postinstall: node postinstall.js)
+npm warn install-scripts   esbuild@0.28.2 (postinstall: node install.js)
+npm warn install-scripts
+npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
+npm notice run financy-backend@0.0.0 lint
+npm notice run eslint .
+npm notice run financy-backend@0.0.0 typecheck
+npm notice run tsc --noEmit && tsc -p tests/tsconfig.json --noEmit
+npm notice run financy-backend@0.0.0 test
+npm notice run cross-env NODE_ENV=test vitest run
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 <repo>/backend
+
+
+ Test Files  4 passed (4)
+      Tests  21 passed (21)
+   Start at  22:54:50
+   Duration  351ms (transform 46%, import 37%, tests 14%, worker 3%)
+
+npm notice run financy-backend@0.0.0 build
+npm notice run tsc -p tsconfig.json
+```
+
+### Dúvidas, itens fora do brief e riscos
+- A rota `/graphql` e o Apollo Server 5 entram na Tarefa 5 (`feat/apollo-base`), usando a instância de `createApp()` criada nesta tarefa.

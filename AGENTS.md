@@ -5,8 +5,9 @@ Regras fixas para qualquer agente de código neste repositório. Caminhos sempre
 ## Início de toda sessão (nesta ordem)
 1. Ler `docs/FSD.md` e `docs/DESIGN.md` (especificação e visual).
 2. Ler `docs/PLANO.md`, `docs/STATUS.md` e `docs/ERROS.md`.
-3. Ler o brief da tarefa em `docs/fases/<tarefa>-brief.md`.
-4. Declarar em uma frase qual tarefa vai fazer e em qual branch. Aguardar confirmação do usuário antes de escrever código.
+3. Conferir `git log main` e atualizar em `docs/STATUS.md` as tarefas já mescladas (estado "concluída" e número do PR).
+4. Ler o brief da tarefa em `docs/fases/<tarefa>-brief.md`.
+5. Declarar em uma frase qual tarefa vai fazer e em qual branch. Aguardar confirmação do usuário antes de escrever código.
 
 ## Fim de toda sessão
 1. Rodar `lint`, `typecheck`, `test` e `build` dos projetos tocados e colar a saída em `docs/fases/<tarefa>-resultado.md`.
