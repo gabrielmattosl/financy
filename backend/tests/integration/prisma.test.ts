@@ -41,13 +41,19 @@ function createCategory(prisma: PrismaClient, userId: string, overrides: Categor
   });
 }
 
-async function captureRejectedError(action: () => Promise<unknown>): Promise<unknown> {
+async function captureKnownRequestError(
+  action: () => Promise<unknown>,
+): Promise<Prisma.PrismaClientKnownRequestError> {
   try {
     await action();
   } catch (error) {
-    return error;
+    if (error instanceof Prisma.PrismaClientKnownRequestError) {
+      return error;
+    }
+    throw error;
   }
-  return undefined;
+
+  throw new Error('esperava um erro do Prisma, mas a operação foi concluída');
 }
 
 describe('prisma schema e migração inicial', () => {
@@ -86,7 +92,7 @@ describe('prisma schema e migração inicial', () => {
     });
     await createCategory(prisma, user.id);
 
-    const error = await captureRejectedError(() =>
+    const error = await captureKnownRequestError(() =>
       createCategory(prisma, user.id, {
         title: 'ALIMENTAÇÃO',
         titleKey: 'alimentação',
@@ -94,11 +100,8 @@ describe('prisma schema e migração inicial', () => {
       }),
     );
 
-    expect(error).toBeInstanceOf(Prisma.PrismaClientKnownRequestError);
-    if (error instanceof Prisma.PrismaClientKnownRequestError) {
-      expect(error.code).toBe('P2002');
-      expect(error.meta?.target).toEqual(['userId', 'titleKey']);
-    }
+    expect(error.code).toBe('P2002');
+    expect(error.meta?.target).toEqual(['userId', 'titleKey']);
   });
 
   it('deixa categoryId nulo na transação ao excluir a categoria', async () => {
@@ -159,11 +162,10 @@ describe('prisma schema e migração inicial', () => {
     testDb = createTestDatabase();
     const { prisma } = testDb;
 
-    const error = await captureRejectedError(() => createCategory(prisma, 'usuario-inexistente'));
+    const error = await captureKnownRequestError(() =>
+      createCategory(prisma, 'usuario-inexistente'),
+    );
 
-    expect(error).toBeInstanceOf(Prisma.PrismaClientKnownRequestError);
-    if (error instanceof Prisma.PrismaClientKnownRequestError) {
-      expect(error.code).toBe('P2003');
-    }
+    expect(error.code).toBe('P2003');
   });
 });
