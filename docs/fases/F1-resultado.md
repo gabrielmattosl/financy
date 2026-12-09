@@ -422,3 +422,138 @@ All migrations have been successfully applied.
 ### Dúvidas, itens fora do brief e riscos
 - Adicionado `"postinstall": "prisma generate"` em `backend/package.json` porque no npm 12 os scripts `postinstall` de dependências (`@prisma/client` e `@prisma/engines`) são bloqueados por padrão via `allowScripts`; com o `postinstall` no pacote do backend, `npm ci` no CI e no ambiente do corretor gera o Prisma Client automaticamente antes de `typecheck`, `test` e `build`.
 - `npm audit` reportou 4 vulnerabilidades de severidade alta em dependências transitivas do CLI `prisma` (`devDependency`); `npm audit --omit=dev` (produção, usado no CI como aviso) permanece limpo.
+
+
+---
+
+## Tarefa 5 — `feat/apollo-base`
+- Branch: `feat/apollo-base` (criada a partir da `main` em `46b8ab2`)
+- Arquivos criados ou alterados:
+  - `backend/package.json`
+  - `backend/package-lock.json`
+  - `backend/.prettierignore`
+  - `backend/schema.graphql`
+  - `backend/src/app.ts`
+  - `backend/src/server.ts`
+  - `backend/src/context.ts`
+  - `backend/src/lib/errors.ts`
+  - `backend/src/graphql/ping.resolver.ts`
+  - `backend/src/graphql/schema.ts`
+  - `backend/src/graphql/emit-schema.ts`
+  - `backend/src/graphql/format-error.ts`
+  - `backend/src/graphql/validation-rules.ts`
+  - `backend/tests/unit/context.test.ts`
+  - `backend/tests/unit/format-error.test.ts`
+  - `backend/tests/unit/validation-rules.test.ts`
+  - `backend/tests/integration/graphql.test.ts`
+  - `docs/PLANO.md`
+  - `docs/STATUS.md`
+  - `docs/fases/F1-resultado.md`
+- O que foi feito:
+  - **Vermelho (`test`)**: criados 4 arquivos de teste cobrindo extração de Bearer em `context.ts`, formatação de erros em `format-error.ts` com helper tipado (verificando `extensions.code` exato `VALIDATION`, `INTERNAL` e códigos conhecidos, além de garantir que erros inesperados não vazam mensagem original, stack nem nome de tabela), regra de profundidade máxima 8 (`validation-rules.ts`: profundidade 8 passa, profundidade 9 é recusada, inclusive com fragmentos nomeados e inline) e integração HTTP em `POST /graphql` (`{ ping }`, erros `VALIDATION` e `INTERNAL`, profundidade 8 vs. 9, introspecção e Sandbox ligados fora de `production` e desligados em `production`); confirmada falha das 4 novas suítes antes da implementação.
+  - **Verde (`feat`)**:
+    - Instalados `@apollo/server@^5.5.4`, `@as-integrations/express5@^1.1.2`, `class-validator@^0.15.1`, `graphql-scalars@^1.26.0`, `graphql@16.15.0` (exato) e `type-graphql@2.0.0-rc.3` (exato).
+    - Criado `backend/src/lib/errors.ts` com `ERROR_CODES`, `AppError`, `INTERNAL_ERROR_MESSAGE` e `INVALID_QUERY_MESSAGE` conforme FSD 5.6 e 6.2.
+    - Criado `backend/src/context.ts` extraindo `Authorization: Bearer <token>` sem verificar ainda (verificação entra na F2).
+    - Criado `backend/src/graphql/format-error.ts` preservando erros conhecidos (`AppError`), mapeando erros do próprio GraphQL/Apollo (`BAD_REQUEST`, `BAD_USER_INPUT`, `GRAPHQL_VALIDATION_FAILED`, `GRAPHQL_PARSE_FAILED`, `OPERATION_RESOLUTION_FAILURE`) para `VALIDATION` (`"Consulta inválida."`) e convertendo qualquer erro inesperado para `INTERNAL` com mensagem genérica, logando `error.unhandled`.
+    - Criado `backend/src/graphql/validation-rules.ts` com `createMaxDepthRule(8)` sobre o AST (incluindo fragmentos nomeados e inline).
+    - Criados `backend/src/graphql/ping.resolver.ts` (com comentário `TEMPORÁRIO F2`), `backend/src/graphql/schema.ts` e `backend/src/graphql/emit-schema.ts` (sem importar `src/env.ts`).
+    - Adicionado script `schema:emit` em `backend/package.json` usando `cross-env NODE_ENV=test tsx src/graphql/emit-schema.ts`, gerado `backend/schema.graphql` e adicionado `schema.graphql` em `backend/.prettierignore` por ser arquivo gerado pelo TypeGraphQL.
+    - Montado Apollo Server 5 em `/graphql` em `backend/src/app.ts` (`createAppWithGraphQL`) com `@as-integrations/express5`, `introspection` e Apollo Sandbox ativos apenas fora de `production`, `csrfPrevention: true`, `allowBatchedHttpRequests: false`, `includeStacktraceInErrorResponses: false`, e atualizado `backend/src/server.ts`.
+  - **Refatorar (`refactor`)**: sem alterar nenhum arquivo de teste e mantendo os 57 testes verdes, foram extraídas funções puras pequenas e constantes nomeadas:
+    - `backend/src/graphql/validation-rules.ts`: extraídas `collectFragments` e `measureSelectionDepth`, eliminando mutação (`let maxDepth`) com `Math.max(currentDepth, ...depths)` e guard clauses por tipo de nó.
+    - `backend/src/graphql/format-error.ts`: extraídas `formatAppError`, `isGraphQLValidationError` e `toError` para deixar `formatGraphQLError` curto e declarativo.
+    - `backend/src/app.ts`: extraídas `buildLandingPagePlugin` e `createApolloServer` para separar a configuração do Apollo da montagem do middleware no Express.
+    - `backend/src/context.ts`: extraídas constantes nomeadas `BEARER_TOKEN_PARTS` e `WHITESPACE_SEPARATOR`.
+
+### Versões escolhidas na Tarefa 5 (conferidas via `npm info dist-tags` e `peerDependencies`)
+| Pacote | Versão em `package.json` | Motivo |
+|---|---|---|
+| `@apollo/server` | `^5.5.4` | `latest` estável da v5; peer `graphql: ^16.11.0` |
+| `@as-integrations/express5` | `^1.1.2` | `latest` estável; peers `express: ^5.0.0` e `@apollo/server: ^4.0.0 \|\| ^5.0.0` |
+| `graphql` | `16.15.0` | Fixada (`--save-exact`) em `latest-16` estável; `latest` já é `17.1.0`, que quebra Apollo Server 5 e TypeGraphQL |
+| `type-graphql` | `2.0.0-rc.3` | Fixada (`--save-exact`) na tag `latest` da linha `2.0.0-rc` (única v2 disponível); peers `graphql: ^16.12.0`, `class-validator: >=0.14.3`, `graphql-scalars: ^1.25.0` |
+| `class-validator` | `^0.15.1` | `latest` estável; satisfaz peer `>=0.14.3` do `type-graphql` |
+| `graphql-scalars` | `^1.26.0` | Última estável da linha `^1.25.0`; satisfaz peer `^1.25.0` do `type-graphql` (evitando `2.0.1` que conflita com o peer) |
+
+### Saída de `npm run schema:emit` sem variáveis de ambiente e conferência de diff
+```text
+$ env -i PATH="$PATH" npm --prefix backend run schema:emit && git diff --exit-code backend/schema.graphql
+npm notice run financy-backend@0.0.0 schema:emit
+npm notice run cross-env NODE_ENV=test tsx src/graphql/emit-schema.ts
+(exit code 0)
+```
+
+### Saída de `npm ci` (em `backend/`)
+```text
+npm warn deprecated lodash.get@4.4.2: This package is deprecated. Use the optional chaining (?.) operator instead.
+npm notice run financy-backend@0.0.0 postinstall
+npm notice run prisma generate
+Prisma schema loaded from prisma/schema.prisma
+
+✔ Generated Prisma Client (v6.19.3) to ./node_modules/@prisma/client in 51ms
+
+added 360 packages in 8s
+
+99 packages are looking for funding
+  run `npm fund` for details
+npm warn install-scripts 6 packages had install scripts blocked because they are not covered by allowScripts:
+npm warn install-scripts   @apollo/protobufjs@1.2.8 (postinstall: node scripts/postinstall)
+npm warn install-scripts   @prisma/client@6.19.3 (postinstall: node scripts/postinstall.js)
+npm warn install-scripts   @prisma/engines@6.19.3 (postinstall: node scripts/postinstall.js)
+npm warn install-scripts   @swc/core@1.16.30 (postinstall: node postinstall.js)
+npm warn install-scripts   esbuild@0.28.2 (postinstall: node install.js)
+npm warn install-scripts   prisma@6.19.3 (preinstall: node scripts/preinstall-entry.js)
+```
+
+### Saída de `npm run lint && npm run typecheck && npm test && npm run build` (em `backend/`)
+```text
+npm notice run financy-backend@0.0.0 lint
+npm notice run eslint .
+npm notice run financy-backend@0.0.0 typecheck
+npm notice run tsc --noEmit && tsc -p tests/tsconfig.json --noEmit
+npm notice run financy-backend@0.0.0 test
+npm notice run cross-env NODE_ENV=test vitest run
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 <repo>/backend
+
+ ✓ tests/unit/smoke.test.ts (1 test) 6ms
+ ✓ tests/unit/context.test.ts (10 tests) 10ms
+ ✓ tests/unit/logger.test.ts (2 tests) 13ms
+ ✓ tests/unit/validation-rules.test.ts (4 tests) 14ms
+ ✓ tests/unit/env.test.ts (11 tests) 23ms
+ ✓ tests/unit/format-error.test.ts (10 tests) 16ms
+ ✓ tests/integration/app.test.ts (7 tests) 74ms
+ ✓ tests/integration/graphql.test.ts (7 tests) 163ms
+ ✓ tests/integration/prisma.test.ts (5 tests) 4721ms
+   ✓ prisma schema e migração inicial (5)
+     ✓ cria e lê um usuário em um banco SQLite temporário isolado 1050ms
+     ✓ recusa categoria com o mesmo titleKey para o mesmo usuário 916ms
+     ✓ deixa categoryId nulo na transação ao excluir a categoria 938ms
+     ✓ permite o mesmo titleKey para usuários diferentes 907ms
+     ✓ recusa categoria de usuário inexistente com P2003 908ms
+
+ Test Files  9 passed (9)
+      Tests  57 passed (57)
+   Start at  18:38:45
+   Duration  5.12s (tests 65%, import 22%, transform 12%, worker 1%)
+
+npm notice run financy-backend@0.0.0 build
+npm notice run tsc -p tsconfig.json
+```
+
+### Saída de `npx prettier --check .` (em `backend/`)
+```text
+npm notice run financy-backend@0.0.0 npx
+npm notice run 'prettier' --check .
+Checking formatting...
+All matched files use Prettier code style!
+```
+
+### Dúvidas, itens fora do brief e riscos
+- A query `ping: String!` em `backend/src/graphql/ping.resolver.ts` está marcada com `TEMPORÁRIO F2` e deve ser removida na F2 quando os resolvers reais de autenticação forem adicionados.
+- `backend/schema.graphql` foi adicionado a `backend/.prettierignore` por ser gerado automaticamente pelo TypeGraphQL sem quebra de linha final; formatá-lo pelo Prettier causaria divergência no check `npm run schema:emit && git diff --exit-code schema.graphql` do CI.
+- A consulta padrão `IntrospectionQuery` completa do Apollo Sandbox em `development` pode ultrapassar profundidade 8 por causa da recursão `ofType` de `TypeRef`; a regra `MAX_QUERY_DEPTH = 8` segue estritamente o FSD 10.1 #8 sem exceções para introspecção. Caso o Sandbox em `development` precise de introspecção completa na F2+, pode ser avaliado ignorar campos `__schema`/`__type` fora de `production` (ou manter a regra estrita como está).

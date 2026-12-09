@@ -4,8 +4,8 @@ Atualizado pelo agente ao fim de cada sessão.
 
 ## Resumo
 - Fase atual: F1 (backend base)
-- Última tarefa concluída: F1.4 Prisma e migração (`feat/prisma-schema`, pronta para PR)
-- Próxima tarefa: `feat/apollo-base` (ver `docs/fases/F1-brief.md`, tarefa 5, após merge do PR atual)
+- Última tarefa concluída: F1.5 Apollo base (`feat/apollo-base`, pronta para PR)
+- Próxima tarefa: F2 Autenticação (`feat/auth-cadastro-login`, após merge do PR da F1.5)
 
 ## Tarefas
 | Tarefa | Branch | PR | Estado | Observações |
@@ -15,5 +15,5 @@ Atualizado pelo agente ao fim de cada sessão.
 | F1.2 Validação do ambiente | `feat/env-validacao` | #4 | concluída | `zod` e `dotenv`; `env.ts` e 11 testes unitários em `env.test.ts`; `npm ci`, `lint`, `typecheck`, `test` e `build` verdes |
 | F1.3 Servidor base | `feat/backend-servidor` | #5 | concluída | `express@5`, `helmet`, `cors`, `reflect-metadata`, `supertest`; `logger.ts`, `app.ts`, `server.ts` e 9 novos testes (logger, `/health`, helmet, CORS, limite 100kb); `npm ci`, `lint`, `typecheck`, `test` e `build` verdes |
 | F1 Refactor e ciclo TDD | `refactor/codigo-limpo-e-ciclo-tdd` | #6 | concluída | Refactor de `env`, `app`, `logger`, `server`; TDD e estilo em `AGENTS.md` |
-| F1.4 Prisma e migração | `feat/prisma-schema` | — | pronta para PR | Prisma `6.19.3`, schema FSD 4.1, migração `init`, `prisma.ts`, helper SQLite temporário e testes verdes |
-| F1.5 Apollo base | `feat/apollo-base` | — | a fazer | |
+| F1.4 Prisma e migração | `feat/prisma-schema` | #7 | concluída | Prisma `6.19.3`, schema FSD 4.1, migração `init`, `prisma.ts`, helper SQLite temporário e testes verdes |
+| F1.5 Apollo base | `feat/apollo-base` | — | pronta para PR | Apollo Server 5 em `/graphql`, `format-error`, profundidade máx. 8, `context`, `schema:emit` e `schema.graphql` versionado |
