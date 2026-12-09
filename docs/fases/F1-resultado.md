@@ -212,3 +212,69 @@ npm notice run tsc -p tsconfig.json
 
 ### Dúvidas, itens fora do brief e riscos
 - A rota `/graphql` e o Apollo Server 5 entram na Tarefa 5 (`feat/apollo-base`), usando a instância de `createApp()` criada nesta tarefa.
+
+---
+
+## Refactor — `refactor/codigo-limpo-e-ciclo-tdd`
+- Branch: `refactor/codigo-limpo-e-ciclo-tdd` (criada a partir da `main` em `de8233a`)
+- Arquivos alterados:
+  - `backend/src/env.ts`
+  - `backend/src/app.ts`
+  - `backend/src/lib/logger.ts`
+  - `backend/src/server.ts`
+  - `AGENTS.md`
+  - `docs/fases/TEMPLATE-brief.md`
+  - `docs/fases/TEMPLATE-resultado.md`
+  - `docs/fases/F1-resultado.md`
+  - `docs/STATUS.md`
+- Antes e depois (resumo):
+  - `backend/src/env.ts`: `portSchema` deixou de usar `.transform` com `ctx.addIssue` repetido e condicionais manuais, passando para validação declarativa do Zod (`z.string().trim().regex(...).transform(Number).pipe(z.number().int().min().max()).default(DEFAULT_PORT)`). Extraídas constantes nomeadas (`MIN_PRODUCTION_JWT_SECRET_LENGTH`, `DEFAULT_PORT`, `MIN_PORT`, `MAX_PORT`, `DEFAULT_JWT_EXPIRES_IN`, `FATAL_EXIT_CODE`, `DIGITS_ONLY_PATTERN`, mensagens) e funções pequenas com retorno antecipado (`parseCorsOrigins`, `warnIfWeakDevSecret`, `logEnvIssues`, `createLazyEnvProxy`), sem alterar a API pública nem o comportamento síncrono.
+  - `backend/src/app.ts`: substituídos valores soltos (`'100kb'`, `['GET', 'POST', 'OPTIONS']`, `'*'`, `'/health'`, `200`, `{ status: 'ok' }`) por constantes nomeadas e extraídas funções puras pequenas (`buildHelmetOptions`, `resolveCorsOrigin`) com retorno antecipado.
+  - `backend/src/lib/logger.ts`: separada a montagem pura da entrada de log (`buildLogEntry`) da escrita em `process.stdout` (`writeLog`) e eliminada repetição nos métodos com `createLogWriter`.
+  - `backend/src/server.ts`: mantida a ordem de imports (`reflect-metadata`, `env`, `app`, `logger`), extraída constante `FATAL_EXIT_CODE`, tipo `UnhandledErrorSource` e funções pequenas (`toError`, `registerProcessErrorHandlers`, `startServer`).
+  - Nenhum arquivo em `backend/tests/` foi alterado; os 21 testes existentes permaneceram verdes.
+
+### Saída de `npm ci && npm run lint && npm run typecheck && npm test && npm run build` (em `backend/`)
+```text
+added 252 packages in 3s
+
+82 packages are looking for funding
+  run `npm fund` for details
+npm warn install-scripts 2 packages had install scripts blocked because they are not covered by allowScripts:
+npm warn install-scripts   @swc/core@1.16.30 (postinstall: node postinstall.js)
+npm warn install-scripts   esbuild@0.28.2 (postinstall: node install.js)
+npm warn install-scripts
+npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
+npm notice run financy-backend@0.0.0 lint
+npm notice run eslint .
+npm notice run financy-backend@0.0.0 typecheck
+npm notice run tsc --noEmit && tsc -p tests/tsconfig.json --noEmit
+npm notice run financy-backend@0.0.0 test
+npm notice run cross-env NODE_ENV=test vitest run
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 <repo>/backend
+
+ ✓ tests/unit/smoke.test.ts (1 test) 4ms
+ ✓ tests/unit/logger.test.ts (2 tests) 9ms
+ ✓ tests/unit/env.test.ts (11 tests) 16ms
+ ✓ tests/integration/app.test.ts (7 tests) 69ms
+
+ Test Files  4 passed (4)
+      Tests  21 passed (21)
+   Start at  12:50:24
+   Duration  439ms (import 43%, transform 36%, tests 16%, worker 4%)
+
+npm notice run financy-backend@0.0.0 build
+npm notice run tsc -p tsconfig.json
+```
+
+### Saída de `npx prettier --check .` (em `backend/`)
+```text
+npm notice run financy-backend@0.0.0 npx
+npm notice run 'prettier' --check .
+Checking formatting...
+All matched files use Prettier code style!
+```

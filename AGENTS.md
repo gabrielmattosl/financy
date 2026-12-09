@@ -13,7 +13,28 @@ Regras fixas para qualquer agente de código neste repositório. Caminhos sempre
 1. Rodar `lint`, `typecheck`, `test` e `build` dos projetos tocados e colar a saída em `docs/fases/<tarefa>-resultado.md`.
 2. Atualizar `docs/STATUS.md` (branch, estado, próximo passo).
 3. Registrar erros e soluções em `docs/ERROS.md` (rótulos `[spec]` se o FSD estiver errado ou ambíguo, `[design]` se o DESIGN faltar algo).
-4. Commitar e parar. Quem abre o PR é o usuário.
+4. Rodar a etapa Refatorar do ciclo TDD e conferir o checklist de estilo.
+5. Commitar e parar. Quem abre o PR é o usuário.
+
+## Ciclo TDD e estilo de código
+1. Vermelho: escrever o teste primeiro e vê-lo falhar. Commit `test(...)`.
+2. Verde: o mínimo de código para passar. Commit `feat(...)` ou `fix(...)`.
+3. Refatorar: com os testes verdes, deixar o código limpo sem mudar o comportamento e sem alterar os testes. Commit `refactor(...)`.
+
+Uma tarefa sem os 3 commits no histórico não é considerada pronta. O resultado da tarefa registra o que foi refatorado.
+
+Checklist de estilo (conferir antes de commitar):
+- Retorno antecipado (guard clauses); nunca `else` depois de `return`.
+- Funções pequenas, com um único propósito e nome que diz a intenção; puras sempre que possível.
+- Sem números ou textos mágicos: constantes nomeadas ou `as const`.
+- Mapa (`Record`) no lugar de cadeias de if/else ou switch.
+- `const` por padrão, sem mutação; sem `any`; deixar o TypeScript inferir o óbvio.
+- Validação declarativa (Zod) em vez de condicionais manuais.
+- `async/await` só para operações que esperam (banco, rede, arquivo); nunca para substituir condicionais.
+- Arquivos em kebab-case, export nomeado, uma responsabilidade por arquivo.
+- Em testes: nome que descreve o comportamento; `it.each` para casos que só mudam os dados.
+- Comentário explica o porquê, nunca o quê; sem código morto nem console.log esquecido.
+- Simples primeiro: não criar camada ou abstração sem necessidade.
 
 ## Git
 - Nunca commitar na `main`. Cada tarefa tem sua branch a partir da `main`: `feat/…`, `fix/…`, `test/…`, `docs/…`, `chore/…`, `refactor/…`.
