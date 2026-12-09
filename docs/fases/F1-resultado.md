@@ -294,6 +294,7 @@ All matched files use Prettier code style!
   - `backend/src/lib/prisma.ts`
   - `backend/tests/helpers/test-db.ts`
   - `backend/tests/integration/prisma.test.ts`
+  - `docs/ERROS.md`
   - `docs/STATUS.md`
   - `docs/fases/F1-resultado.md`
 - O que foi feito:
@@ -307,6 +308,9 @@ All matched files use Prettier code style!
     - Criado `backend/tests/helpers/test-db.ts` criando um banco SQLite temporário em `os.tmpdir()` e aplicando as migrações via `prisma migrate deploy`, sem ler `.env` nem usar `dev.db`.
     - Confirmado que `.gitignore` já ignora `*.db` e `*.db-journal`.
   - **Refatorar (`refactor`)**: extraídas constantes nomeadas (`TEMP_DIR_PREFIX`, `TEST_DB_FILENAME`, `PRISMA_DEPLOY_ARGS`) e funções auxiliares (`createTempDbLocation`, `applyMigrations`, `removeTempDir`) em `backend/tests/helpers/test-db.ts`, garantindo remoção do diretório temporário tanto em falha de migração quanto no `finally` de `cleanup()`, sem alterar testes nem comportamento.
+  - **Rodada de ajustes pós-revisão**:
+    - Em `backend/tests/integration/prisma.test.ts`: dividido o teste combinado em casos individuais (`recusa categoria com o mesmo titleKey para o mesmo usuário` validando `Prisma.PrismaClientKnownRequestError`, `code === 'P2002'` e `meta.target === ['userId', 'titleKey']`; `deixa categoryId nulo na transação ao excluir a categoria`), adicionados `permite o mesmo titleKey para usuários diferentes` e `recusa categoria de usuário inexistente com P2003`, e extraídas funções auxiliares (`createUser`, `createCategory`, `captureRejectedError`).
+    - Em `docs/ERROS.md`: registrada entrada `[ambiente]` na F1.4 documentando o risco aceito das 4 vulnerabilidades altas no CLI `prisma` `6.19.3` (`deepmerge-ts` e `effect`).
 
 ### Versões escolhidas na Tarefa 4 (conferidas via `npm info dist-tags` e `peerDependencies`)
 | Pacote | Versão em `package.json` | Motivo |
@@ -322,7 +326,7 @@ npm notice run financy-backend@0.0.0 postinstall
 npm notice run prisma generate
 Prisma schema loaded from prisma/schema.prisma
 
-✔ Generated Prisma Client (v6.19.3) to ./node_modules/@prisma/client in 49ms
+✔ Generated Prisma Client (v6.19.3) to ./node_modules/@prisma/client in 47ms
 
 added 287 packages, and audited 288 packages in 6s
 
@@ -346,22 +350,33 @@ Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
 
  RUN  v5.1.2 <repo>/backend
 
- ✓ tests/unit/smoke.test.ts (1 test) 4ms
- ✓ tests/unit/logger.test.ts (2 tests) 13ms
- ✓ tests/unit/env.test.ts (11 tests) 14ms
- ✓ tests/integration/app.test.ts (7 tests) 78ms
- ✓ tests/integration/prisma.test.ts (2 tests) 2015ms
-   ✓ prisma schema e migração inicial (2)
-     ✓ cria e lê um usuário em um banco SQLite temporário isolado 1059ms
-     ✓ garante unicidade de categoria por usuário e define categoryId como nulo ao excluir categoria 953ms
+ ✓ tests/unit/smoke.test.ts (1 test) 6ms
+ ✓ tests/unit/logger.test.ts (2 tests) 10ms
+ ✓ tests/unit/env.test.ts (11 tests) 16ms
+ ✓ tests/integration/app.test.ts (7 tests) 71ms
+ ✓ tests/integration/prisma.test.ts (5 tests) 4503ms
+   ✓ prisma schema e migração inicial (5)
+     ✓ cria e lê um usuário em um banco SQLite temporário isolado 962ms
+     ✓ recusa categoria com o mesmo titleKey para o mesmo usuário 898ms
+     ✓ deixa categoryId nulo na transação ao excluir a categoria 881ms
+     ✓ permite o mesmo titleKey para usuários diferentes 869ms
+     ✓ recusa categoria de usuário inexistente com P2003 891ms
 
  Test Files  5 passed (5)
-      Tests  23 passed (23)
-   Start at  13:55:36
-   Duration  2.36s (tests 73%, import 14%, transform 13%, worker 1%)
+      Tests  26 passed (26)
+   Start at  16:58:57
+   Duration  4.80s (tests 87%, import 6%, transform 6%, worker 1%)
 
 npm notice run financy-backend@0.0.0 build
 npm notice run tsc -p tsconfig.json
+```
+
+### Saída de `npx prettier --check .` (em `backend/`)
+```text
+npm notice run financy-backend@0.0.0 npx
+npm notice run 'prettier' --check .
+Checking formatting...
+All matched files use Prettier code style!
 ```
 
 ### Saída de `npm run db:deploy` em banco SQLite novo
