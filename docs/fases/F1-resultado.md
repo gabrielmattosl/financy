@@ -279,3 +279,113 @@ npm notice run 'prettier' --check .
 Checking formatting...
 All matched files use Prettier code style!
 ```
+
+
+---
+
+## Tarefa 4 — `feat/prisma-schema`
+- Branch: `feat/prisma-schema` (criada a partir da `main` em `4c9aa91`)
+- Arquivos criados ou alterados:
+  - `backend/package.json`
+  - `backend/package-lock.json`
+  - `backend/prisma/schema.prisma`
+  - `backend/prisma/migrations/migration_lock.toml`
+  - `backend/prisma/migrations/20261209175216_init/migration.sql`
+  - `backend/src/lib/prisma.ts`
+  - `backend/tests/helpers/test-db.ts`
+  - `backend/tests/integration/prisma.test.ts`
+  - `docs/STATUS.md`
+  - `docs/fases/F1-resultado.md`
+- O que foi feito:
+  - **Vermelho (`test`)**: criado `backend/tests/integration/prisma.test.ts` testando criação e leitura de usuário em SQLite temporário isolado, unicidade `(userId, titleKey)` em `Category` e `onDelete: SetNull` em `Transaction` ao excluir uma categoria; confirmado erro na execução inicial.
+  - **Verde (`feat`)**:
+    - Instalados `@prisma/client` e `prisma` fixados em `6.19.3` (`--save-exact`).
+    - Criado `backend/prisma/schema.prisma` exatamente conforme FSD 4.1 (`User`, `Category`, `Transaction`, índices e constraints).
+    - Gerada a migração inicial `20261209175216_init` com Prisma Migrate sem criar `.db` dentro do repositório.
+    - Criado `backend/src/lib/prisma.ts` exportando `createPrismaClient(databaseUrl?)` e a instância padrão `prisma`.
+    - Adicionados os scripts `db:migrate`, `db:deploy`, `db:generate` e `postinstall` (`prisma generate`) em `backend/package.json`.
+    - Criado `backend/tests/helpers/test-db.ts` criando um banco SQLite temporário em `os.tmpdir()` e aplicando as migrações via `prisma migrate deploy`, sem ler `.env` nem usar `dev.db`.
+    - Confirmado que `.gitignore` já ignora `*.db` e `*.db-journal`.
+  - **Refatorar (`refactor`)**: extraídas constantes nomeadas (`TEMP_DIR_PREFIX`, `TEST_DB_FILENAME`, `PRISMA_DEPLOY_ARGS`) e funções auxiliares (`createTempDbLocation`, `applyMigrations`, `removeTempDir`) em `backend/tests/helpers/test-db.ts`, garantindo remoção do diretório temporário tanto em falha de migração quanto no `finally` de `cleanup()`, sem alterar testes nem comportamento.
+
+### Versões escolhidas na Tarefa 4 (conferidas via `npm info dist-tags` e `peerDependencies`)
+| Pacote | Versão em `package.json` | Motivo |
+|---|---|---|
+| `@prisma/client` | `6.19.3` | Última versão estável da linha `6.19.x` (fixada); peers `prisma: *` e `typescript >=5.1.0` |
+| `prisma` | `6.19.3` | Mesma versão exata de `@prisma/client` (`devDependencies`); peer `typescript >=5.1.0` |
+
+Nota sobre a escolha do Prisma `6.19.3`: na verificação de `npm info prisma dist-tags`, a tag `latest` aponta para pré-lançamento (`8.0.0-rc.42`) e `prev` aponta para a série 7 (`7.10.1`), que exige adaptador de driver e `prisma.config.ts` não previstos no FSD. Por isso foi adotada e fixada a linha estável `6.19.x` (`6.19.3`).
+
+### Saída de `npm ci` (em `backend/`)
+```text
+npm notice run financy-backend@0.0.0 postinstall
+npm notice run prisma generate
+Prisma schema loaded from prisma/schema.prisma
+
+✔ Generated Prisma Client (v6.19.3) to ./node_modules/@prisma/client in 49ms
+
+added 287 packages, and audited 288 packages in 6s
+
+87 packages are looking for funding
+  run `npm fund` for details
+
+4 high severity vulnerabilities
+```
+
+### Saída de `npm run lint && npm run typecheck && npm test && npm run build` (em `backend/`)
+```text
+npm notice run financy-backend@0.0.0 lint
+npm notice run eslint .
+npm notice run financy-backend@0.0.0 typecheck
+npm notice run tsc --noEmit && tsc -p tests/tsconfig.json --noEmit
+npm notice run financy-backend@0.0.0 test
+npm notice run cross-env NODE_ENV=test vitest run
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 <repo>/backend
+
+ ✓ tests/unit/smoke.test.ts (1 test) 4ms
+ ✓ tests/unit/logger.test.ts (2 tests) 13ms
+ ✓ tests/unit/env.test.ts (11 tests) 14ms
+ ✓ tests/integration/app.test.ts (7 tests) 78ms
+ ✓ tests/integration/prisma.test.ts (2 tests) 2015ms
+   ✓ prisma schema e migração inicial (2)
+     ✓ cria e lê um usuário em um banco SQLite temporário isolado 1059ms
+     ✓ garante unicidade de categoria por usuário e define categoryId como nulo ao excluir categoria 953ms
+
+ Test Files  5 passed (5)
+      Tests  23 passed (23)
+   Start at  13:55:36
+   Duration  2.36s (tests 73%, import 14%, transform 13%, worker 1%)
+
+npm notice run financy-backend@0.0.0 build
+npm notice run tsc -p tsconfig.json
+```
+
+### Saída de `npm run db:deploy` em banco SQLite novo
+```text
+npm notice run financy-backend@0.0.0 db:deploy
+npm notice run prisma migrate deploy
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "financy-deploy-test.db" at "file:/tmp/financy-deploy-test.db"
+
+SQLite database financy-deploy-test.db created at file:/tmp/financy-deploy-test.db
+
+1 migration found in prisma/migrations
+
+Applying migration `20261209175216_init`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20261209175216_init/
+    └─ migration.sql
+
+All migrations have been successfully applied.
+```
+
+### Dúvidas, itens fora do brief e riscos
+- Adicionado `"postinstall": "prisma generate"` em `backend/package.json` porque no npm 12 os scripts `postinstall` de dependências (`@prisma/client` e `@prisma/engines`) são bloqueados por padrão via `allowScripts`; com o `postinstall` no pacote do backend, `npm ci` no CI e no ambiente do corretor gera o Prisma Client automaticamente antes de `typecheck`, `test` e `build`.
+- `npm audit` reportou 4 vulnerabilidades de severidade alta em dependências transitivas do CLI `prisma` (`devDependency`); `npm audit --omit=dev` (produção, usado no CI como aviso) permanece limpo.
