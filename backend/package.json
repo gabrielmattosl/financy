@@ -11,7 +11,11 @@
     "start": "node dist/server.js",
     "test": "cross-env NODE_ENV=test vitest run",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit && tsc -p tests/tsconfig.json --noEmit"
+    "typecheck": "tsc --noEmit && tsc -p tests/tsconfig.json --noEmit",
+    "db:migrate": "prisma migrate dev",
+    "db:deploy": "prisma migrate deploy",
+    "db:generate": "prisma generate",
+    "postinstall": "prisma generate"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
@@ -24,6 +28,7 @@
     "eslint": "^10.16.0",
     "eslint-config-prettier": "^10.1.9",
     "prettier": "^3.10.2",
+    "prisma": "6.19.3",
     "supertest": "^7.3.2",
     "tsx": "^4.23.15",
     "typescript": "~5.9.3",
@@ -32,6 +37,7 @@
     "vitest": "^5.1.2"
   },
   "dependencies": {
+    "@prisma/client": "6.19.3",
     "cors": "^2.8.6",
     "dotenv": "^18.0.10",
     "express": "^5.3.0",

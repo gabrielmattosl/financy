@@ -1,0 +1,51 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String        @id @default(cuid())
+  name         String
+  email        String        @unique          // sempre minúsculo
+  passwordHash String
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  categories   Category[]
+  transactions Transaction[]
+}
+
+model Category {
+  id           String        @id @default(cuid())
+  title        String
+  titleKey     String                          // title em minúsculo, sem espaços nas pontas
+  description  String?
+  icon         String                          // um dos 16 ícones permitidos
+  color        String                          // uma das 7 cores permitidas
+  userId       String
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  transactions Transaction[]
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  @@unique([userId, titleKey])
+  @@index([userId])
+}
+
+model Transaction {
+  id          String    @id @default(cuid())
+  description String
+  amountCents Int                               // sempre positivo
+  type        String                            // "INCOME" ou "EXPENSE"
+  date        DateTime                          // dia civil guardado às 12:00 UTC
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  categoryId  String?                           // nulo = sem categoria
+  category    Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  @@index([userId, date])
+  @@index([userId, categoryId])
+}
