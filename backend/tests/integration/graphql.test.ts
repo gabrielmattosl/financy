@@ -86,9 +86,7 @@ describe('Apollo Server base em POST /graphql', () => {
   });
 
   it('responde { ping } com "pong"', async () => {
-    const response = await request(instance.app)
-      .post('/graphql')
-      .send({ query: '{ ping }' });
+    const response = await request(instance.app).post('/graphql').send({ query: '{ ping }' });
 
     expect(response.status).toBe(200);
     expect(response.body).toEqual({
@@ -109,9 +107,7 @@ describe('Apollo Server base em POST /graphql', () => {
   });
 
   it('permite introspecção fora de production', async () => {
-    const response = await request(instance.app)
-      .post('/graphql')
-      .send({ query: '{ __typename }' });
+    const response = await request(instance.app).post('/graphql').send({ query: '{ __typename }' });
 
     expect(response.status).toBe(200);
     expect(response.body).toEqual({

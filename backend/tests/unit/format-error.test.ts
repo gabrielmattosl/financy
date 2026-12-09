@@ -88,9 +88,7 @@ describe('formatGraphQLError', () => {
 
   it('converte erro inesperado em INTERNAL sem vazar mensagem, stack nem nome de tabela e loga error.unhandled', () => {
     const errorSpy = vi.spyOn(logger, 'error').mockImplementation(() => undefined);
-    const unexpected = new Error(
-      'SQLITE_ERROR: no such table: Transaction at prisma/dev.db',
-    );
+    const unexpected = new Error('SQLITE_ERROR: no such table: Transaction at prisma/dev.db');
     const wrapped = new GraphQLError(unexpected.message, { originalError: unexpected });
     const formattedInput: GraphQLFormattedError = {
       message: unexpected.message,

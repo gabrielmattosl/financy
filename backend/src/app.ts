@@ -1,15 +1,34 @@
+import { ApolloServer } from '@apollo/server';
+import { ApolloServerPluginLandingPageDisabled } from '@apollo/server/plugin/disabled';
+import { ApolloServerPluginLandingPageLocalDefault } from '@apollo/server/plugin/landingPage/default';
+import { expressMiddleware } from '@as-integrations/express5';
 import cors from 'cors';
 import express, { type Express } from 'express';
+import { type GraphQLSchema } from 'graphql';
 import helmet from 'helmet';
+import { createContext, type GraphQLContext } from './context';
 import { type Env } from './env';
+import { formatGraphQLError } from './graphql/format-error';
+import { createGraphQLSchema } from './graphql/schema';
+import { createMaxDepthRule, MAX_QUERY_DEPTH } from './graphql/validation-rules';
 
 const JSON_BODY_LIMIT = '100kb';
 const ALLOWED_CORS_METHODS = ['GET', 'POST', 'OPTIONS'];
 const OPEN_CORS_ORIGIN = '*';
+const GRAPHQL_PATH = '/graphql';
 
 export interface CreateAppOptions {
   nodeEnv: Env['NODE_ENV'];
   corsOrigin: Env['CORS_ORIGIN'];
+}
+
+export interface CreateGraphQLAppOptions extends CreateAppOptions {
+  schema?: GraphQLSchema;
+}
+
+export interface GraphQLAppInstance {
+  app: Express;
+  apolloServer: ApolloServer<GraphQLContext>;
 }
 
 function buildHelmetOptions(nodeEnv: Env['NODE_ENV']) {
@@ -46,4 +65,38 @@ export function createApp(options: CreateAppOptions): Express {
   });
 
   return app;
+}
+
+export async function createAppWithGraphQL(
+  options: CreateGraphQLAppOptions,
+): Promise<GraphQLAppInstance> {
+  const app = createApp(options);
+  const schema = options.schema ?? (await createGraphQLSchema());
+  const isProduction = options.nodeEnv === 'production';
+
+  const apolloServer = new ApolloServer<GraphQLContext>({
+    schema,
+    introspection: !isProduction,
+    includeStacktraceInErrorResponses: false,
+    allowBatchedHttpRequests: false,
+    csrfPrevention: true,
+    validationRules: [createMaxDepthRule(MAX_QUERY_DEPTH)],
+    formatError: formatGraphQLError,
+    plugins: [
+      isProduction
+        ? ApolloServerPluginLandingPageDisabled()
+        : ApolloServerPluginLandingPageLocalDefault(),
+    ],
+  });
+
+  await apolloServer.start();
+
+  app.use(
+    GRAPHQL_PATH,
+    expressMiddleware(apolloServer, {
+      context: async ({ req }) => createContext(req),
+    }),
+  );
+
+  return { app, apolloServer };
 }
