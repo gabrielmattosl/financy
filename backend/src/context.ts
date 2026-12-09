@@ -1,6 +1,8 @@
 import { type Request } from 'express';
 
 const BEARER_PREFIX = 'bearer';
+const BEARER_TOKEN_PARTS = 2;
+const WHITESPACE_SEPARATOR = /\s+/;
 
 export interface GraphQLContext {
   token?: string;
@@ -17,8 +19,8 @@ export function extractBearerToken(authorizationHeader?: string): string | undef
     return undefined;
   }
 
-  const parts = trimmed.split(/\s+/);
-  if (parts.length !== 2) {
+  const parts = trimmed.split(WHITESPACE_SEPARATOR);
+  if (parts.length !== BEARER_TOKEN_PARTS) {
     return undefined;
   }
 
@@ -31,10 +33,8 @@ export function extractBearerToken(authorizationHeader?: string): string | undef
 }
 
 export function createContext(req: Request): GraphQLContext {
-  const token = extractBearerToken(req.headers.authorization);
-
   return {
-    token,
+    token: extractBearerToken(req.headers.authorization),
     userId: undefined,
   };
 }

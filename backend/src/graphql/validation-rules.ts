@@ -1,7 +1,9 @@
 import {
   GraphQLError,
   Kind,
+  type DocumentNode,
   type FragmentDefinitionNode,
+  type SelectionNode,
   type SelectionSetNode,
   type ValidationRule,
 } from 'graphql';
@@ -9,81 +11,77 @@ import { INVALID_QUERY_MESSAGE } from '../lib/errors';
 
 export const MAX_QUERY_DEPTH = 8;
 
-function measureSelectionSetDepth(
-  selectionSet: SelectionSetNode,
-  fragments: Map<string, FragmentDefinitionNode>,
-  currentDepth: number,
-  visitedFragments: Set<string>,
-): number {
-  let maxDepth = currentDepth;
+type FragmentMap = ReadonlyMap<string, FragmentDefinitionNode>;
 
-  for (const selection of selectionSet.selections) {
-    if (selection.kind === Kind.FIELD) {
-      const nextDepth = currentDepth + 1;
-      const fieldDepth = selection.selectionSet
-        ? measureSelectionSetDepth(selection.selectionSet, fragments, nextDepth, visitedFragments)
-        : nextDepth;
+function collectFragments(document: DocumentNode): FragmentMap {
+  const fragments = new Map<string, FragmentDefinitionNode>();
 
-      if (fieldDepth > maxDepth) {
-        maxDepth = fieldDepth;
-      }
-      continue;
-    }
-
-    if (selection.kind === Kind.INLINE_FRAGMENT) {
-      const fragmentDepth = measureSelectionSetDepth(
-        selection.selectionSet,
-        fragments,
-        currentDepth,
-        visitedFragments,
-      );
-
-      if (fragmentDepth > maxDepth) {
-        maxDepth = fragmentDepth;
-      }
-      continue;
-    }
-
-    if (selection.kind === Kind.FRAGMENT_SPREAD) {
-      const fragmentName = selection.name.value;
-      if (visitedFragments.has(fragmentName)) {
-        continue;
-      }
-
-      const fragment = fragments.get(fragmentName);
-      if (!fragment) {
-        continue;
-      }
-
-      const nextVisited = new Set(visitedFragments);
-      nextVisited.add(fragmentName);
-
-      const spreadDepth = measureSelectionSetDepth(
-        fragment.selectionSet,
-        fragments,
-        currentDepth,
-        nextVisited,
-      );
-
-      if (spreadDepth > maxDepth) {
-        maxDepth = spreadDepth;
-      }
+  for (const definition of document.definitions) {
+    if (definition.kind === Kind.FRAGMENT_DEFINITION) {
+      fragments.set(definition.name.value, definition);
     }
   }
 
-  return maxDepth;
+  return fragments;
+}
+
+function measureSelectionDepth(
+  selection: SelectionNode,
+  fragments: FragmentMap,
+  currentDepth: number,
+  visitedFragments: ReadonlySet<string>,
+): number {
+  if (selection.kind === Kind.FIELD) {
+    const nextDepth = currentDepth + 1;
+
+    if (!selection.selectionSet) {
+      return nextDepth;
+    }
+
+    return measureSelectionSetDepth(selection.selectionSet, fragments, nextDepth, visitedFragments);
+  }
+
+  if (selection.kind === Kind.INLINE_FRAGMENT) {
+    return measureSelectionSetDepth(
+      selection.selectionSet,
+      fragments,
+      currentDepth,
+      visitedFragments,
+    );
+  }
+
+  const fragmentName = selection.name.value;
+  if (visitedFragments.has(fragmentName)) {
+    return currentDepth;
+  }
+
+  const fragment = fragments.get(fragmentName);
+  if (!fragment) {
+    return currentDepth;
+  }
+
+  const nextVisited = new Set(visitedFragments);
+  nextVisited.add(fragmentName);
+
+  return measureSelectionSetDepth(fragment.selectionSet, fragments, currentDepth, nextVisited);
+}
+
+function measureSelectionSetDepth(
+  selectionSet: SelectionSetNode,
+  fragments: FragmentMap,
+  currentDepth: number,
+  visitedFragments: ReadonlySet<string>,
+): number {
+  const depths = selectionSet.selections.map((selection) =>
+    measureSelectionDepth(selection, fragments, currentDepth, visitedFragments),
+  );
+
+  return Math.max(currentDepth, ...depths);
 }
 
 export function createMaxDepthRule(maxDepth = MAX_QUERY_DEPTH): ValidationRule {
   return (context) => {
-    const document = context.getDocument();
-    const fragments = new Map<string, FragmentDefinitionNode>();
-
-    for (const definition of document.definitions) {
-      if (definition.kind === Kind.FRAGMENT_DEFINITION) {
-        fragments.set(definition.name.value, definition);
-      }
-    }
+    const fragments = collectFragments(context.getDocument());
 
     return {
       OperationDefinition(operation) {

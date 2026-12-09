@@ -16,6 +16,30 @@ const GRAPHQL_VALIDATION_CODES = new Set<string>([
   'OPERATION_RESOLUTION_FAILURE',
 ]);
 
+function formatAppError(error: AppError): GraphQLFormattedError {
+  const extensions = error.fields
+    ? { code: error.code, fields: error.fields }
+    : { code: error.code };
+
+  return {
+    message: error.message,
+    extensions,
+  };
+}
+
+function isGraphQLValidationError(formattedError: GraphQLFormattedError): boolean {
+  const rawCode = formattedError.extensions?.code;
+  return typeof rawCode === 'string' && GRAPHQL_VALIDATION_CODES.has(rawCode);
+}
+
+function toError(value: unknown): Error {
+  if (value instanceof Error) {
+    return value;
+  }
+
+  return new Error(String(value));
+}
+
 export function formatGraphQLError(
   formattedError: GraphQLFormattedError,
   error: unknown,
@@ -23,25 +47,17 @@ export function formatGraphQLError(
   const unwrapped = unwrapResolverError(error);
 
   if (unwrapped instanceof AppError) {
-    const extensions = unwrapped.fields
-      ? { code: unwrapped.code, fields: unwrapped.fields }
-      : { code: unwrapped.code };
-
-    return {
-      message: unwrapped.message,
-      extensions,
-    };
+    return formatAppError(unwrapped);
   }
 
-  const rawCode = formattedError.extensions?.code;
-  if (typeof rawCode === 'string' && GRAPHQL_VALIDATION_CODES.has(rawCode)) {
+  if (isGraphQLValidationError(formattedError)) {
     return {
       message: INVALID_QUERY_MESSAGE,
       extensions: { code: ERROR_CODES.VALIDATION },
     };
   }
 
-  const normalized = unwrapped instanceof Error ? unwrapped : new Error(String(unwrapped));
+  const normalized = toError(unwrapped);
   logger.error('error.unhandled', {
     message: normalized.message,
     stack: normalized.stack,

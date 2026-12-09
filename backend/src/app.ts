@@ -47,6 +47,30 @@ function resolveCorsOrigin(origins: Env['CORS_ORIGIN']): string | string[] {
   return origins;
 }
 
+function buildLandingPagePlugin(nodeEnv: Env['NODE_ENV']) {
+  if (nodeEnv === 'production') {
+    return ApolloServerPluginLandingPageDisabled();
+  }
+
+  return ApolloServerPluginLandingPageLocalDefault();
+}
+
+function createApolloServer(
+  schema: GraphQLSchema,
+  nodeEnv: Env['NODE_ENV'],
+): ApolloServer<GraphQLContext> {
+  return new ApolloServer<GraphQLContext>({
+    schema,
+    introspection: nodeEnv !== 'production',
+    includeStacktraceInErrorResponses: false,
+    allowBatchedHttpRequests: false,
+    csrfPrevention: true,
+    validationRules: [createMaxDepthRule(MAX_QUERY_DEPTH)],
+    formatError: formatGraphQLError,
+    plugins: [buildLandingPagePlugin(nodeEnv)],
+  });
+}
+
 export function createApp(options: CreateAppOptions): Express {
   const app = express();
 
@@ -72,22 +96,7 @@ export async function createAppWithGraphQL(
 ): Promise<GraphQLAppInstance> {
   const app = createApp(options);
   const schema = options.schema ?? (await createGraphQLSchema());
-  const isProduction = options.nodeEnv === 'production';
-
-  const apolloServer = new ApolloServer<GraphQLContext>({
-    schema,
-    introspection: !isProduction,
-    includeStacktraceInErrorResponses: false,
-    allowBatchedHttpRequests: false,
-    csrfPrevention: true,
-    validationRules: [createMaxDepthRule(MAX_QUERY_DEPTH)],
-    formatError: formatGraphQLError,
-    plugins: [
-      isProduction
-        ? ApolloServerPluginLandingPageDisabled()
-        : ApolloServerPluginLandingPageLocalDefault(),
-    ],
-  });
+  const apolloServer = createApolloServer(schema, options.nodeEnv);
 
   await apolloServer.start();
 
