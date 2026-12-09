@@ -2,57 +2,38 @@ import dotenv from 'dotenv';
 import { z } from 'zod';
 
 const EXAMPLE_JWT_SECRET = 'dev-segredo-de-exemplo-troque-em-producao';
+const MIN_PRODUCTION_JWT_SECRET_LENGTH = 32;
+const DEFAULT_PORT = 4000;
+const MIN_PORT = 1;
+const MAX_PORT = 65535;
+const DEFAULT_JWT_EXPIRES_IN = '7d';
+const DIGITS_ONLY_PATTERN = /^\d+$/;
+
+const REQUIRED_FIELD_MESSAGE = 'obrigatória e não pode ser vazia';
+const PORT_ERROR_MESSAGE = `deve ser um número inteiro entre ${MIN_PORT} e ${MAX_PORT}`;
 
 const MIN_JWT_SECRET_LENGTH = {
   development: 1,
   test: 1,
-  production: 32,
+  production: MIN_PRODUCTION_JWT_SECRET_LENGTH,
 } as const;
-
-const RECOMMENDED_MIN_JWT_SECRET_LENGTH = 32;
 
 const portSchema = z
   .string()
-  .optional()
-  .transform((value, ctx) => {
-    if (value === undefined) {
-      return 4000;
-    }
+  .trim()
+  .regex(DIGITS_ONLY_PATTERN, PORT_ERROR_MESSAGE)
+  .transform(Number)
+  .pipe(z.number().min(MIN_PORT, PORT_ERROR_MESSAGE).max(MAX_PORT, PORT_ERROR_MESSAGE))
+  .default(DEFAULT_PORT);
 
-    const trimmed = value.trim();
-    if (!/^\d+$/.test(trimmed)) {
-      ctx.addIssue({
-        code: 'custom',
-        message: 'deve ser um número inteiro entre 1 e 65535',
-      });
-      return z.NEVER;
-    }
+function parseCorsOrigins(value: string): string[] {
+  return value
+    .split(',')
+    .map((origin) => origin.trim())
+    .filter((origin) => origin.length > 0);
+}
 
-    const parsed = Number(trimmed);
-    if (!Number.isSafeInteger(parsed) || parsed < 1 || parsed > 65535) {
-      ctx.addIssue({
-        code: 'custom',
-        message: 'deve ser um número inteiro entre 1 e 65535',
-      });
-      return z.NEVER;
-    }
-
-    return parsed;
-  });
-
-const corsOriginSchema = z
-  .string()
-  .optional()
-  .transform((value) => {
-    if (!value) {
-      return [] as string[];
-    }
-
-    return value
-      .split(',')
-      .map((origin) => origin.trim())
-      .filter((origin) => origin.length > 0);
-  });
+const corsOriginSchema = z.string().default('').transform(parseCorsOrigins);
 
 const envSchema = z
   .object({
@@ -62,22 +43,18 @@ const envSchema = z
       })
       .default('production'),
     JWT_SECRET: z
-      .string({ error: 'obrigatória e não pode ser vazia' })
-      .min(1, 'obrigatória e não pode ser vazia')
+      .string({ error: REQUIRED_FIELD_MESSAGE })
       .refine((value) => value.trim().length > 0, {
-        message: 'obrigatória e não pode ser vazia',
+        message: REQUIRED_FIELD_MESSAGE,
       }),
-    DATABASE_URL: z
-      .string({ error: 'obrigatória e não pode ser vazia' })
-      .trim()
-      .min(1, 'obrigatória e não pode ser vazia'),
+    DATABASE_URL: z.string({ error: REQUIRED_FIELD_MESSAGE }).trim().min(1, REQUIRED_FIELD_MESSAGE),
     PORT: portSchema,
     CORS_ORIGIN: corsOriginSchema,
     JWT_EXPIRES_IN: z
       .string({ error: 'deve ser uma string não vazia' })
       .trim()
       .min(1, 'não pode ser vazia')
-      .default('7d'),
+      .default(DEFAULT_JWT_EXPIRES_IN),
   })
   .superRefine((data, ctx) => {
     const minLength = MIN_JWT_SECRET_LENGTH[data.NODE_ENV];
@@ -103,19 +80,36 @@ export type Env = z.infer<typeof envSchema>;
 export type EnvSource = Record<string, string | undefined>;
 export type ParseEnvResult = z.ZodSafeParseResult<Env>;
 
+function warnIfWeakDevSecret(parsed: Env): void {
+  if (
+    parsed.NODE_ENV !== 'development' ||
+    parsed.JWT_SECRET.length >= MIN_PRODUCTION_JWT_SECRET_LENGTH
+  ) {
+    return;
+  }
+
+  console.warn(
+    `[env] Aviso: JWT_SECRET tem menos de ${MIN_PRODUCTION_JWT_SECRET_LENGTH} caracteres em development. Use um segredo forte em produção.`,
+  );
+}
+
+function logEnvIssues(issues: z.ZodError['issues']): void {
+  console.error('[env] Variáveis de ambiente inválidas:');
+
+  for (const issue of issues) {
+    const variable = issue.path.length > 0 ? issue.path.join('.') : 'ambiente';
+    console.error(`- ${variable}: ${issue.message}`);
+  }
+}
+
 export function parseEnv(source: EnvSource): ParseEnvResult {
   const result = envSchema.safeParse(source);
 
-  if (
-    result.success &&
-    result.data.NODE_ENV === 'development' &&
-    result.data.JWT_SECRET.length < RECOMMENDED_MIN_JWT_SECRET_LENGTH
-  ) {
-    console.warn(
-      '[env] Aviso: JWT_SECRET tem menos de 32 caracteres em development. Use um segredo forte em produção.',
-    );
+  if (!result.success) {
+    return result;
   }
 
+  warnIfWeakDevSecret(result.data);
   return result;
 }
 
@@ -129,11 +123,7 @@ export function loadEnv(): Env {
   const result = parseEnv(process.env);
 
   if (!result.success) {
-    console.error('[env] Variáveis de ambiente inválidas:');
-    for (const issue of result.error.issues) {
-      const variable = issue.path.length > 0 ? issue.path.join('.') : 'ambiente';
-      console.error(`- ${variable}: ${issue.message}`);
-    }
+    logEnvIssues(result.error.issues);
     process.exit(1);
   }
 
@@ -141,12 +131,13 @@ export function loadEnv(): Env {
   return result.data;
 }
 
-export const env: Env =
-  process.env.NODE_ENV === 'test'
-    ? new Proxy({} as Env, {
-        get(_target, prop: keyof Env) {
-          const current = cachedEnv ?? loadEnv();
-          return current[prop];
-        },
-      })
-    : loadEnv();
+function createLazyEnvProxy(): Env {
+  return new Proxy({} as Env, {
+    get(_target, prop: keyof Env) {
+      const current = cachedEnv ?? loadEnv();
+      return current[prop];
+    },
+  });
+}
+
+export const env: Env = process.env.NODE_ENV === 'test' ? createLazyEnvProxy() : loadEnv();
