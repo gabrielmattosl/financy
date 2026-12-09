@@ -12,8 +12,8 @@ Atualizado pelo agente ao fim de cada sessão.
 |---|---|---|---|---|
 | F0 Estrutura inicial | `chore/estrutura-inicial` | #1 | concluída | CI verde; `main` protegida com checks obrigatórios |
 | F1.1 Ferramentas do backend | `chore/backend-tooling` | #3 | concluída | `npm ci`, `lint`, `typecheck`, `test` e `build` verdes |
-| F1.2 Validação do ambiente | `feat/env-validacao` | #4 | concluída | `env.ts` com Zod/dotenv e 11 testes unitários |
-| F1.3 Servidor base | `feat/backend-servidor` | #5 | concluída | `logger.ts`, `app.ts`, `server.ts` e 9 novos testes |
+| F1.2 Validação do ambiente | `feat/env-validacao` | #4 | concluída | `zod` e `dotenv`; `env.ts` e 11 testes unitários em `env.test.ts`; `npm ci`, `lint`, `typecheck`, `test` e `build` verdes |
+| F1.3 Servidor base | `feat/backend-servidor` | #5 | concluída | `express@5`, `helmet`, `cors`, `reflect-metadata`, `supertest`; `logger.ts`, `app.ts`, `server.ts` e 9 novos testes (logger, `/health`, helmet, CORS, limite 100kb); `npm ci`, `lint`, `typecheck`, `test` e `build` verdes |
 | F1 Refactor e ciclo TDD | `refactor/codigo-limpo-e-ciclo-tdd` | — | pronta para PR | Refactor de `env`, `app`, `logger`, `server`; TDD e estilo em `AGENTS.md` |
 | F1.4 Prisma e migração | `feat/prisma-schema` | — | a fazer | |
 | F1.5 Apollo base | `feat/apollo-base` | — | a fazer | |

@@ -6,9 +6,6 @@ import { type Env } from './env';
 const JSON_BODY_LIMIT = '100kb';
 const ALLOWED_CORS_METHODS = ['GET', 'POST', 'OPTIONS'];
 const OPEN_CORS_ORIGIN = '*';
-const HEALTH_PATH = '/health';
-const HTTP_STATUS_OK = 200;
-const HEALTH_PAYLOAD = { status: 'ok' } as const;
 
 export interface CreateAppOptions {
   nodeEnv: Env['NODE_ENV'];
@@ -44,8 +41,8 @@ export function createApp(options: CreateAppOptions): Express {
   );
   app.use(express.json({ limit: JSON_BODY_LIMIT }));
 
-  app.get(HEALTH_PATH, (_req, res) => {
-    res.status(HTTP_STATUS_OK).json(HEALTH_PAYLOAD);
+  app.get('/health', (_req, res) => {
+    res.status(200).json({ status: 'ok' });
   });
 
   return app;

@@ -228,15 +228,16 @@ npm notice run tsc -p tsconfig.json
   - `docs/fases/F1-resultado.md`
   - `docs/STATUS.md`
 - Antes e depois (resumo):
-  - `backend/src/env.ts`: `portSchema` deixou de usar `.transform` com `ctx.addIssue` repetido e condicionais manuais, passando para validação declarativa do Zod (`z.string().trim().regex(...).transform(Number).pipe(z.number().int().min().max()).default(DEFAULT_PORT)`). Extraídas constantes nomeadas (`MIN_PRODUCTION_JWT_SECRET_LENGTH`, `DEFAULT_PORT`, `MIN_PORT`, `MAX_PORT`, `DEFAULT_JWT_EXPIRES_IN`, `FATAL_EXIT_CODE`, `DIGITS_ONLY_PATTERN`, mensagens) e funções pequenas com retorno antecipado (`parseCorsOrigins`, `warnIfWeakDevSecret`, `logEnvIssues`, `createLazyEnvProxy`), sem alterar a API pública nem o comportamento síncrono.
-  - `backend/src/app.ts`: substituídos valores soltos (`'100kb'`, `['GET', 'POST', 'OPTIONS']`, `'*'`, `'/health'`, `200`, `{ status: 'ok' }`) por constantes nomeadas e extraídas funções puras pequenas (`buildHelmetOptions`, `resolveCorsOrigin`) com retorno antecipado.
-  - `backend/src/lib/logger.ts`: separada a montagem pura da entrada de log (`buildLogEntry`) da escrita em `process.stdout` (`writeLog`) e eliminada repetição nos métodos com `createLogWriter`.
-  - `backend/src/server.ts`: mantida a ordem de imports (`reflect-metadata`, `env`, `app`, `logger`), extraída constante `FATAL_EXIT_CODE`, tipo `UnhandledErrorSource` e funções pequenas (`toError`, `registerProcessErrorHandlers`, `startServer`).
+  - `backend/src/env.ts`: `portSchema` deixou de usar `.transform` com `ctx.addIssue` repetido e condicionais manuais, passando para validação declarativa do Zod (`z.string().trim().regex(...).transform(Number).pipe(z.number().min().max()).default(DEFAULT_PORT)`). Extraídas constantes nomeadas (`MIN_PRODUCTION_JWT_SECRET_LENGTH`, `DEFAULT_PORT`, `MIN_PORT`, `MAX_PORT`, `DEFAULT_JWT_EXPIRES_IN`, `DIGITS_ONLY_PATTERN`, mensagens) e funções pequenas com retorno antecipado (`parseCorsOrigins`, `warnIfWeakDevSecret`, `logEnvIssues`, `createLazyEnvProxy`), sem alterar a API pública nem o comportamento síncrono.
+  - `backend/src/app.ts`: substituídos valores soltos de configuração (`'100kb'`, `['GET', 'POST', 'OPTIONS']`, `'*'`) por constantes nomeadas (`JSON_BODY_LIMIT`, `ALLOWED_CORS_METHODS`, `OPEN_CORS_ORIGIN`) e extraídas funções puras pequenas (`buildHelmetOptions`, `resolveCorsOrigin`) com retorno antecipado; mantidos literais óbvios em `app.get('/health', ...)` e `res.status(200).json({ status: 'ok' })`.
+  - `backend/src/lib/logger.ts`: separada a montagem pura da entrada de log (`buildLogEntry`) da escrita em `process.stdout` (`writeLog`), mantendo métodos diretos `info`, `warn` e `error` em `logger`.
+  - `backend/src/server.ts`: mantida a ordem de imports (`reflect-metadata`, `env`, `app`, `logger`), extraídos tipo `UnhandledErrorSource` e funções pequenas (`toError`, `registerProcessErrorHandlers`, `startServer`), usando `process.exit(1)` direto.
+  - Rodada de ajustes pós-revisão: removidas constantes redundantes (`HTTP_STATUS_OK`, `HEALTH_PATH`, `HEALTH_PAYLOAD` em `app.ts`; `FATAL_EXIT_CODE` duplicada em `env.ts` e `server.ts`, voltando para `process.exit(1)` direto), removido `.int(...)` redundante em `portSchema` (`DIGITS_ONLY_PATTERN` já garante inteiro), trocada a fábrica `createLogWriter` por métodos diretos em `logger` e restaurado o detalhamento das linhas F1.2 e F1.3 em `docs/STATUS.md`.
   - Nenhum arquivo em `backend/tests/` foi alterado; os 21 testes existentes permaneceram verdes.
 
 ### Saída de `npm ci && npm run lint && npm run typecheck && npm test && npm run build` (em `backend/`)
 ```text
-added 252 packages in 3s
+added 252 packages in 2s
 
 82 packages are looking for funding
   run `npm fund` for details
@@ -257,15 +258,15 @@ Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
 
  RUN  v5.1.2 <repo>/backend
 
- ✓ tests/unit/smoke.test.ts (1 test) 4ms
+ ✓ tests/unit/smoke.test.ts (1 test) 3ms
  ✓ tests/unit/logger.test.ts (2 tests) 9ms
- ✓ tests/unit/env.test.ts (11 tests) 16ms
- ✓ tests/integration/app.test.ts (7 tests) 69ms
+ ✓ tests/unit/env.test.ts (11 tests) 15ms
+ ✓ tests/integration/app.test.ts (7 tests) 66ms
 
  Test Files  4 passed (4)
       Tests  21 passed (21)
-   Start at  12:50:24
-   Duration  439ms (import 43%, transform 36%, tests 16%, worker 4%)
+   Start at  12:58:50
+   Duration  426ms (transform 41%, import 40%, tests 15%, worker 3%)
 
 npm notice run financy-backend@0.0.0 build
 npm notice run tsc -p tsconfig.json

@@ -3,8 +3,6 @@ import { env } from './env';
 import { createApp } from './app';
 import { logger } from './lib/logger';
 
-const FATAL_EXIT_CODE = 1;
-
 type UnhandledErrorSource = 'unhandledRejection' | 'uncaughtException' | 'server.error';
 
 function toError(error: unknown): Error {
@@ -24,7 +22,7 @@ function logUnhandledAndExit(source: UnhandledErrorSource, error: unknown): void
     stack: normalizedError.stack,
   });
 
-  process.exit(FATAL_EXIT_CODE);
+  process.exit(1);
 }
 
 function registerProcessErrorHandlers(): void {

@@ -25,14 +25,14 @@ function writeLog(level: LogLevel, event: string, meta?: LogMeta): void {
   process.stdout.write(`${JSON.stringify(entry)}\n`);
 }
 
-function createLogWriter(level: LogLevel) {
-  return (event: string, meta?: LogMeta): void => {
-    writeLog(level, event, meta);
-  };
-}
-
 export const logger = {
-  info: createLogWriter('info'),
-  warn: createLogWriter('warn'),
-  error: createLogWriter('error'),
+  info(event: string, meta?: LogMeta): void {
+    writeLog('info', event, meta);
+  },
+  warn(event: string, meta?: LogMeta): void {
+    writeLog('warn', event, meta);
+  },
+  error(event: string, meta?: LogMeta): void {
+    writeLog('error', event, meta);
+  },
 };

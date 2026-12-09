@@ -7,7 +7,6 @@ const DEFAULT_PORT = 4000;
 const MIN_PORT = 1;
 const MAX_PORT = 65535;
 const DEFAULT_JWT_EXPIRES_IN = '7d';
-const FATAL_EXIT_CODE = 1;
 const DIGITS_ONLY_PATTERN = /^\d+$/;
 
 const REQUIRED_FIELD_MESSAGE = 'obrigatória e não pode ser vazia';
@@ -24,13 +23,7 @@ const portSchema = z
   .trim()
   .regex(DIGITS_ONLY_PATTERN, PORT_ERROR_MESSAGE)
   .transform(Number)
-  .pipe(
-    z
-      .number()
-      .int(PORT_ERROR_MESSAGE)
-      .min(MIN_PORT, PORT_ERROR_MESSAGE)
-      .max(MAX_PORT, PORT_ERROR_MESSAGE),
-  )
+  .pipe(z.number().min(MIN_PORT, PORT_ERROR_MESSAGE).max(MAX_PORT, PORT_ERROR_MESSAGE))
   .default(DEFAULT_PORT);
 
 function parseCorsOrigins(value: string): string[] {
@@ -131,7 +124,7 @@ export function loadEnv(): Env {
 
   if (!result.success) {
     logEnvIssues(result.error.issues);
-    process.exit(FATAL_EXIT_CODE);
+    process.exit(1);
   }
 
   cachedEnv = result.data;
