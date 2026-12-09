@@ -15,3 +15,5 @@ Roteiro de fases. Cada fase se divide em branches pequenas (uma tarefa, um PR). 
 | F8 | Transações (UI) | `feat/front-transacoes`, `feat/front-modal-transacao` |
 | F9 | Dashboard e Perfil | `feat/front-dashboard`, `feat/front-perfil` |
 | F10 | Revisão final | `docs/readme`, `chore/revisao-seguranca`, `fix/conferencia-figma` |
+
+Nota F5: na primeira tarefa `feat/front-base`, criar no frontend os scripts `lint`, `typecheck`, `test` e `build`, com pelo menos um teste smoke, e remover `--if-present` do `.github/workflows/ci.yml` na mesma tarefa, para o CI falhar se faltar algum script.

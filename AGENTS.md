@@ -5,8 +5,9 @@ Regras fixas para qualquer agente de código neste repositório. Caminhos sempre
 ## Início de toda sessão (nesta ordem)
 1. Ler `docs/FSD.md` e `docs/DESIGN.md` (especificação e visual).
 2. Ler `docs/PLANO.md`, `docs/STATUS.md` e `docs/ERROS.md`.
-3. Ler o brief da tarefa em `docs/fases/<tarefa>-brief.md`.
-4. Declarar em uma frase qual tarefa vai fazer e em qual branch. Aguardar confirmação do usuário antes de escrever código.
+3. Conferir `git log main` e atualizar em `docs/STATUS.md` as tarefas já mescladas (estado "concluída" e número do PR).
+4. Ler o brief da tarefa em `docs/fases/<tarefa>-brief.md`.
+5. Declarar em uma frase qual tarefa vai fazer e em qual branch. Aguardar confirmação do usuário antes de escrever código.
 
 ## Fim de toda sessão
 1. Rodar `lint`, `typecheck`, `test` e `build` dos projetos tocados e colar a saída em `docs/fases/<tarefa>-resultado.md`.
@@ -71,6 +72,9 @@ Ao criar ou alterar um arquivo, conferir a lista do tipo dele antes de commitar.
 - [ ] Estados de carregando, vazio e erro tratados; mensagens da seção 6.2 do FSD.
 - [ ] Moeda e data só pelas funções de `lib/format.ts`; nunca `new Date` sobre texto `YYYY-MM-DD`.
 - [ ] Mutação refaz as consultas `categories`, `transactions` e `dashboard`.
+
+**Markdown (`docs/*.md`)**
+- [ ] Ao editar tabelas, manter o mesmo número de colunas em todas as linhas e células curtas; textos longos vão em nota abaixo da tabela. Reler o trecho editado antes de commitar.
 
 ## Outros agentes
 Não invocar nenhum outro agente ou CLI de IA (claude, hermes, codex, gemini, agy). Se achar que precisa de revisão ou ajuda, escrever no resultado da tarefa e parar.
