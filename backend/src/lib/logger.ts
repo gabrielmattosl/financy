@@ -9,27 +9,30 @@ export interface LogEntry {
   [key: string]: unknown;
 }
 
-function writeLog(level: LogLevel, event: string, meta?: LogMeta): void {
-  const { level: _level, time: _time, event: _event, ...safeMeta } = meta ?? {};
+function buildLogEntry(level: LogLevel, event: string, meta: LogMeta = {}): LogEntry {
+  const { level: _level, time: _time, event: _event, ...safeMeta } = meta;
 
-  const entry: LogEntry = {
+  return {
     level,
     time: new Date().toISOString(),
     event,
     ...safeMeta,
   };
+}
 
+function writeLog(level: LogLevel, event: string, meta?: LogMeta): void {
+  const entry = buildLogEntry(level, event, meta);
   process.stdout.write(`${JSON.stringify(entry)}\n`);
 }
 
+function createLogWriter(level: LogLevel) {
+  return (event: string, meta?: LogMeta): void => {
+    writeLog(level, event, meta);
+  };
+}
+
 export const logger = {
-  info(event: string, meta?: LogMeta): void {
-    writeLog('info', event, meta);
-  },
-  warn(event: string, meta?: LogMeta): void {
-    writeLog('warn', event, meta);
-  },
-  error(event: string, meta?: LogMeta): void {
-    writeLog('error', event, meta);
-  },
+  info: createLogWriter('info'),
+  warn: createLogWriter('warn'),
+  error: createLogWriter('error'),
 };
