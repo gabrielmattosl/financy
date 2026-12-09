@@ -152,6 +152,7 @@ npm notice run tsc -p tsconfig.json
   - `backend/tests/unit/logger.test.ts`
   - `backend/tests/integration/app.test.ts`
   - `AGENTS.md`
+  - `docs/PLANO.md`
   - `docs/STATUS.md`
   - `docs/ERROS.md`
   - `docs/fases/F1-resultado.md`
@@ -162,7 +163,7 @@ npm notice run tsc -p tsconfig.json
   - Atualizado `backend/tests/unit/smoke.test.ts` para não importar `server.ts` (que agora inicia o servidor HTTP).
   - Criados 2 testes unitários em `backend/tests/unit/logger.test.ts` e 7 testes de integração com `supertest` em `backend/tests/integration/app.test.ts` cobrindo `GET /health`, cabeçalhos do `helmet` (com e sem CSP), cabeçalhos e preflight de `cors` (origem aberta e lista restrita, sem credenciais) e limite de corpo JSON de 100 kb (`413`).
   - Validado manualmente que `npm run dev` sobe na porta configurada, loga `server.started` em JSON e responde `200 {"status":"ok"}` em `GET /health`.
-  - Aplicados os 3 ajustes de processo/documentação solicitados: atualização de F1.1 (PR #3) e F1.2 (PR #4) em `docs/STATUS.md`, inclusão do passo de conferência do `git log main` em `AGENTS.md` e registro do rótulo `[processo]` e ocorrência em `docs/ERROS.md`.
+  - Aplicados os 4 ajustes de processo/documentação solicitados: atualização de F1.1 (PR #3) e F1.2 (PR #4) em `docs/STATUS.md`, inclusão do passo de conferência do `git log main` em `AGENTS.md`, registro do rótulo `[processo]` e ocorrências (STATUS desatualizado e `checks (frontend)` com `--if-present`) em `docs/ERROS.md`, e inclusão da exigência de scripts do frontend e remoção de `--if-present` no CI na F5 em `docs/PLANO.md`.
 
 ### Versões escolhidas na Tarefa 3 (conferidas via `npm info dist-tags` e `peerDependencies`)
 | Pacote | Versão em `package.json` | Motivo |
