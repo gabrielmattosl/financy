@@ -17,3 +17,5 @@ Roteiro de fases. Cada fase se divide em branches pequenas (uma tarefa, um PR). 
 | F10 | Revisão final | `docs/readme`, `chore/revisao-seguranca`, `fix/conferencia-figma` |
 
 Nota F5: na primeira tarefa `feat/front-base`, criar no frontend os scripts `lint`, `typecheck`, `test` e `build`, com pelo menos um teste smoke, e remover `--if-present` do `.github/workflows/ci.yml` na mesma tarefa, para o CI falhar se faltar algum script.
+
+Extras (branch `extras`, só depois do envio do desafio): Docker e docker-compose (um Dockerfile por projeto e um compose na raiz). Proibido na `main` pela seção 13 do FSD.

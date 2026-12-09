@@ -1,6 +1,6 @@
 import 'reflect-metadata';
 import { env } from './env';
-import { createApp } from './app';
+import { createAppWithGraphQL } from './app';
 import { logger } from './lib/logger';
 
 type UnhandledErrorSource = 'unhandledRejection' | 'uncaughtException' | 'server.error';
@@ -35,8 +35,8 @@ function registerProcessErrorHandlers(): void {
   });
 }
 
-function startServer(): void {
-  const app = createApp({
+async function startServer(): Promise<void> {
+  const { app } = await createAppWithGraphQL({
     nodeEnv: env.NODE_ENV,
     corsOrigin: env.CORS_ORIGIN,
   });
@@ -54,4 +54,4 @@ function startServer(): void {
 }
 
 registerProcessErrorHandlers();
-startServer();
+void startServer();
