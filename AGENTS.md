@@ -73,6 +73,9 @@ Ao criar ou alterar um arquivo, conferir a lista do tipo dele antes de commitar.
 - [ ] Moeda e data só pelas funções de `lib/format.ts`; nunca `new Date` sobre texto `YYYY-MM-DD`.
 - [ ] Mutação refaz as consultas `categories`, `transactions` e `dashboard`.
 
+**Markdown (`docs/*.md`)**
+- [ ] Ao editar tabelas, manter o mesmo número de colunas em todas as linhas e células curtas; textos longos vão em nota abaixo da tabela. Reler o trecho editado antes de commitar.
+
 ## Outros agentes
 Não invocar nenhum outro agente ou CLI de IA (claude, hermes, codex, gemini, agy). Se achar que precisa de revisão ou ajuda, escrever no resultado da tarefa e parar.
 
