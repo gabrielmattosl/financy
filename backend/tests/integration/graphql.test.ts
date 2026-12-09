@@ -71,6 +71,9 @@ function buildDepthQuery(depth: number): string {
   return `{ node { ${open}value${close} } }`;
 }
 
+const FULL_INTROSPECTION_QUERY =
+  'query IntrospectionQuery { __schema { queryType { name } types { kind name fields { name type { kind name ofType { kind name ofType { kind name ofType { kind name ofType { kind name ofType { kind name ofType { kind name } } } } } } } } } } }';
+
 describe('Apollo Server base em POST /graphql', () => {
   let instance: GraphQLAppInstance;
 
@@ -116,15 +119,17 @@ describe('Apollo Server base em POST /graphql', () => {
 
     const schemaIntrospection = await request(instance.app)
       .post('/graphql')
-      .send({ query: '{ __schema { queryType { name } } }' });
+      .send({ query: FULL_INTROSPECTION_QUERY });
 
     expect(schemaIntrospection.status).toBe(200);
-    expect(schemaIntrospection.body).toEqual({
-      data: { __schema: { queryType: { name: 'Query' } } },
-    });
+    const introspectionBody = schemaIntrospection.body as GraphQLResponseBody<{
+      __schema: { queryType: { name: string } };
+    }>;
+    expect(introspectionBody.errors).toBeUndefined();
+    expect(introspectionBody.data?.__schema.queryType.name).toBe('Query');
   });
 
-  it('desabilita introspecção e Sandbox em production', async () => {
+  it('desabilita introspecção completa e Sandbox em production', async () => {
     const prodInstance = await createAppWithGraphQL({
       nodeEnv: 'production',
       corsOrigin: [],
@@ -133,7 +138,7 @@ describe('Apollo Server base em POST /graphql', () => {
     try {
       const introspectionResponse = await request(prodInstance.app)
         .post('/graphql')
-        .send({ query: '{ __schema { queryType { name } } }' });
+        .send({ query: FULL_INTROSPECTION_QUERY });
 
       const error = getSingleGraphQLError(introspectionResponse.body as GraphQLResponseBody);
       expect(error.code).toBe('VALIDATION');
@@ -210,6 +215,27 @@ describe('Apollo Server base em POST /graphql', () => {
       const rejectedResponse = await request(customInstance.app)
         .post('/graphql')
         .send({ query: buildDepthQuery(9) });
+
+      const error = getSingleGraphQLError(rejectedResponse.body as GraphQLResponseBody);
+      expect(error.code).toBe('VALIDATION');
+      expect(error.message).toBe('Consulta inválida.');
+      expect(error.raw.extensions).toEqual({ code: 'VALIDATION' });
+    });
+
+    it('mantém limite de profundidade 8/9 para campos reais mesmo quando a consulta inclui __schema', async () => {
+      const depth8WithSchema = `{ __schema { queryType { name } } ${buildDepthQuery(8).slice(1)}`;
+      const okResponse = await request(customInstance.app)
+        .post('/graphql')
+        .send({ query: depth8WithSchema });
+
+      expect(okResponse.status).toBe(200);
+      expect((okResponse.body as GraphQLResponseBody).errors).toBeUndefined();
+      expect((okResponse.body as GraphQLResponseBody).data).toBeDefined();
+
+      const depth9WithSchema = `{ __schema { queryType { name } } ${buildDepthQuery(9).slice(1)}`;
+      const rejectedResponse = await request(customInstance.app)
+        .post('/graphql')
+        .send({ query: depth9WithSchema });
 
       const error = getSingleGraphQLError(rejectedResponse.body as GraphQLResponseBody);
       expect(error.code).toBe('VALIDATION');

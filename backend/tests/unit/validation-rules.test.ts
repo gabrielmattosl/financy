@@ -106,4 +106,124 @@ describe('createMaxDepthRule', () => {
       validate(recursiveSchema, depth9WithFragments, [createMaxDepthRule(MAX_QUERY_DEPTH)]),
     ).toHaveLength(1);
   });
+
+  it('ignora a subárvore de __schema e __type na contagem de profundidade', () => {
+    const fullIntrospection = parse(`
+      query IntrospectionQuery {
+        __schema {
+          queryType { name }
+          types {
+            kind
+            name
+            fields {
+              name
+              type {
+                kind
+                name
+                ofType {
+                  kind
+                  name
+                  ofType {
+                    kind
+                    name
+                    ofType {
+                      kind
+                      name
+                      ofType {
+                        kind
+                        name
+                        ofType {
+                          kind
+                          name
+                          ofType {
+                            kind
+                            name
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    `);
+
+    const deepTypeIntrospection = parse(`
+      query {
+        __type(name: "Node") {
+          fields {
+            type {
+              ofType {
+                ofType {
+                  ofType {
+                    ofType {
+                      ofType {
+                        ofType {
+                          name
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    `);
+
+    expect(
+      validate(recursiveSchema, fullIntrospection, [createMaxDepthRule(MAX_QUERY_DEPTH)]),
+    ).toHaveLength(0);
+    expect(
+      validate(recursiveSchema, deepTypeIntrospection, [createMaxDepthRule(MAX_QUERY_DEPTH)]),
+    ).toHaveLength(0);
+  });
+
+  it('continua contando campos reais normalmente mesmo quando o documento também consulta __schema', () => {
+    const depth8WithSchema = parse(`
+      query {
+        __schema { queryType { name } }
+        node { next { next { next { next { next { next { id } } } } } } }
+      }
+    `);
+
+    const depth9WithSchema = parse(`
+      query {
+        __schema { queryType { name } }
+        node { next { next { next { next { next { next { next { id } } } } } } } }
+      }
+    `);
+
+    expect(
+      validate(recursiveSchema, depth8WithSchema, [createMaxDepthRule(MAX_QUERY_DEPTH)]),
+    ).toHaveLength(0);
+    expect(
+      validate(recursiveSchema, depth9WithSchema, [createMaxDepthRule(MAX_QUERY_DEPTH)]),
+    ).toHaveLength(1);
+  });
+
+  it('mantém __typename contando como um campo normal na profundidade', () => {
+    const depth8WithTypename = parse(`
+      query {
+        node { next { next { next { next { next { next { __typename } } } } } } }
+      }
+    `);
+
+    const depth9WithTypename = parse(`
+      query {
+        node { next { next { next { next { next { next { next { __typename } } } } } } } }
+      }
+    `);
+
+    expect(
+      validate(recursiveSchema, depth8WithTypename, [createMaxDepthRule(MAX_QUERY_DEPTH)]),
+    ).toHaveLength(0);
+    expect(
+      validate(recursiveSchema, depth9WithTypename, [createMaxDepthRule(MAX_QUERY_DEPTH)]),
+    ).toHaveLength(1);
+  });
 });
