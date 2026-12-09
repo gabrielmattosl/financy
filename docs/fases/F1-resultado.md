@@ -446,6 +446,7 @@ All migrations have been successfully applied.
   - `backend/tests/unit/format-error.test.ts`
   - `backend/tests/unit/validation-rules.test.ts`
   - `backend/tests/integration/graphql.test.ts`
+  - `docs/ERROS.md`
   - `docs/PLANO.md`
   - `docs/STATUS.md`
   - `docs/fases/F1-resultado.md`
@@ -465,6 +466,10 @@ All migrations have been successfully applied.
     - `backend/src/graphql/format-error.ts`: extraídas `formatAppError`, `isGraphQLValidationError` e `toError` para deixar `formatGraphQLError` curto e declarativo.
     - `backend/src/app.ts`: extraídas `buildLandingPagePlugin` e `createApolloServer` para separar a configuração do Apollo da montagem do middleware no Express.
     - `backend/src/context.ts`: extraídas constantes nomeadas `BEARER_TOKEN_PARTS` e `WHITESPACE_SEPARATOR`.
+  - **Rodada de correção (introspecção completa na regra de profundidade)**:
+    - **Vermelho (`test`)**: adicionados testes em `backend/tests/unit/validation-rules.test.ts` e `backend/tests/integration/graphql.test.ts` cobrindo introspecção completa (`IntrospectionQuery`, profundidade 11) aceita fora de `production` (`data.__schema`), recusada em `production` com `extensions.code === 'VALIDATION'`, campos reais com profundidade 8/9 mesmo na presença de `__schema`, e manutenção do comportamento atual de `__typename` (conta como um campo normal). Confirmada falha de 2 testes antes da correção.
+    - **Verde (`fix`)**: em `backend/src/graphql/validation-rules.ts`, adicionada `INTROSPECTION_ROOT_FIELDS = new Set(['__schema', '__type'])` para ignorar a subárvore de `__schema` e `__type` na contagem de profundidade sem alterar `MAX_QUERY_DEPTH = 8` nem o comportamento para campos reais ou `__typename`. Não houve necessidade de commit `refactor` extra pois a alteração já seguiu o checklist de estilo.
+    - Registrada ocorrência `[código]` em `docs/ERROS.md`.
 
 ### Versões escolhidas na Tarefa 5 (conferidas via `npm info dist-tags` e `peerDependencies`)
 | Pacote | Versão em `package.json` | Motivo |
@@ -520,26 +525,26 @@ Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
 
  RUN  v5.1.2 <repo>/backend
 
- ✓ tests/unit/smoke.test.ts (1 test) 6ms
- ✓ tests/unit/context.test.ts (10 tests) 10ms
- ✓ tests/unit/logger.test.ts (2 tests) 13ms
- ✓ tests/unit/validation-rules.test.ts (4 tests) 14ms
- ✓ tests/unit/env.test.ts (11 tests) 23ms
+ ✓ tests/unit/smoke.test.ts (1 test) 9ms
+ ✓ tests/unit/logger.test.ts (2 tests) 11ms
+ ✓ tests/unit/context.test.ts (10 tests) 9ms
+ ✓ tests/unit/env.test.ts (11 tests) 24ms
+ ✓ tests/unit/validation-rules.test.ts (7 tests) 21ms
  ✓ tests/unit/format-error.test.ts (10 tests) 16ms
- ✓ tests/integration/app.test.ts (7 tests) 74ms
- ✓ tests/integration/graphql.test.ts (7 tests) 163ms
- ✓ tests/integration/prisma.test.ts (5 tests) 4721ms
+ ✓ tests/integration/app.test.ts (7 tests) 73ms
+ ✓ tests/integration/graphql.test.ts (8 tests) 182ms
+ ✓ tests/integration/prisma.test.ts (5 tests) 4996ms
    ✓ prisma schema e migração inicial (5)
-     ✓ cria e lê um usuário em um banco SQLite temporário isolado 1050ms
-     ✓ recusa categoria com o mesmo titleKey para o mesmo usuário 916ms
-     ✓ deixa categoryId nulo na transação ao excluir a categoria 938ms
-     ✓ permite o mesmo titleKey para usuários diferentes 907ms
-     ✓ recusa categoria de usuário inexistente com P2003 908ms
+     ✓ cria e lê um usuário em um banco SQLite temporário isolado 1079ms
+     ✓ recusa categoria com o mesmo titleKey para o mesmo usuário 1051ms
+     ✓ deixa categoryId nulo na transação ao excluir a categoria 954ms
+     ✓ permite o mesmo titleKey para usuários diferentes 954ms
+     ✓ recusa categoria de usuário inexistente com P2003 955ms
 
  Test Files  9 passed (9)
-      Tests  57 passed (57)
-   Start at  18:38:45
-   Duration  5.12s (tests 65%, import 22%, transform 12%, worker 1%)
+      Tests  61 passed (61)
+   Start at  18:53:36
+   Duration  5.44s (tests 65%, import 23%, transform 11%, worker 1%)
 
 npm notice run financy-backend@0.0.0 build
 npm notice run tsc -p tsconfig.json
@@ -556,4 +561,4 @@ All matched files use Prettier code style!
 ### Dúvidas, itens fora do brief e riscos
 - A query `ping: String!` em `backend/src/graphql/ping.resolver.ts` está marcada com `TEMPORÁRIO F2` e deve ser removida na F2 quando os resolvers reais de autenticação forem adicionados.
 - `backend/schema.graphql` foi adicionado a `backend/.prettierignore` por ser gerado automaticamente pelo TypeGraphQL sem quebra de linha final; formatá-lo pelo Prettier causaria divergência no check `npm run schema:emit && git diff --exit-code schema.graphql` do CI.
-- A consulta padrão `IntrospectionQuery` completa do Apollo Sandbox em `development` pode ultrapassar profundidade 8 por causa da recursão `ofType` de `TypeRef`; a regra `MAX_QUERY_DEPTH = 8` segue estritamente o FSD 10.1 #8 sem exceções para introspecção. Caso o Sandbox em `development` precise de introspecção completa na F2+, pode ser avaliado ignorar campos `__schema`/`__type` fora de `production` (ou manter a regra estrita como está).
+- `__typename` continua contando como um campo normal na profundidade (comportamento mantido e coberto em `validation-rules.test.ts`), enquanto apenas as subárvores de `__schema` e `__type` são ignoradas na contagem para viabilizar o Apollo Sandbox em desenvolvimento (em `production`, a introspecção continua desabilitada pelo Apollo).
