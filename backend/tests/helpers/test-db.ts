@@ -7,6 +7,9 @@ import { createPrismaClient } from '../../src/lib/prisma';
 
 const BACKEND_ROOT = path.resolve(__dirname, '../..');
 const PRISMA_CLI_ENTRY = require.resolve('prisma/build/index.js');
+const TEMP_DIR_PREFIX = 'financy-test-db-';
+const TEST_DB_FILENAME = 'test.db';
+const PRISMA_DEPLOY_ARGS = ['migrate', 'deploy'] as const;
 
 export interface TestDatabase {
   prisma: PrismaClient;
@@ -14,12 +17,23 @@ export interface TestDatabase {
   cleanup: () => Promise<void>;
 }
 
-export function createTestDatabase(): TestDatabase {
-  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'financy-test-db-'));
-  const dbFilePath = path.join(tempDir, 'test.db');
-  const databaseUrl = `file:${dbFilePath}`;
+interface TempDbLocation {
+  tempDir: string;
+  databaseUrl: string;
+}
 
-  execFileSync(process.execPath, [PRISMA_CLI_ENTRY, 'migrate', 'deploy'], {
+function createTempDbLocation(): TempDbLocation {
+  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), TEMP_DIR_PREFIX));
+  const dbFilePath = path.join(tempDir, TEST_DB_FILENAME);
+
+  return {
+    tempDir,
+    databaseUrl: `file:${dbFilePath}`,
+  };
+}
+
+function applyMigrations(databaseUrl: string): void {
+  execFileSync(process.execPath, [PRISMA_CLI_ENTRY, ...PRISMA_DEPLOY_ARGS], {
     cwd: BACKEND_ROOT,
     env: {
       ...process.env,
@@ -28,12 +42,30 @@ export function createTestDatabase(): TestDatabase {
     },
     stdio: 'pipe',
   });
+}
+
+function removeTempDir(tempDir: string): void {
+  fs.rmSync(tempDir, { recursive: true, force: true });
+}
+
+export function createTestDatabase(): TestDatabase {
+  const { tempDir, databaseUrl } = createTempDbLocation();
+
+  try {
+    applyMigrations(databaseUrl);
+  } catch (error) {
+    removeTempDir(tempDir);
+    throw error;
+  }
 
   const prisma = createPrismaClient(databaseUrl);
 
   async function cleanup(): Promise<void> {
-    await prisma.$disconnect();
-    fs.rmSync(tempDir, { recursive: true, force: true });
+    try {
+      await prisma.$disconnect();
+    } finally {
+      removeTempDir(tempDir);
+    }
   }
 
   return {
