@@ -11,6 +11,8 @@ import { INVALID_QUERY_MESSAGE } from '../lib/errors';
 
 export const MAX_QUERY_DEPTH = 8;
 
+const INTROSPECTION_ROOT_FIELDS: ReadonlySet<string> = new Set(['__schema', '__type']);
+
 type FragmentMap = ReadonlyMap<string, FragmentDefinitionNode>;
 
 function collectFragments(document: DocumentNode): FragmentMap {
@@ -32,6 +34,10 @@ function measureSelectionDepth(
   visitedFragments: ReadonlySet<string>,
 ): number {
   if (selection.kind === Kind.FIELD) {
+    if (INTROSPECTION_ROOT_FIELDS.has(selection.name.value)) {
+      return currentDepth;
+    }
+
     const nextDepth = currentDepth + 1;
 
     if (!selection.selectionSet) {
