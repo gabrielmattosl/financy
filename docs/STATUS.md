@@ -4,8 +4,8 @@ Atualizado pelo agente ao fim de cada sessão.
 
 ## Resumo
 - Fase atual: F2 (autenticação)
-- Última tarefa concluída: Brief da F2 (`docs/fases/F2-brief.md`, PR #9)
-- Próxima tarefa: F2.1 Cadastro e login (`feat/auth-cadastro-login`, em andamento)
+- Última tarefa concluída: F2.1 Cadastro e login (`feat/auth-cadastro-login`, pronta para PR)
+- Próxima tarefa: F2.2 Contexto JWT, guarda e `me` (`feat/auth-contexto`, após merge do PR da F2.1)
 
 ## Tarefas
 | Tarefa | Branch | PR | Estado | Observações |
@@ -18,4 +18,4 @@ Atualizado pelo agente ao fim de cada sessão.
 | F1.4 Prisma e migração | `feat/prisma-schema` | #7 | concluída | Prisma `6.19.3`, schema FSD 4.1, migração `init`, `prisma.ts`, helper SQLite temporário e testes verdes |
 | F1.5 Apollo base | `feat/apollo-base` | #8 | concluída | Apollo Server 5 em `/graphql`, `format-error`, profundidade máx. 8, `context`, `schema:emit` e `schema.graphql` versionado |
 | F2 Brief (autenticação) | `docs/brief-f2` | #9 | concluída | Brief das 3 tarefas da F2 em `docs/fases/F2-brief.md` |
-| F2.1 Cadastro e login | `feat/auth-cadastro-login` | — | em andamento | Cadastro, login, bcryptjs, JWT HS256, validação Zod e `schema.graphql` |
+| F2.1 Cadastro e login | `feat/auth-cadastro-login` | — | pronta para PR | Cadastro, login, bcryptjs custo 10, JWT HS256, validação Zod, `schema.graphql` e 97 testes verdes |
