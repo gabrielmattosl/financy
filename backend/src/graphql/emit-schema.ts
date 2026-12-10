@@ -5,7 +5,7 @@ import { createGraphQLSchema } from './schema';
 const SCHEMA_OUTPUT_PATH = path.resolve(__dirname, '../../schema.graphql');
 
 async function emitSchema(): Promise<void> {
-  await createGraphQLSchema(SCHEMA_OUTPUT_PATH);
+  await createGraphQLSchema({ emitSchemaFile: SCHEMA_OUTPUT_PATH });
 }
 
 void emitSchema().catch((error: unknown) => {

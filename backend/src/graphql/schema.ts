@@ -1,12 +1,39 @@
 import 'reflect-metadata';
 import { type GraphQLSchema } from 'graphql';
-import { buildSchema } from 'type-graphql';
+import { buildSchema, type ContainerType } from 'type-graphql';
+import { AuthResolver } from '../modules/auth/auth.resolver';
+import { type AuthService } from '../modules/auth/auth.service';
 import { PingResolver } from './ping.resolver';
 
-export async function createGraphQLSchema(emitSchemaFile?: string): Promise<GraphQLSchema> {
+export interface CreateGraphQLSchemaOptions {
+  emitSchemaFile?: string;
+  authService?: AuthService;
+}
+
+function buildResolverContainer(authService?: AuthService): ContainerType | undefined {
+  if (!authService) {
+    return undefined;
+  }
+
+  return {
+    get(someClass: unknown) {
+      if (someClass === AuthResolver) {
+        return new AuthResolver(authService);
+      }
+
+      const ResolverClass = someClass as new () => unknown;
+      return new ResolverClass();
+    },
+  };
+}
+
+export async function createGraphQLSchema(
+  options: CreateGraphQLSchemaOptions = {},
+): Promise<GraphQLSchema> {
   return buildSchema({
-    resolvers: [PingResolver],
-    emitSchemaFile,
+    resolvers: [PingResolver, AuthResolver],
+    emitSchemaFile: options.emitSchemaFile,
+    container: buildResolverContainer(options.authService),
     validate: false,
   });
 }

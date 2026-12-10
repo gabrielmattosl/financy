@@ -239,18 +239,19 @@ describe('Autenticação GraphQL (register e login)', () => {
       { name: 'Carla Dias', email: 'val4@example.com', password: 'é'.repeat(37) },
       [{ field: 'password', message: 'A senha é longa demais.' }],
     ],
-  ])('recusa cadastro com %s retornando VALIDATION e extensions.fields', async (_label, input, fields) => {
-    const response = await request(instance.app)
-      .post('/graphql')
-      .send({
+  ])(
+    'recusa cadastro com %s retornando VALIDATION e extensions.fields',
+    async (_label, input, fields) => {
+      const response = await request(instance.app).post('/graphql').send({
         query: REGISTER_MUTATION,
         variables: { input },
       });
 
-    const error = getSingleGraphQLError(response.body as GraphQLResponseBody);
-    expect(error.code).toBe(ERROR_CODES.VALIDATION);
-    expect(error.fields).toEqual(fields);
-  });
+      const error = getSingleGraphQLError(response.body as GraphQLResponseBody);
+      expect(error.code).toBe(ERROR_CODES.VALIDATION);
+      expect(error.fields).toEqual(fields);
+    },
+  );
 
   it('realiza login válido (ignorando caixa do e-mail) retornando token verificável e sem passwordHash', async () => {
     const plainPassword = 'LoginValido123!';

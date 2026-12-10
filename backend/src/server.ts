@@ -2,6 +2,7 @@ import 'reflect-metadata';
 import { env } from './env';
 import { createAppWithGraphQL } from './app';
 import { logger } from './lib/logger';
+import { prisma } from './lib/prisma';
 
 type UnhandledErrorSource = 'unhandledRejection' | 'uncaughtException' | 'server.error';
 
@@ -39,6 +40,11 @@ async function startServer(): Promise<void> {
   const { app } = await createAppWithGraphQL({
     nodeEnv: env.NODE_ENV,
     corsOrigin: env.CORS_ORIGIN,
+    prisma,
+    jwt: {
+      secret: env.JWT_SECRET,
+      expiresIn: env.JWT_EXPIRES_IN,
+    },
   });
 
   const server = app.listen(env.PORT, () => {
