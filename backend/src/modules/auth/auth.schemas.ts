@@ -16,6 +16,31 @@ const LONG_PASSWORD_MESSAGE = 'A senha é longa demais.';
 
 const emailFormatSchema = z.email();
 
+function exceedsPasswordLimit(password: string): boolean {
+  return (
+    password.length > PASSWORD_MAX_LENGTH ||
+    Buffer.byteLength(password, 'utf8') > PASSWORD_MAX_BYTES
+  );
+}
+
+function buildPasswordSchema(requireMinLength: boolean): z.ZodString {
+  return z.string().superRefine((val, ctx) => {
+    if (val.length === 0) {
+      ctx.addIssue({ code: 'custom', message: FIELD_REQUIRED_MESSAGE });
+      return;
+    }
+
+    if (requireMinLength && val.length < PASSWORD_MIN_LENGTH) {
+      ctx.addIssue({ code: 'custom', message: SHORT_PASSWORD_MESSAGE });
+      return;
+    }
+
+    if (exceedsPasswordLimit(val)) {
+      ctx.addIssue({ code: 'custom', message: LONG_PASSWORD_MESSAGE });
+    }
+  });
+}
+
 const nameSchema = z
   .string()
   .transform((val) => val.trim())
@@ -49,42 +74,15 @@ const emailSchema = z
     }
   });
 
-const registerPasswordSchema = z.string().superRefine((val, ctx) => {
-  if (val.length === 0) {
-    ctx.addIssue({ code: 'custom', message: FIELD_REQUIRED_MESSAGE });
-    return;
-  }
-
-  if (val.length < PASSWORD_MIN_LENGTH) {
-    ctx.addIssue({ code: 'custom', message: SHORT_PASSWORD_MESSAGE });
-    return;
-  }
-
-  if (val.length > PASSWORD_MAX_LENGTH || Buffer.byteLength(val, 'utf8') > PASSWORD_MAX_BYTES) {
-    ctx.addIssue({ code: 'custom', message: LONG_PASSWORD_MESSAGE });
-  }
-});
-
-const loginPasswordSchema = z.string().superRefine((val, ctx) => {
-  if (val.length === 0) {
-    ctx.addIssue({ code: 'custom', message: FIELD_REQUIRED_MESSAGE });
-    return;
-  }
-
-  if (val.length > PASSWORD_MAX_LENGTH || Buffer.byteLength(val, 'utf8') > PASSWORD_MAX_BYTES) {
-    ctx.addIssue({ code: 'custom', message: LONG_PASSWORD_MESSAGE });
-  }
-});
-
 export const registerInputSchema = z.object({
   name: nameSchema,
   email: emailSchema,
-  password: registerPasswordSchema,
+  password: buildPasswordSchema(true),
 });
 
 export const loginInputSchema = z.object({
   email: emailSchema,
-  password: loginPasswordSchema,
+  password: buildPasswordSchema(false),
 });
 
 export type RegisterInputData = z.infer<typeof registerInputSchema>;

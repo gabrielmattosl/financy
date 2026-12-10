@@ -15,10 +15,15 @@ function buildResolverContainer(authService?: AuthService): ContainerType | unde
     return undefined;
   }
 
+  const factories = new Map<unknown, () => unknown>([
+    [AuthResolver, () => new AuthResolver(authService)],
+  ]);
+
   return {
     get(someClass: unknown) {
-      if (someClass === AuthResolver) {
-        return new AuthResolver(authService);
+      const factory = factories.get(someClass);
+      if (factory) {
+        return factory();
       }
 
       const ResolverClass = someClass as new () => unknown;

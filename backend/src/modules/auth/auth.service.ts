@@ -9,6 +9,14 @@ import { type AuthPayload, type User } from './auth.types';
 const EMAIL_TAKEN_MESSAGE = 'Este e-mail já está cadastrado.';
 const INVALID_CREDENTIALS_MESSAGE = 'E-mail ou senha inválidos.';
 const PRISMA_UNIQUE_VIOLATION_CODE = 'P2002';
+const MASK_TOKEN = '***';
+
+const PUBLIC_USER_SELECT = {
+  id: true,
+  name: true,
+  email: true,
+  createdAt: true,
+} as const;
 
 interface PublicUserRecord {
   id: string;
@@ -29,14 +37,14 @@ function toPublicUser(record: PublicUserRecord): User {
 function maskEmail(email: string): string {
   const atIndex = email.indexOf('@');
   if (atIndex <= 0) {
-    return '***';
+    return MASK_TOKEN;
   }
 
   const localPart = email.slice(0, atIndex);
   const domainPart = email.slice(atIndex + 1);
-  const maskedLocal = localPart.length > 1 ? `${localPart[0]}***` : '***';
+  const maskedLocal = localPart.length > 1 ? `${localPart[0]}${MASK_TOKEN}` : MASK_TOKEN;
   const lastDot = domainPart.lastIndexOf('.');
-  const maskedDomain = lastDot > 0 ? `***${domainPart.slice(lastDot)}` : '***';
+  const maskedDomain = lastDot > 0 ? `${MASK_TOKEN}${domainPart.slice(lastDot)}` : MASK_TOKEN;
 
   return `${maskedLocal}@${maskedDomain}`;
 }
@@ -48,11 +56,45 @@ function isPrismaUniqueViolation(error: unknown): boolean {
   );
 }
 
+function failLogin(email: string): never {
+  logger.warn('auth.login_failed', { emailMasked: maskEmail(email) });
+  throw new AppError(ERROR_CODES.INVALID_CREDENTIALS, INVALID_CREDENTIALS_MESSAGE);
+}
+
 export class AuthService {
   constructor(
     private readonly prisma: PrismaClient,
     private readonly jwtOptions: JwtSignOptions,
   ) {}
+
+  private buildAuthPayload(record: PublicUserRecord): AuthPayload {
+    return {
+      token: signAccessToken(record.id, this.jwtOptions),
+      user: toPublicUser(record),
+    };
+  }
+
+  private async createUserRecord(
+    input: RegisterInputData,
+    passwordHash: string,
+  ): Promise<PublicUserRecord> {
+    try {
+      return await this.prisma.user.create({
+        data: {
+          name: input.name,
+          email: input.email,
+          passwordHash,
+        },
+        select: PUBLIC_USER_SELECT,
+      });
+    } catch (error) {
+      if (isPrismaUniqueViolation(error)) {
+        throw new AppError(ERROR_CODES.EMAIL_TAKEN, EMAIL_TAKEN_MESSAGE);
+      }
+
+      throw error;
+    }
+  }
 
   async register(input: RegisterInputData): Promise<AuthPayload> {
     const existing = await this.prisma.user.findUnique({
@@ -65,65 +107,29 @@ export class AuthService {
     }
 
     const passwordHash = await hashPassword(input.password);
-
-    let createdUser: PublicUserRecord;
-    try {
-      createdUser = await this.prisma.user.create({
-        data: {
-          name: input.name,
-          email: input.email,
-          passwordHash,
-        },
-        select: {
-          id: true,
-          name: true,
-          email: true,
-          createdAt: true,
-        },
-      });
-    } catch (error) {
-      if (isPrismaUniqueViolation(error)) {
-        throw new AppError(ERROR_CODES.EMAIL_TAKEN, EMAIL_TAKEN_MESSAGE);
-      }
-
-      throw error;
-    }
-
-    const token = signAccessToken(createdUser.id, this.jwtOptions);
-    return {
-      token,
-      user: toPublicUser(createdUser),
-    };
+    const createdUser = await this.createUserRecord(input, passwordHash);
+    return this.buildAuthPayload(createdUser);
   }
 
   async login(input: LoginInputData): Promise<AuthPayload> {
     const user = await this.prisma.user.findUnique({
       where: { email: input.email },
       select: {
-        id: true,
-        name: true,
-        email: true,
+        ...PUBLIC_USER_SELECT,
         passwordHash: true,
-        createdAt: true,
       },
     });
 
     if (!user) {
       await verifyAgainstDummyHash(input.password);
-      logger.warn('auth.login_failed', { emailMasked: maskEmail(input.email) });
-      throw new AppError(ERROR_CODES.INVALID_CREDENTIALS, INVALID_CREDENTIALS_MESSAGE);
+      failLogin(input.email);
     }
 
     const isValid = await verifyPassword(input.password, user.passwordHash);
     if (!isValid) {
-      logger.warn('auth.login_failed', { emailMasked: maskEmail(input.email) });
-      throw new AppError(ERROR_CODES.INVALID_CREDENTIALS, INVALID_CREDENTIALS_MESSAGE);
+      failLogin(input.email);
     }
 
-    const token = signAccessToken(user.id, this.jwtOptions);
-    return {
-      token,
-      user: toPublicUser(user),
-    };
+    return this.buildAuthPayload(user);
   }
 }
