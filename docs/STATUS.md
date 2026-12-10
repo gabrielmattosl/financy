@@ -17,5 +17,5 @@ Atualizado pelo agente ao fim de cada sessão.
 | F1 Refactor e ciclo TDD | `refactor/codigo-limpo-e-ciclo-tdd` | #6 | concluída | Refactor de `env`, `app`, `logger`, `server`; TDD e estilo em `AGENTS.md` |
 | F1.4 Prisma e migração | `feat/prisma-schema` | #7 | concluída | Prisma `6.19.3`, schema FSD 4.1, migração `init`, `prisma.ts`, helper SQLite temporário e testes verdes |
 | F1.5 Apollo base | `feat/apollo-base` | #8 | concluída | Apollo Server 5 em `/graphql`, `format-error`, profundidade máx. 8, `context`, `schema:emit` e `schema.graphql` versionado |
-| F2 Brief (autenticação) | `docs/brief-f2` | #9 | concluída | Brief das 3 tarefas da F2 em `docs/fases/F2-brief.md` |
-| F2.1 Cadastro e login | `feat/auth-cadastro-login` | — | pronta para PR | Cadastro, login, bcryptjs custo 10, JWT HS256, validação Zod, `schema.graphql` e 97 testes verdes |
+| F2 Brief (autenticação) | `docs/f2-brief` | #9 | concluída | Brief das 3 tarefas da F2 em `docs/fases/F2-brief.md` |
+| F2.1 Cadastro e login | `feat/auth-cadastro-login` | — | pronta para PR | Cadastro, login, bcryptjs custo 10, JWT HS256, validação Zod, `schema.graphql` e 100 testes verdes |

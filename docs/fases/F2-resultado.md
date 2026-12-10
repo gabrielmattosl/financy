@@ -21,6 +21,7 @@
   - `backend/tests/unit/jwt.test.ts`
   - `backend/tests/unit/auth-validation.test.ts`
   - `backend/tests/integration/auth.test.ts`
+  - `docs/ERROS.md`
   - `docs/STATUS.md`
   - `docs/fases/F2-resultado.md`
 - O que foi feito:
@@ -39,6 +40,10 @@
     - `backend/src/modules/auth/auth.schemas.ts`: extraídos `exceedsPasswordLimit` e `buildPasswordSchema` para eliminar duplicação das regras de limite de senha entre cadastro e login.
     - `backend/src/lib/validation.ts`: extraídos `DEFAULT_ISSUE_FIELD` e `mapIssueToFieldError`.
     - `backend/src/graphql/schema.ts`: substituído `if` por `Map` de fábricas em `buildResolverContainer`.
+  - **Rodada de correção (container sem `AuthService`)**:
+    - **Vermelho (`test`)**: adicionados 3 testes em `backend/tests/integration/auth.test.ts` montando `createAppWithGraphQL` sem `prisma` e sem `jwt` — confirmando que `{ ping }` continua funcionando e exigindo que `register` e `login` falhem com a mensagem explícita `"AuthService não configurado: informe prisma e jwt"` em `error.unhandled` (em vez de `TypeError`). Confirmada falha de 2 testes com `TypeError: Cannot read properties of undefined (reading 'register'|'login')`.
+    - **Verde (`fix`)**: em `backend/src/graphql/schema.ts`, `buildResolverContainer` passou a ser sempre retornado para `buildSchema`, com a fábrica de `AuthResolver` lançando `new Error('AuthService não configurado: informe prisma e jwt')` quando `authService` não é informado — preservando `schema:emit`, `{ ping }` e a API pública de `server.ts`.
+    - Registrada ocorrência `[código]` em `docs/ERROS.md` e corrigida a branch do brief da F2 para `docs/f2-brief` em `docs/STATUS.md`.
 
 ### Versões escolhidas na Tarefa 1 (conferidas via `npm info dist-tags` e `peerDependencies`)
 | Pacote | Versão em `package.json` | Motivo |
@@ -86,6 +91,23 @@ Error: Cannot find module '../../src/lib/password' imported from <repo>/backend/
  Test Files  4 failed | 9 passed (13)
       Tests  61 passed (61)
    Duration  4.87s
+```
+
+### Saída da falha vermelha — correção do container sem `AuthService` (TDD)
+```text
+$ cd backend && npx vitest run tests/integration/auth.test.ts
+
+ FAIL  tests/integration/auth.test.ts > Autenticação GraphQL (register e login) > quando createAppWithGraphQL é montado sem prisma e sem jwt > falha explicitamente em register com mensagem clara de AuthService não configurado (e não TypeError)
+- "message": "AuthService não configurado: informe prisma e jwt",
++ "message": "Cannot read properties of undefined (reading 'register')",
+
+ FAIL  tests/integration/auth.test.ts > Autenticação GraphQL (register e login) > quando createAppWithGraphQL é montado sem prisma e sem jwt > falha explicitamente em login com mensagem clara de AuthService não configurado (e não TypeError)
+- "message": "AuthService não configurado: informe prisma e jwt",
++ "message": "Cannot read properties of undefined (reading 'login')",
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 12 passed (14)
+   Duration  2.71s
 ```
 
 ### Confirmação de `bcryptjs` em CommonJS (build) e `tsx`
@@ -155,13 +177,13 @@ Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
  ✓ tests/integration/app.test.ts (7 tests) 73ms
  ✓ tests/unit/password.test.ts (4 tests) 582ms
  ✓ tests/integration/graphql.test.ts (8 tests) 167ms
- ✓ tests/integration/auth.test.ts (11 tests) 1780ms
- ✓ tests/integration/prisma.test.ts (5 tests) 4745ms
+ ✓ tests/integration/auth.test.ts (14 tests) 1814ms
+ ✓ tests/integration/prisma.test.ts (5 tests) 4907ms
 
  Test Files  13 passed (13)
-      Tests  97 passed (97)
-   Start at  19:14:54
-   Duration  5.30s (tests 56%, import 31%, transform 12%, worker 1%)
+      Tests  100 passed (100)
+   Start at  19:44:16
+   Duration  5.50s (tests 55%, import 31%, transform 12%, worker 1%)
 
 npm notice run financy-backend@0.0.0 build
 npm notice run tsc -p tsconfig.json
