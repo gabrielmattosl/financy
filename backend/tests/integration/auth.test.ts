@@ -388,4 +388,74 @@ describe('Autenticação GraphQL (register e login)', () => {
       { field: 'password', message: 'Campo obrigatório.' },
     ]);
   });
+
+  describe('quando createAppWithGraphQL é montado sem prisma e sem jwt', () => {
+    let appWithoutAuth: GraphQLAppInstance;
+
+    beforeAll(async () => {
+      appWithoutAuth = await createAppWithGraphQL({
+        nodeEnv: 'test',
+        corsOrigin: [],
+      });
+    });
+
+    afterAll(async () => {
+      await appWithoutAuth.apolloServer.stop();
+    });
+
+    it('mantém { ping } funcionando normalmente', async () => {
+      const response = await request(appWithoutAuth.app).post('/graphql').send({
+        query: '{ ping }',
+      });
+
+      expect(response.status).toBe(200);
+      expect(response.body).toEqual({ data: { ping: 'pong' } });
+    });
+
+    it.each([
+      [
+        'register',
+        REGISTER_MUTATION,
+        {
+          input: {
+            name: 'Sem Auth',
+            email: 'sem.auth@example.com',
+            password: 'SenhaSegura123!',
+          },
+        },
+      ],
+      [
+        'login',
+        LOGIN_MUTATION,
+        {
+          input: {
+            email: 'sem.auth@example.com',
+            password: 'SenhaSegura123!',
+          },
+        },
+      ],
+    ])(
+      'falha explicitamente em %s com mensagem clara de AuthService não configurado (e não TypeError)',
+      async (_operation, query, variables) => {
+        const errorSpy = vi.spyOn(logger, 'error').mockImplementation(() => undefined);
+
+        try {
+          const response = await request(appWithoutAuth.app)
+            .post('/graphql')
+            .send({ query, variables });
+
+          const error = getSingleGraphQLError(response.body as GraphQLResponseBody);
+          expect(error.code).toBe(ERROR_CODES.INTERNAL);
+          expect(errorSpy).toHaveBeenCalledWith(
+            'error.unhandled',
+            expect.objectContaining({
+              message: 'AuthService não configurado: informe prisma e jwt',
+            }),
+          );
+        } finally {
+          errorSpy.mockRestore();
+        }
+      },
+    );
+  });
 });
