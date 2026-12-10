@@ -5,18 +5,25 @@ import { AuthResolver } from '../modules/auth/auth.resolver';
 import { type AuthService } from '../modules/auth/auth.service';
 import { PingResolver } from './ping.resolver';
 
+const MISSING_AUTH_SERVICE_ERROR = 'AuthService não configurado: informe prisma e jwt';
+
 export interface CreateGraphQLSchemaOptions {
   emitSchemaFile?: string;
   authService?: AuthService;
 }
 
-function buildResolverContainer(authService?: AuthService): ContainerType | undefined {
-  if (!authService) {
-    return undefined;
-  }
-
+function buildResolverContainer(authService?: AuthService): ContainerType {
   const factories = new Map<unknown, () => unknown>([
-    [AuthResolver, () => new AuthResolver(authService)],
+    [
+      AuthResolver,
+      () => {
+        if (!authService) {
+          throw new Error(MISSING_AUTH_SERVICE_ERROR);
+        }
+
+        return new AuthResolver(authService);
+      },
+    ],
   ]);
 
   return {
