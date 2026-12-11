@@ -6,11 +6,14 @@ import cors from 'cors';
 import express, { type Express } from 'express';
 import { type GraphQLSchema } from 'graphql';
 import helmet from 'helmet';
+import { type PrismaClient } from '@prisma/client';
 import { createContext, type GraphQLContext } from './context';
 import { type Env } from './env';
 import { formatGraphQLError } from './graphql/format-error';
 import { createGraphQLSchema } from './graphql/schema';
 import { createMaxDepthRule, MAX_QUERY_DEPTH } from './graphql/validation-rules';
+import { type JwtSignOptions } from './lib/jwt';
+import { AuthService } from './modules/auth/auth.service';
 
 const JSON_BODY_LIMIT = '100kb';
 const ALLOWED_CORS_METHODS = ['GET', 'POST', 'OPTIONS'];
@@ -24,6 +27,8 @@ export interface CreateAppOptions {
 
 export interface CreateGraphQLAppOptions extends CreateAppOptions {
   schema?: GraphQLSchema;
+  prisma?: PrismaClient;
+  jwt?: JwtSignOptions;
 }
 
 export interface GraphQLAppInstance {
@@ -95,7 +100,9 @@ export async function createAppWithGraphQL(
   options: CreateGraphQLAppOptions,
 ): Promise<GraphQLAppInstance> {
   const app = createApp(options);
-  const schema = options.schema ?? (await createGraphQLSchema());
+  const authService =
+    options.prisma && options.jwt ? new AuthService(options.prisma, options.jwt) : undefined;
+  const schema = options.schema ?? (await createGraphQLSchema({ authService }));
   const apolloServer = createApolloServer(schema, options.nodeEnv);
 
   await apolloServer.start();

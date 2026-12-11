@@ -1,0 +1,199 @@
+# Resultado F2 — Autenticação
+
+## Tarefa 1 — `feat/auth-cadastro-login`
+- Branch: `feat/auth-cadastro-login` (criada a partir da `main` em `caf2079`)
+- Arquivos criados ou alterados:
+  - `backend/package.json`
+  - `backend/package-lock.json`
+  - `backend/schema.graphql`
+  - `backend/src/app.ts`
+  - `backend/src/server.ts`
+  - `backend/src/graphql/schema.ts`
+  - `backend/src/graphql/emit-schema.ts`
+  - `backend/src/lib/password.ts`
+  - `backend/src/lib/jwt.ts`
+  - `backend/src/lib/validation.ts`
+  - `backend/src/modules/auth/auth.types.ts`
+  - `backend/src/modules/auth/auth.schemas.ts`
+  - `backend/src/modules/auth/auth.service.ts`
+  - `backend/src/modules/auth/auth.resolver.ts`
+  - `backend/tests/unit/password.test.ts`
+  - `backend/tests/unit/jwt.test.ts`
+  - `backend/tests/unit/auth-validation.test.ts`
+  - `backend/tests/integration/auth.test.ts`
+  - `docs/ERROS.md`
+  - `docs/STATUS.md`
+  - `docs/fases/F2-resultado.md`
+- O que foi feito:
+  - **Início da sessão**: atualizado `docs/STATUS.md` marcando F1.5 como concluída (PR #8) e registrando o PR #9 (brief da F2).
+  - **Vermelho (`test`)**: criados 4 arquivos de teste cobrindo `password.ts` (bcryptjs custo 10, salt único, verificação e hash falso fixo), `jwt.ts` (assinatura HS256 com `sub`, recusa de segredo errado, token expirado, algoritmos `HS384`/`HS512`/`none` e token sem `sub`), `auth-validation.test.ts` (limites da FSD 6.1 e mensagens da 6.2, incluindo senha multibyte > 72 bytes e preservação exata da senha sem trim) e `auth.test.ts` (integração GraphQL com `createTestDatabase()`, helper tipado checando `extensions.code` e `extensions.fields`, ausência de `passwordHash`, `EMAIL_TAKEN` inclusive em caixa diferente e em corrida `P2002`, `INVALID_CREDENTIALS` com a mesma mensagem para e-mail inexistente e senha errada, e log `auth.login_failed` sem senha nem e-mail completo). Confirmada falha das 4 novas suítes antes da implementação.
+  - **Verde (`feat`)**:
+    - Instalados `bcryptjs@^3.0.3`, `jsonwebtoken@^9.0.3` e `@types/jsonwebtoken@^9.0.10`.
+    - Criado `backend/src/lib/password.ts` com bcryptjs custo 10 e `DUMMY_PASSWORD_HASH` fixo pré-calculado em custo 10.
+    - Criado `backend/src/lib/jwt.ts` com `signAccessToken` e `verifyAccessToken` recebendo segredo e validade por parâmetro e aceitando apenas `HS256`.
+    - Criado `backend/src/lib/validation.ts` com `zodErrorToAppError` e `parseOrThrowValidation` produzindo `AppError` com `code: 'VALIDATION'` e `extensions.fields`.
+    - Criado módulo `backend/src/modules/auth/` (`auth.types.ts`, `auth.schemas.ts`, `auth.service.ts`, `auth.resolver.ts`) seguindo a separação de camadas da FSD 3.2, sem importar `src/env.ts`.
+    - Atualizados `backend/src/graphql/schema.ts` (container de injeção para `AuthResolver`, mantendo `PingResolver` temporário), `backend/src/graphql/emit-schema.ts`, `backend/src/app.ts` e `backend/src/server.ts` (único ponto que lê `env` e injeta `prisma` e `jwt`).
+    - Regerado e versionado `backend/schema.graphql` via `env -i PATH="$PATH" HOME="$HOME" npm run schema:emit`.
+  - **Refatorar (`refactor`)**: sem alterar nenhum arquivo de teste e mantendo os 97 testes verdes:
+    - `backend/src/modules/auth/auth.service.ts`: eliminada mutação (`let createdUser`) extraindo `createUserRecord`; extraídos `PUBLIC_USER_SELECT`, `buildAuthPayload`, `failLogin` e constante `MASK_TOKEN`.
+    - `backend/src/modules/auth/auth.schemas.ts`: extraídos `exceedsPasswordLimit` e `buildPasswordSchema` para eliminar duplicação das regras de limite de senha entre cadastro e login.
+    - `backend/src/lib/validation.ts`: extraídos `DEFAULT_ISSUE_FIELD` e `mapIssueToFieldError`.
+    - `backend/src/graphql/schema.ts`: substituído `if` por `Map` de fábricas em `buildResolverContainer`.
+  - **Rodada de correção (container sem `AuthService`)**:
+    - **Vermelho (`test`)**: adicionados 3 testes em `backend/tests/integration/auth.test.ts` montando `createAppWithGraphQL` sem `prisma` e sem `jwt` — confirmando que `{ ping }` continua funcionando e exigindo que `register` e `login` falhem com a mensagem explícita `"AuthService não configurado: informe prisma e jwt"` em `error.unhandled` (em vez de `TypeError`). Confirmada falha de 2 testes com `TypeError: Cannot read properties of undefined (reading 'register'|'login')`.
+    - **Verde (`fix`)**: em `backend/src/graphql/schema.ts`, `buildResolverContainer` passou a ser sempre retornado para `buildSchema`, com a fábrica de `AuthResolver` lançando `new Error('AuthService não configurado: informe prisma e jwt')` quando `authService` não é informado — preservando `schema:emit`, `{ ping }` e a API pública de `server.ts`.
+    - Registrada ocorrência `[código]` em `docs/ERROS.md` e corrigida a branch do brief da F2 para `docs/f2-brief` em `docs/STATUS.md`.
+
+### Versões escolhidas na Tarefa 1 (conferidas via `npm info dist-tags` e `peerDependencies`)
+| Pacote | Versão em `package.json` | Motivo |
+|---|---|---|
+| `bcryptjs` | `^3.0.3` | `latest` estável (sem `peerDependencies`); já inclui tipagens próprias (`index.d.ts` e `umd/index.d.ts`). Apesar de declarar `"type": "module"`, expõe `exports["."].require` apontando para `./umd/index.js`; testado e confirmado funcionando com `require` em CommonJS (`node` e build em `dist/lib/password.js`) e com `tsx` |
+| `jsonwebtoken` | `^9.0.3` | `latest` estável (sem `peerDependencies`), para assinatura e verificação JWT HS256 |
+| `@types/jsonwebtoken` | `^9.0.10` | `latest` estável (sem `peerDependencies`, `devDependency`), tipagem TypeScript para `jsonwebtoken` |
+
+### Saída da falha vermelha (TDD — antes da implementação)
+```text
+$ npm --prefix backend test
+npm notice run financy-backend@0.0.0 test
+npm notice run cross-env NODE_ENV=test vitest run
+
+ RUN  v5.1.2 <repo>/backend
+
+ ✓ tests/unit/context.test.ts (10 tests) 13ms
+ ✓ tests/unit/logger.test.ts (2 tests) 11ms
+ ✓ tests/unit/validation-rules.test.ts (7 tests) 29ms
+ ✓ tests/unit/env.test.ts (11 tests) 20ms
+ ✓ tests/unit/smoke.test.ts (1 test) 6ms
+ ✓ tests/unit/format-error.test.ts (10 tests) 17ms
+ ✓ tests/integration/app.test.ts (7 tests) 74ms
+ ✓ tests/integration/graphql.test.ts (8 tests) 163ms
+ ✓ tests/integration/prisma.test.ts (5 tests) 4408ms
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯ Failed Suites 4 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/integration/auth.test.ts [ tests/integration/auth.test.ts ]
+Error: Cannot find module '../../src/lib/jwt' imported from <repo>/backend/tests/integration/auth.test.ts
+ ❯ tests/integration/auth.test.ts:8:1
+
+ FAIL  tests/unit/auth-validation.test.ts [ tests/unit/auth-validation.test.ts ]
+Error: Cannot find module '../../src/lib/validation' imported from <repo>/backend/tests/unit/auth-validation.test.ts
+ ❯ tests/unit/auth-validation.test.ts:3:1
+
+ FAIL  tests/unit/jwt.test.ts [ tests/unit/jwt.test.ts ]
+Error: Cannot find module '../../src/lib/jwt' imported from <repo>/backend/tests/unit/jwt.test.ts
+ ❯ tests/unit/jwt.test.ts:3:1
+
+ FAIL  tests/unit/password.test.ts [ tests/unit/password.test.ts ]
+Error: Cannot find module '../../src/lib/password' imported from <repo>/backend/tests/unit/password.test.ts
+ ❯ tests/unit/password.test.ts:2:1
+
+ Test Files  4 failed | 9 passed (13)
+      Tests  61 passed (61)
+   Duration  4.87s
+```
+
+### Saída da falha vermelha — correção do container sem `AuthService` (TDD)
+```text
+$ cd backend && npx vitest run tests/integration/auth.test.ts
+
+ FAIL  tests/integration/auth.test.ts > Autenticação GraphQL (register e login) > quando createAppWithGraphQL é montado sem prisma e sem jwt > falha explicitamente em register com mensagem clara de AuthService não configurado (e não TypeError)
+- "message": "AuthService não configurado: informe prisma e jwt",
++ "message": "Cannot read properties of undefined (reading 'register')",
+
+ FAIL  tests/integration/auth.test.ts > Autenticação GraphQL (register e login) > quando createAppWithGraphQL é montado sem prisma e sem jwt > falha explicitamente em login com mensagem clara de AuthService não configurado (e não TypeError)
+- "message": "AuthService não configurado: informe prisma e jwt",
++ "message": "Cannot read properties of undefined (reading 'login')",
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 12 passed (14)
+   Duration  2.71s
+```
+
+### Confirmação de `bcryptjs` em CommonJS (build) e `tsx`
+```text
+$ node -e "const b = require('./backend/node_modules/bcryptjs'); const h = b.hashSync('12345678', 4); console.log('cjs ok:', b.compareSync('12345678', h));"
+cjs ok: true
+
+$ cd backend && npx tsx -e "import bcrypt from 'bcryptjs'; (async () => { const h = await bcrypt.hash('12345678', 4); console.log('tsx ok:', await bcrypt.compare('12345678', h)); })();"
+tsx ok: true
+
+$ node -e "const p = require('./backend/dist/lib/password.js'); (async () => { const h = await p.hashPassword('TesteBuild123'); console.log('dist cjs ok:', await p.verifyPassword('TesteBuild123', h)); })();"
+dist cjs ok: true
+```
+
+### Saída de `schema:emit` sem `.env` e conferência de diff
+```text
+$ cd backend && env -i PATH="$PATH" HOME="$HOME" npm run schema:emit && git diff --exit-code schema.graphql
+npm notice run financy-backend@0.0.0 schema:emit
+npm notice run cross-env NODE_ENV=test tsx src/graphql/emit-schema.ts
+(exit code 0)
+```
+
+### Saída de `npm ci` (em `backend/`)
+```text
+npm warn deprecated lodash.get@4.4.2: This package is deprecated. Use the optional chaining (?.) operator instead.
+npm notice run financy-backend@0.0.0 postinstall
+npm notice run prisma generate
+Prisma schema loaded from prisma/schema.prisma
+
+✔ Generated Prisma Client (v6.19.3) to ./node_modules/@prisma/client in 50ms
+
+added 375 packages in 7s
+
+99 packages are looking for funding
+  run `npm fund` for details
+npm warn install-scripts 6 packages had install scripts blocked because they are not covered by allowScripts:
+npm warn install-scripts   @apollo/protobufjs@1.2.8 (postinstall: node scripts/postinstall)
+npm warn install-scripts   @prisma/client@6.19.3 (postinstall: node scripts/postinstall.js)
+npm warn install-scripts   @prisma/engines@6.19.3 (postinstall: node scripts/postinstall.js)
+npm warn install-scripts   @swc/core@1.16.30 (postinstall: node postinstall.js)
+npm warn install-scripts   esbuild@0.28.2 (postinstall: node install.js)
+npm warn install-scripts   prisma@6.19.3 (preinstall: node scripts/preinstall-entry.js)
+```
+
+### Saída de `npm run lint && npm run typecheck && npm test && npm run build && npx prettier --check .` (em `backend/`)
+```text
+npm notice run financy-backend@0.0.0 lint
+npm notice run eslint .
+npm notice run financy-backend@0.0.0 typecheck
+npm notice run tsc --noEmit && tsc -p tests/tsconfig.json --noEmit
+npm notice run financy-backend@0.0.0 test
+npm notice run cross-env NODE_ENV=test vitest run
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 <repo>/backend
+
+ ✓ tests/unit/context.test.ts (10 tests) 14ms
+ ✓ tests/unit/logger.test.ts (2 tests) 24ms
+ ✓ tests/unit/validation-rules.test.ts (7 tests) 35ms
+ ✓ tests/unit/jwt.test.ts (7 tests) 47ms
+ ✓ tests/unit/env.test.ts (11 tests) 35ms
+ ✓ tests/unit/format-error.test.ts (10 tests) 16ms
+ ✓ tests/unit/smoke.test.ts (1 test) 4ms
+ ✓ tests/unit/auth-validation.test.ts (14 tests) 16ms
+ ✓ tests/integration/app.test.ts (7 tests) 73ms
+ ✓ tests/unit/password.test.ts (4 tests) 582ms
+ ✓ tests/integration/graphql.test.ts (8 tests) 167ms
+ ✓ tests/integration/auth.test.ts (14 tests) 1814ms
+ ✓ tests/integration/prisma.test.ts (5 tests) 4907ms
+
+ Test Files  13 passed (13)
+      Tests  100 passed (100)
+   Start at  19:44:16
+   Duration  5.50s (tests 55%, import 31%, transform 12%, worker 1%)
+
+npm notice run financy-backend@0.0.0 build
+npm notice run tsc -p tsconfig.json
+npm notice run financy-backend@0.0.0 npx
+npm notice run 'prettier' --check .
+Checking formatting...
+All matched files use Prettier code style!
+```
+
+### Dúvidas, itens fora do brief e riscos
+- A query temporária `ping: String!` foi mantida conforme o brief da F2.1 e será removida na Tarefa 2 (`feat/auth-contexto`) quando `me: User!` entrar no esquema.
+- A verificação do JWT no `context.ts`, o guarda `requireAuth`, `me` e `updateProfile` ficaram deliberadamente fora desta tarefa (pertencem às Tarefas 2 e 3 da F2).
+- `npm audit` reportou 7 vulnerabilidades altas em dependências transitivas de desenvolvimento (já conhecidas desde F1.4/F1.5); `npm audit --omit=dev` (usado no CI como aviso) deve continuar sendo acompanhado no PR.
