@@ -1,4 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client';
+import { throwUnauthenticated } from '../../lib/auth-guard';
 import { AppError, ERROR_CODES } from '../../lib/errors';
 import { type JwtSignOptions, signAccessToken } from '../../lib/jwt';
 import { logger } from '../../lib/logger';
@@ -131,5 +132,27 @@ export class AuthService {
     }
 
     return this.buildAuthPayload(user);
+  }
+
+  async findPublicUserById(userId: string): Promise<User | null> {
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: PUBLIC_USER_SELECT,
+    });
+
+    if (!user) {
+      return null;
+    }
+
+    return toPublicUser(user);
+  }
+
+  async getMe(userId: string): Promise<User> {
+    const user = await this.findPublicUserById(userId);
+    if (!user) {
+      throwUnauthenticated();
+    }
+
+    return user;
   }
 }

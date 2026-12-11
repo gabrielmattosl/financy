@@ -169,11 +169,13 @@ describe('Contexto JWT, guarda requireAuth e query me', () => {
     ['lixo aleatório', () => 'Bearer lixo.aleatorio.sem-formato'],
     [
       'assinado com outro segredo',
-      () => `Bearer ${signAccessToken(registeredUser.id, { secret: OTHER_JWT_SECRET, expiresIn: '1h' })}`,
+      () =>
+        `Bearer ${signAccessToken(registeredUser.id, { secret: OTHER_JWT_SECRET, expiresIn: '1h' })}`,
     ],
     [
       'expirado',
-      () => `Bearer ${signAccessToken(registeredUser.id, { secret: TEST_JWT_SECRET, expiresIn: '-1s' })}`,
+      () =>
+        `Bearer ${signAccessToken(registeredUser.id, { secret: TEST_JWT_SECRET, expiresIn: '-1s' })}`,
     ],
     ['algoritmo none', () => `Bearer ${createUnsignedNoneToken(registeredUser.id)}`],
     [

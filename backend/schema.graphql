@@ -19,7 +19,7 @@ type Mutation {
 }
 
 type Query {
-  ping: String!
+  me: User!
 }
 
 input RegisterInput {

@@ -110,7 +110,11 @@ export async function createAppWithGraphQL(
   app.use(
     GRAPHQL_PATH,
     expressMiddleware(apolloServer, {
-      context: async ({ req }) => createContext(req),
+      context: async ({ req }) =>
+        createContext(req, {
+          jwtSecret: options.jwt?.secret,
+          authService,
+        }),
     }),
   );
 
