@@ -10,8 +10,10 @@ import { type AuthPayload, type User } from './auth.types';
 const EMAIL_TAKEN_MESSAGE = 'Este e-mail já está cadastrado.';
 const INVALID_CREDENTIALS_MESSAGE = 'E-mail ou senha inválidos.';
 const AUTH_LOGIN_FAILED_EVENT = 'auth.login_failed' as const;
-const PRISMA_UNIQUE_VIOLATION_CODE = 'P2002';
-const PRISMA_RECORD_NOT_FOUND_CODE = 'P2025';
+const PRISMA_ERROR_CODES = {
+  UNIQUE_VIOLATION: 'P2002',
+  RECORD_NOT_FOUND: 'P2025',
+} as const;
 const MASK_TOKEN = '***';
 
 const PUBLIC_USER_SELECT = {
@@ -52,18 +54,8 @@ function maskEmail(email: string): string {
   return `${maskedLocal}@${maskedDomain}`;
 }
 
-function isPrismaUniqueViolation(error: unknown): boolean {
-  return (
-    error instanceof Prisma.PrismaClientKnownRequestError &&
-    error.code === PRISMA_UNIQUE_VIOLATION_CODE
-  );
-}
-
-function isPrismaRecordNotFound(error: unknown): boolean {
-  return (
-    error instanceof Prisma.PrismaClientKnownRequestError &&
-    error.code === PRISMA_RECORD_NOT_FOUND_CODE
-  );
+function isPrismaKnownError(error: unknown, code: string): boolean {
+  return error instanceof Prisma.PrismaClientKnownRequestError && error.code === code;
 }
 
 function failLogin(email: string): never {
@@ -98,7 +90,7 @@ export class AuthService {
         select: PUBLIC_USER_SELECT,
       });
     } catch (error) {
-      if (isPrismaUniqueViolation(error)) {
+      if (isPrismaKnownError(error, PRISMA_ERROR_CODES.UNIQUE_VIOLATION)) {
         throw new AppError(ERROR_CODES.EMAIL_TAKEN, EMAIL_TAKEN_MESSAGE);
       }
 
@@ -175,7 +167,7 @@ export class AuthService {
 
       return toPublicUser(updatedUser);
     } catch (error) {
-      if (isPrismaRecordNotFound(error)) {
+      if (isPrismaKnownError(error, PRISMA_ERROR_CODES.RECORD_NOT_FOUND)) {
         throwUnauthenticated();
       }
 

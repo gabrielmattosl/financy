@@ -91,4 +91,3 @@ export const updateProfileInputSchema = z.object({
 
 export type RegisterInputData = z.infer<typeof registerInputSchema>;
 export type LoginInputData = z.infer<typeof loginInputSchema>;
-export type UpdateProfileInputData = z.infer<typeof updateProfileInputSchema>;
