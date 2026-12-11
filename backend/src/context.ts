@@ -1,6 +1,5 @@
 import { type Request } from 'express';
 import { verifyAccessToken } from './lib/jwt';
-import { type AuthService } from './modules/auth/auth.service';
 
 const BEARER_PREFIX = 'bearer';
 const BEARER_TOKEN_PARTS = 2;
@@ -11,11 +10,13 @@ export interface GraphQLContext {
   userId?: string;
 }
 
-export type AuthContextUserLookup = Pick<AuthService, 'findPublicUserById'>;
+export interface UserLookup {
+  findPublicUserById(userId: string): Promise<{ id: string } | null>;
+}
 
 export interface CreateContextOptions {
   jwtSecret?: string;
-  authService?: AuthContextUserLookup;
+  authService?: UserLookup;
 }
 
 export function extractBearerToken(authorizationHeader?: string): string | undefined {
