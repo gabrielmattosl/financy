@@ -34,6 +34,7 @@ Checklist de estilo (conferir antes de commitar):
 - Arquivos em kebab-case, export nomeado, uma responsabilidade por arquivo.
 - Em testes: nome que descreve o comportamento; `it.each` para casos que só mudam os dados.
 - Comentário explica o porquê, nunca o quê; sem código morto nem console.log esquecido.
+- Sem dependência circular entre módulos, mesmo só de tipos.
 - Simples primeiro: não criar camada ou abstração sem necessidade.
 
 ## Git

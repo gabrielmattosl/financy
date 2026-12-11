@@ -359,3 +359,71 @@ All matched files use Prettier code style!
 - `updateProfile` ficou fora desta tarefa (pertence à Tarefa 3 da F2, `feat/perfil-nome`).
 - Nenhuma nova dependência foi adicionada nesta tarefa.
 - A consulta `me` faz duas buscas por `id` no banco na mesma requisição (`createContext` confirma existência do usuário e `AuthService.getMe` retorna os dados públicos). Em SQLite local com índice primário isso é trivial e mantém o `GraphQLContext` enxuto (só `userId`, conforme FSD 3.2/7.1); se necessário no futuro, pode ser otimizado sem alterar o contrato.
+
+### Rodada de ajustes — ruído de log nos testes e ciclo de imports
+- **Testes (`test`)**: silenciado `logger.warn` no teste de `me` sem `prisma`/`jwt` em `backend/tests/integration/auth.test.ts` e simplificada a restauração de spies com `afterEach(() => vi.restoreAllMocks())` em `auth.test.ts`, `auth-context.test.ts` e `auth-guard.test.ts`, mantendo todas as verificações de conteúdo do log. Saída do `npm test` sem nenhuma linha de log JSON.
+- **Refatoração (`refactor`)**: substituído `Pick<AuthService, 'findPublicUserById'>` em `backend/src/context.ts` pela interface estrutural `UserLookup`, removendo o import de `auth.service.ts` sem alterar testes nem comportamento. Ciclo `context.ts -> auth.service.ts -> auth-guard.ts -> context.ts` eliminado (grafo acíclico: `context.ts -> jwt.ts`; `auth-guard.ts -> context.ts, errors.ts, logger.ts`; `auth.service.ts -> auth-guard.ts, ...`; `auth.resolver.ts -> context.ts, auth-guard.ts, auth.service.ts, ...`).
+- **Documentação (`docs`)**: adicionado item de ciclo de imports ao checklist de estilo em `AGENTS.md`, registrada ocorrência `[código]` da F2.2 em `docs/ERROS.md` e atualizados `docs/STATUS.md` e `docs/fases/F2-resultado.md`.
+
+#### Saída de `schema:emit` e conferência de diff (após ajustes)
+```text
+$ cd backend && env -i PATH="$PATH" HOME="$HOME" npm run schema:emit && git diff --exit-code schema.graphql
+npm notice run financy-backend@0.0.0 schema:emit
+npm notice run cross-env NODE_ENV=test tsx src/graphql/emit-schema.ts
+(exit code 0)
+```
+
+#### Saída de `npm ci` (em `backend/`, após ajustes)
+```text
+npm warn deprecated lodash.get@4.4.2: This package is deprecated. Use the optional chaining (?.) operator instead.
+npm notice run financy-backend@0.0.0 postinstall
+npm notice run prisma generate
+Prisma schema loaded from prisma/schema.prisma
+
+✔ Generated Prisma Client (v6.19.3) to ./node_modules/@prisma/client in 44ms
+
+added 375 packages in 5s
+```
+
+#### Saída de `npm run lint && npm run typecheck && npm test && npm run build && npx prettier --check .` (em `backend/`, após ajustes)
+```text
+npm notice run financy-backend@0.0.0 lint
+npm notice run eslint .
+npm notice run financy-backend@0.0.0 typecheck
+npm notice run tsc --noEmit && tsc -p tests/tsconfig.json --noEmit
+npm notice run financy-backend@0.0.0 test
+npm notice run cross-env NODE_ENV=test vitest run
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 <repo>/backend
+
+ ✓ tests/unit/jwt.test.ts (7 tests) 15ms
+ ✓ tests/unit/context.test.ts (19 tests) 16ms
+ ✓ tests/unit/env.test.ts (11 tests) 19ms
+ ✓ tests/unit/validation-rules.test.ts (7 tests) 21ms
+ ✓ tests/unit/format-error.test.ts (10 tests) 21ms
+ ✓ tests/unit/auth-validation.test.ts (14 tests) 27ms
+ ✓ tests/unit/logger.test.ts (2 tests) 8ms
+ ✓ tests/unit/smoke.test.ts (1 test) 4ms
+ ✓ tests/unit/auth-guard.test.ts (4 tests) 7ms
+ ✓ tests/integration/app.test.ts (7 tests) 59ms
+ ✓ tests/integration/graphql.test.ts (8 tests) 134ms
+ ✓ tests/unit/password.test.ts (4 tests) 477ms
+ ✓ tests/integration/auth-context.test.ts (9 tests) 1027ms
+ ✓ tests/integration/auth.test.ts (14 tests) 1435ms
+ ✓ tests/integration/prisma.test.ts (5 tests) 3705ms
+
+ Test Files  15 passed (15)
+      Tests  122 passed (122)
+   Start at  19:24:41
+   Duration  4.03s (tests 58%, import 32%, transform 12%, worker 1%)
+
+npm notice run financy-backend@0.0.0 build
+npm notice run tsc -p tsconfig.json
+npm notice run financy-backend@0.0.0 npx
+npm notice run 'prettier' --check .
+Checking formatting...
+All matched files use Prettier code style!
+```
