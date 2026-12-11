@@ -262,6 +262,27 @@ describe('Perfil GraphQL (mutation updateProfile)', () => {
     },
   );
 
+  it('devolve UNAUTHENTICATED antes de validar quando não há token e o nome é inválido', async () => {
+    const warnSpy = vi.spyOn(logger, 'warn').mockImplementation(() => undefined);
+
+    const response = await request(instance.app)
+      .post('/graphql')
+      .send({
+        query: UPDATE_PROFILE_MUTATION,
+        variables: { name: ' A ' },
+      });
+
+    const error = getSingleGraphQLError(response.body as GraphQLResponseBody);
+    expect(error.code).toBe(ERROR_CODES.UNAUTHENTICATED);
+    expect(error.message).toBe(UNAUTHENTICATED_MESSAGE);
+    expect(error.raw.extensions).toEqual({ code: ERROR_CODES.UNAUTHENTICATED });
+
+    expect(warnSpy).toHaveBeenCalledTimes(1);
+    const [event, meta] = warnSpy.mock.calls[0];
+    expect(event).toBe('auth.unauthenticated');
+    expect(meta).toBeUndefined();
+  });
+
   it.each([
     ['vazio', '   ', 'Campo obrigatório.'],
     ['curto (1 caractere)', ' A ', 'Informe seu nome completo.'],
@@ -289,6 +310,7 @@ describe('Perfil GraphQL (mutation updateProfile)', () => {
         where: { id: userB.user.id },
       });
       expect(afterRecord.name).toBe(beforeRecord.name);
+      expect(afterRecord.updatedAt.getTime()).toBe(beforeRecord.updatedAt.getTime());
     },
   );
 });
