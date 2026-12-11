@@ -11,9 +11,11 @@ export interface GraphQLContext {
   userId?: string;
 }
 
+export type AuthContextUserLookup = Pick<AuthService, 'findPublicUserById'>;
+
 export interface CreateContextOptions {
   jwtSecret?: string;
-  authService?: Pick<AuthService, 'findPublicUserById'>;
+  authService?: AuthContextUserLookup;
 }
 
 export function extractBearerToken(authorizationHeader?: string): string | undefined {
@@ -39,24 +41,29 @@ export function extractBearerToken(authorizationHeader?: string): string | undef
   return token;
 }
 
+async function resolveAuthenticatedUserId(
+  token: string | undefined,
+  options: CreateContextOptions,
+): Promise<string | undefined> {
+  if (!token || !options.jwtSecret || !options.authService) {
+    return undefined;
+  }
+
+  const payload = verifyAccessToken(token, options.jwtSecret);
+  if (!payload) {
+    return undefined;
+  }
+
+  const user = await options.authService.findPublicUserById(payload.sub);
+  return user?.id;
+}
+
 export async function createContext(
   req: Request,
   options: CreateContextOptions = {},
 ): Promise<GraphQLContext> {
   const token = extractBearerToken(req.headers.authorization);
-  if (!token || !options.jwtSecret || !options.authService) {
-    return { token, userId: undefined };
-  }
+  const userId = await resolveAuthenticatedUserId(token, options);
 
-  const payload = verifyAccessToken(token, options.jwtSecret);
-  if (!payload) {
-    return { token, userId: undefined };
-  }
-
-  const user = await options.authService.findPublicUserById(payload.sub);
-  if (!user) {
-    return { token, userId: undefined };
-  }
-
-  return { token, userId: user.id };
+  return { token, userId };
 }
