@@ -403,13 +403,15 @@ describe('Autenticação GraphQL (register e login)', () => {
       await appWithoutAuth.apolloServer.stop();
     });
 
-    it('mantém { ping } funcionando normalmente', async () => {
+    it('recusa me com UNAUTHENTICATED quando não há prisma nem jwt configurados', async () => {
       const response = await request(appWithoutAuth.app).post('/graphql').send({
-        query: '{ ping }',
+        query: '{ me { id name email createdAt } }',
       });
 
-      expect(response.status).toBe(200);
-      expect(response.body).toEqual({ data: { ping: 'pong' } });
+      const error = getSingleGraphQLError(response.body as GraphQLResponseBody);
+      expect(error.code).toBe(ERROR_CODES.UNAUTHENTICATED);
+      expect(error.message).toBe('Sua sessão expirou. Entre novamente.');
+      expect(error.raw.extensions).toEqual({ code: ERROR_CODES.UNAUTHENTICATED });
     });
 
     it.each([

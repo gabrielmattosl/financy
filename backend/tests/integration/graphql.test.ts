@@ -88,13 +88,12 @@ describe('Apollo Server base em POST /graphql', () => {
     await instance.apolloServer.stop();
   });
 
-  it('responde { ping } com "pong"', async () => {
+  it('não expõe mais a query temporária ping', async () => {
     const response = await request(instance.app).post('/graphql').send({ query: '{ ping }' });
 
-    expect(response.status).toBe(200);
-    expect(response.body).toEqual({
-      data: { ping: 'pong' },
-    });
+    const error = getSingleGraphQLError(response.body as GraphQLResponseBody);
+    expect(error.code).toBe('VALIDATION');
+    expect(error.message).toBe('Consulta inválida.');
   });
 
   it('retorna VALIDATION com mensagem genérica para consulta inválida', async () => {
