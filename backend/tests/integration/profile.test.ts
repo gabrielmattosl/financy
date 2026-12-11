@@ -96,12 +96,10 @@ async function registerUser(
   app: GraphQLAppInstance['app'],
   input: { name: string; email: string; password: string },
 ): Promise<AuthPayloadResponse> {
-  const response = await request(app)
-    .post('/graphql')
-    .send({
-      query: REGISTER_MUTATION,
-      variables: { input },
-    });
+  const response = await request(app).post('/graphql').send({
+    query: REGISTER_MUTATION,
+    variables: { input },
+  });
 
   const body = response.body as GraphQLResponseBody<{ register: AuthPayloadResponse }>;
   return body.data!.register;

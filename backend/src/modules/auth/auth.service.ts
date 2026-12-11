@@ -11,6 +11,7 @@ const EMAIL_TAKEN_MESSAGE = 'Este e-mail já está cadastrado.';
 const INVALID_CREDENTIALS_MESSAGE = 'E-mail ou senha inválidos.';
 const AUTH_LOGIN_FAILED_EVENT = 'auth.login_failed' as const;
 const PRISMA_UNIQUE_VIOLATION_CODE = 'P2002';
+const PRISMA_RECORD_NOT_FOUND_CODE = 'P2025';
 const MASK_TOKEN = '***';
 
 const PUBLIC_USER_SELECT = {
@@ -55,6 +56,13 @@ function isPrismaUniqueViolation(error: unknown): boolean {
   return (
     error instanceof Prisma.PrismaClientKnownRequestError &&
     error.code === PRISMA_UNIQUE_VIOLATION_CODE
+  );
+}
+
+function isPrismaRecordNotFound(error: unknown): boolean {
+  return (
+    error instanceof Prisma.PrismaClientKnownRequestError &&
+    error.code === PRISMA_RECORD_NOT_FOUND_CODE
   );
 }
 
@@ -155,5 +163,23 @@ export class AuthService {
     }
 
     return user;
+  }
+
+  async updateProfile(userId: string, name: string): Promise<User> {
+    try {
+      const updatedUser = await this.prisma.user.update({
+        where: { id: userId },
+        data: { name },
+        select: PUBLIC_USER_SELECT,
+      });
+
+      return toPublicUser(updatedUser);
+    } catch (error) {
+      if (isPrismaRecordNotFound(error)) {
+        throwUnauthenticated();
+      }
+
+      throw error;
+    }
   }
 }
