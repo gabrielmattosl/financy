@@ -427,3 +427,102 @@ npm notice run 'prettier' --check .
 Checking formatting...
 All matched files use Prettier code style!
 ```
+
+
+---
+
+## Tarefa 3 — `feat/perfil-nome`
+- Branch: `feat/perfil-nome` (criada a partir da `main` em `7600baf`)
+- Arquivos criados ou alterados:
+  - `backend/src/modules/auth/auth.schemas.ts` (alterado)
+  - `backend/src/modules/auth/auth.service.ts` (alterado)
+  - `backend/src/modules/auth/auth.resolver.ts` (alterado)
+  - `backend/schema.graphql` (regerado)
+  - `backend/tests/unit/auth-validation.test.ts` (alterado)
+  - `backend/tests/integration/profile.test.ts` (criado)
+  - `docs/STATUS.md` (alterado)
+  - `docs/fases/F2-resultado.md` (alterado)
+- O que foi feito:
+  - **Início da sessão**: conferido `git log main` e atualizado `docs/STATUS.md` marcando F2.2 como concluída (PR #13).
+  - **Vermelho (`test`)**: adicionados 6 testes unitários em `auth-validation.test.ts` cobrindo `updateProfileInputSchema` (trim, limites exatos de 2 e 80 caracteres e mensagens de `VALIDATION` com `field: 'name'` para vazio, curto e longo) e criada a suíte de integração `profile.test.ts` (9 testes) cobrindo atualização do nome com trim e sem `passwordHash`, avanço de `updatedAt`, preservação de `email` e `passwordHash`, isolamento entre dois usuários (`userId` vindo apenas do contexto), recusa com `UNAUTHENTICATED` e log `auth.unauthenticated` sem token (ausente, inválido, expirado, usuário apagado) e recusa com `VALIDATION` sem alterar o banco. Confirmada falha de 2 suítes / 15 testes antes da implementação.
+  - **Verde (`feat`)**:
+    - Adicionado `updateProfileInputSchema` em `backend/src/modules/auth/auth.schemas.ts` reutilizando `nameSchema` (FSD 6.1/6.2).
+    - Adicionado método `updateProfile(userId, name)` em `backend/src/modules/auth/auth.service.ts` atualizando somente `name` filtrado por `userId`, retornando `PUBLIC_USER_SELECT` (sem `passwordHash`) e tratando `P2025` com `throwUnauthenticated()`.
+    - Adicionada a mutation `updateProfile(name: String!): User!` em `backend/src/modules/auth/auth.resolver.ts` protegida por `requireAuth(context)` e validada com `parseOrThrowValidation(updateProfileInputSchema, { name })`.
+    - Regerado e versionado `backend/schema.graphql` via `env -i PATH="$PATH" HOME="$HOME" npm run schema:emit`.
+  - **Refatorar (`refactor`)**: sem alterar nenhum arquivo de teste e mantendo os 137 testes verdes:
+    - `backend/src/modules/auth/auth.service.ts`: unificada a checagem de erros conhecidos do Prisma na função pura `isPrismaKnownError(error, code)` com mapa `PRISMA_ERROR_CODES` (`UNIQUE_VIOLATION: 'P2002'`, `RECORD_NOT_FOUND: 'P2025'`), eliminando duplicação entre `isPrismaUniqueViolation` e `isPrismaRecordNotFound`.
+    - `backend/src/modules/auth/auth.schemas.ts`: removido o tipo não utilizado `UpdateProfileInputData`.
+
+### Saída da falha vermelha (TDD — antes da implementação)
+```text
+$ npm --prefix backend test
+npm notice run financy-backend@0.0.0 test
+npm notice run cross-env NODE_ENV=test vitest run
+
+ RUN  v5.1.2 <repo>/backend
+
+ ❯ tests/unit/auth-validation.test.ts (20 tests | 6 failed)
+   × normaliza nome removendo espaços nas pontas em updateProfileInputSchema
+   × aceita nome em updateProfile com exatamente 2 caracteres
+   × aceita nome em updateProfile com exatamente 80 caracteres
+   × recusa updateProfile com nome vazio retornando VALIDATION e fields
+   × recusa updateProfile com nome com menos de 2 caracteres retornando VALIDATION e fields
+   × recusa updateProfile com nome com mais de 80 caracteres retornando VALIDATION e fields
+   TypeError: Cannot read properties of undefined (reading 'safeParse')
+
+ ❯ tests/integration/profile.test.ts (9 tests | 9 failed)
+   AssertionError: expected undefined to deeply equal [ { field: 'name', ... } ] / expected 'VALIDATION' to be 'UNAUTHENTICATED'
+
+ Test Files  2 failed | 14 passed (16)
+      Tests  15 failed | 122 passed (137)
+   Duration  4.09s
+```
+
+### Saída de `schema:emit`, `lint`, `typecheck`, `test`, `build` e `prettier --check` (em `backend/`)
+```text
+$ cd backend && env -i PATH="$PATH" HOME="$HOME" npm run schema:emit && git diff --exit-code schema.graphql && npm run lint && npm run typecheck && npm test && npm run build && npx prettier --check .
+npm notice run financy-backend@0.0.0 schema:emit
+npm notice run cross-env NODE_ENV=test tsx src/graphql/emit-schema.ts
+npm notice run financy-backend@0.0.0 lint
+npm notice run eslint .
+npm notice run financy-backend@0.0.0 typecheck
+npm notice run tsc --noEmit && tsc -p tests/tsconfig.json --noEmit
+npm notice run financy-backend@0.0.0 test
+npm notice run cross-env NODE_ENV=test vitest run
+
+ RUN  v5.1.2 <repo>/backend
+
+ ✓ tests/unit/context.test.ts (19 tests) 20ms
+ ✓ tests/unit/env.test.ts (11 tests) 18ms
+ ✓ tests/unit/validation-rules.test.ts (7 tests) 16ms
+ ✓ tests/unit/auth-validation.test.ts (20 tests) 17ms
+ ✓ tests/unit/logger.test.ts (2 tests) 8ms
+ ✓ tests/unit/jwt.test.ts (7 tests) 13ms
+ ✓ tests/unit/smoke.test.ts (1 test) 5ms
+ ✓ tests/unit/format-error.test.ts (10 tests) 15ms
+ ✓ tests/unit/auth-guard.test.ts (4 tests) 7ms
+ ✓ tests/unit/password.test.ts (4 tests) 532ms
+ ✓ tests/integration/app.test.ts (7 tests) 55ms
+ ✓ tests/integration/graphql.test.ts (8 tests) 134ms
+ ✓ tests/integration/auth-context.test.ts (9 tests) 1082ms
+ ✓ tests/integration/profile.test.ts (9 tests) 1164ms
+ ✓ tests/integration/auth.test.ts (14 tests) 1484ms
+ ✓ tests/integration/prisma.test.ts (5 tests) 3783ms
+
+ Test Files  16 passed (16)
+      Tests  137 passed (137)
+   Duration  4.01s (tests 62%, import 34%, transform 4%, worker 1%)
+
+npm notice run financy-backend@0.0.0 build
+npm notice run tsc -p tsconfig.json
+npm notice run financy-backend@0.0.0 npx
+npm notice run 'prettier' --check .
+Checking formatting...
+All matched files use Prettier code style!
+```
+
+### Dúvidas, itens fora do brief e riscos
+- Nenhuma nova dependência foi adicionada nesta tarefa.
+- Alteração de e-mail, alteração de senha e exclusão de conta ficaram fora desta tarefa (FSD seção 13).
+- Com o merge desta tarefa, todas as 3 tarefas da F2 ficam concluídas e o projeto estará pronto para iniciar a F3 (Categorias).
