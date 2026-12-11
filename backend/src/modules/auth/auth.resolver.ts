@@ -1,22 +1,42 @@
-import { Arg, Mutation, Resolver } from 'type-graphql';
+import { Arg, Ctx, Mutation, Query, Resolver } from 'type-graphql';
+import { type GraphQLContext } from '../../context';
+import { requireAuth } from '../../lib/auth-guard';
 import { parseOrThrowValidation } from '../../lib/validation';
 import { loginInputSchema, registerInputSchema } from './auth.schemas';
 import { AuthService } from './auth.service';
-import { AuthPayload, LoginInput, RegisterInput } from './auth.types';
+import { AuthPayload, LoginInput, RegisterInput, User } from './auth.types';
+
+const MISSING_AUTH_SERVICE_ERROR = 'AuthService não configurado: informe prisma e jwt';
 
 @Resolver()
 export class AuthResolver {
-  constructor(private readonly authService: AuthService) {}
+  constructor(private readonly authService?: AuthService) {}
+
+  private getAuthService(): AuthService {
+    if (!this.authService) {
+      throw new Error(MISSING_AUTH_SERVICE_ERROR);
+    }
+
+    return this.authService;
+  }
+
+  @Query(() => User)
+  async me(@Ctx() context: GraphQLContext): Promise<User> {
+    const userId = requireAuth(context);
+    return this.getAuthService().getMe(userId);
+  }
 
   @Mutation(() => AuthPayload)
   async register(@Arg('input', () => RegisterInput) input: RegisterInput): Promise<AuthPayload> {
+    const authService = this.getAuthService();
     const validated = parseOrThrowValidation(registerInputSchema, input);
-    return this.authService.register(validated);
+    return authService.register(validated);
   }
 
   @Mutation(() => AuthPayload)
   async login(@Arg('input', () => LoginInput) input: LoginInput): Promise<AuthPayload> {
+    const authService = this.getAuthService();
     const validated = parseOrThrowValidation(loginInputSchema, input);
-    return this.authService.login(validated);
+    return authService.login(validated);
   }
 }

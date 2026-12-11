@@ -1,4 +1,5 @@
 import { type Request } from 'express';
+import { verifyAccessToken } from './lib/jwt';
 
 const BEARER_PREFIX = 'bearer';
 const BEARER_TOKEN_PARTS = 2;
@@ -7,6 +8,15 @@ const WHITESPACE_SEPARATOR = /\s+/;
 export interface GraphQLContext {
   token?: string;
   userId?: string;
+}
+
+export interface UserLookup {
+  findPublicUserById(userId: string): Promise<{ id: string } | null>;
+}
+
+export interface CreateContextOptions {
+  jwtSecret?: string;
+  authService?: UserLookup;
 }
 
 export function extractBearerToken(authorizationHeader?: string): string | undefined {
@@ -32,9 +42,29 @@ export function extractBearerToken(authorizationHeader?: string): string | undef
   return token;
 }
 
-export function createContext(req: Request): GraphQLContext {
-  return {
-    token: extractBearerToken(req.headers.authorization),
-    userId: undefined,
-  };
+async function resolveAuthenticatedUserId(
+  token: string | undefined,
+  options: CreateContextOptions,
+): Promise<string | undefined> {
+  if (!token || !options.jwtSecret || !options.authService) {
+    return undefined;
+  }
+
+  const payload = verifyAccessToken(token, options.jwtSecret);
+  if (!payload) {
+    return undefined;
+  }
+
+  const user = await options.authService.findPublicUserById(payload.sub);
+  return user?.id;
+}
+
+export async function createContext(
+  req: Request,
+  options: CreateContextOptions = {},
+): Promise<GraphQLContext> {
+  const token = extractBearerToken(req.headers.authorization);
+  const userId = await resolveAuthenticatedUserId(token, options);
+
+  return { token, userId };
 }

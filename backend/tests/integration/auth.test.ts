@@ -2,7 +2,7 @@ import 'reflect-metadata';
 import { Prisma } from '@prisma/client';
 import { type GraphQLFormattedError } from 'graphql';
 import request from 'supertest';
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createAppWithGraphQL, type GraphQLAppInstance } from '../../src/app';
 import { AppError, ERROR_CODES, type ValidationFieldError } from '../../src/lib/errors';
 import { verifyAccessToken } from '../../src/lib/jwt';
@@ -101,6 +101,10 @@ describe('Autenticação GraphQL (register e login)', () => {
         expiresIn: TEST_JWT_EXPIRES_IN,
       },
     });
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
   });
 
   afterAll(async () => {
@@ -319,52 +323,48 @@ describe('Autenticação GraphQL (register e login)', () => {
 
     const warnSpy = vi.spyOn(logger, 'warn').mockImplementation(() => undefined);
 
-    try {
-      const missingUserResponse = await request(instance.app)
-        .post('/graphql')
-        .send({
-          query: LOGIN_MUTATION,
-          variables: {
-            input: {
-              email: missingEmail,
-              password: wrongPassword,
-            },
+    const missingUserResponse = await request(instance.app)
+      .post('/graphql')
+      .send({
+        query: LOGIN_MUTATION,
+        variables: {
+          input: {
+            email: missingEmail,
+            password: wrongPassword,
           },
-        });
+        },
+      });
 
-      const wrongPasswordResponse = await request(instance.app)
-        .post('/graphql')
-        .send({
-          query: LOGIN_MUTATION,
-          variables: {
-            input: {
-              email: existingEmail,
-              password: wrongPassword,
-            },
+    const wrongPasswordResponse = await request(instance.app)
+      .post('/graphql')
+      .send({
+        query: LOGIN_MUTATION,
+        variables: {
+          input: {
+            email: existingEmail,
+            password: wrongPassword,
           },
-        });
+        },
+      });
 
-      const missingError = getSingleGraphQLError(missingUserResponse.body as GraphQLResponseBody);
-      const wrongPasswordError = getSingleGraphQLError(
-        wrongPasswordResponse.body as GraphQLResponseBody,
-      );
+    const missingError = getSingleGraphQLError(missingUserResponse.body as GraphQLResponseBody);
+    const wrongPasswordError = getSingleGraphQLError(
+      wrongPasswordResponse.body as GraphQLResponseBody,
+    );
 
-      expect(missingError.code).toBe(ERROR_CODES.INVALID_CREDENTIALS);
-      expect(wrongPasswordError.code).toBe(ERROR_CODES.INVALID_CREDENTIALS);
-      expect(missingError.message).toBe('E-mail ou senha inválidos.');
-      expect(wrongPasswordError.message).toBe(missingError.message);
+    expect(missingError.code).toBe(ERROR_CODES.INVALID_CREDENTIALS);
+    expect(wrongPasswordError.code).toBe(ERROR_CODES.INVALID_CREDENTIALS);
+    expect(missingError.message).toBe('E-mail ou senha inválidos.');
+    expect(wrongPasswordError.message).toBe(missingError.message);
 
-      expect(warnSpy).toHaveBeenCalledTimes(2);
-      for (const [event, meta] of warnSpy.mock.calls) {
-        expect(event).toBe('auth.login_failed');
-        const serializedMeta = JSON.stringify(meta);
-        expect(serializedMeta).not.toContain(wrongPassword);
-        expect(serializedMeta).not.toContain(correctPassword);
-        expect(serializedMeta).not.toContain(existingEmail);
-        expect(serializedMeta).not.toContain(missingEmail);
-      }
-    } finally {
-      warnSpy.mockRestore();
+    expect(warnSpy).toHaveBeenCalledTimes(2);
+    for (const [event, meta] of warnSpy.mock.calls) {
+      expect(event).toBe('auth.login_failed');
+      const serializedMeta = JSON.stringify(meta);
+      expect(serializedMeta).not.toContain(wrongPassword);
+      expect(serializedMeta).not.toContain(correctPassword);
+      expect(serializedMeta).not.toContain(existingEmail);
+      expect(serializedMeta).not.toContain(missingEmail);
     }
   });
 
@@ -403,13 +403,17 @@ describe('Autenticação GraphQL (register e login)', () => {
       await appWithoutAuth.apolloServer.stop();
     });
 
-    it('mantém { ping } funcionando normalmente', async () => {
+    it('recusa me com UNAUTHENTICATED quando não há prisma nem jwt configurados', async () => {
+      vi.spyOn(logger, 'warn').mockImplementation(() => undefined);
+
       const response = await request(appWithoutAuth.app).post('/graphql').send({
-        query: '{ ping }',
+        query: '{ me { id name email createdAt } }',
       });
 
-      expect(response.status).toBe(200);
-      expect(response.body).toEqual({ data: { ping: 'pong' } });
+      const error = getSingleGraphQLError(response.body as GraphQLResponseBody);
+      expect(error.code).toBe(ERROR_CODES.UNAUTHENTICATED);
+      expect(error.message).toBe('Sua sessão expirou. Entre novamente.');
+      expect(error.raw.extensions).toEqual({ code: ERROR_CODES.UNAUTHENTICATED });
     });
 
     it.each([
@@ -439,22 +443,18 @@ describe('Autenticação GraphQL (register e login)', () => {
       async (_operation, query, variables) => {
         const errorSpy = vi.spyOn(logger, 'error').mockImplementation(() => undefined);
 
-        try {
-          const response = await request(appWithoutAuth.app)
-            .post('/graphql')
-            .send({ query, variables });
+        const response = await request(appWithoutAuth.app)
+          .post('/graphql')
+          .send({ query, variables });
 
-          const error = getSingleGraphQLError(response.body as GraphQLResponseBody);
-          expect(error.code).toBe(ERROR_CODES.INTERNAL);
-          expect(errorSpy).toHaveBeenCalledWith(
-            'error.unhandled',
-            expect.objectContaining({
-              message: 'AuthService não configurado: informe prisma e jwt',
-            }),
-          );
-        } finally {
-          errorSpy.mockRestore();
-        }
+        const error = getSingleGraphQLError(response.body as GraphQLResponseBody);
+        expect(error.code).toBe(ERROR_CODES.INTERNAL);
+        expect(errorSpy).toHaveBeenCalledWith(
+          'error.unhandled',
+          expect.objectContaining({
+            message: 'AuthService não configurado: informe prisma e jwt',
+          }),
+        );
       },
     );
   });

@@ -1,4 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client';
+import { throwUnauthenticated } from '../../lib/auth-guard';
 import { AppError, ERROR_CODES } from '../../lib/errors';
 import { type JwtSignOptions, signAccessToken } from '../../lib/jwt';
 import { logger } from '../../lib/logger';
@@ -8,6 +9,7 @@ import { type AuthPayload, type User } from './auth.types';
 
 const EMAIL_TAKEN_MESSAGE = 'Este e-mail já está cadastrado.';
 const INVALID_CREDENTIALS_MESSAGE = 'E-mail ou senha inválidos.';
+const AUTH_LOGIN_FAILED_EVENT = 'auth.login_failed' as const;
 const PRISMA_UNIQUE_VIOLATION_CODE = 'P2002';
 const MASK_TOKEN = '***';
 
@@ -57,7 +59,7 @@ function isPrismaUniqueViolation(error: unknown): boolean {
 }
 
 function failLogin(email: string): never {
-  logger.warn('auth.login_failed', { emailMasked: maskEmail(email) });
+  logger.warn(AUTH_LOGIN_FAILED_EVENT, { emailMasked: maskEmail(email) });
   throw new AppError(ERROR_CODES.INVALID_CREDENTIALS, INVALID_CREDENTIALS_MESSAGE);
 }
 
@@ -131,5 +133,27 @@ export class AuthService {
     }
 
     return this.buildAuthPayload(user);
+  }
+
+  async findPublicUserById(userId: string): Promise<User | null> {
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: PUBLIC_USER_SELECT,
+    });
+
+    if (!user) {
+      return null;
+    }
+
+    return toPublicUser(user);
+  }
+
+  async getMe(userId: string): Promise<User> {
+    const user = await this.findPublicUserById(userId);
+    if (!user) {
+      throwUnauthenticated();
+    }
+
+    return user;
   }
 }

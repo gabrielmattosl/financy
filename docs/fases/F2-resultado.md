@@ -197,3 +197,233 @@ All matched files use Prettier code style!
 - A query temporária `ping: String!` foi mantida conforme o brief da F2.1 e será removida na Tarefa 2 (`feat/auth-contexto`) quando `me: User!` entrar no esquema.
 - A verificação do JWT no `context.ts`, o guarda `requireAuth`, `me` e `updateProfile` ficaram deliberadamente fora desta tarefa (pertencem às Tarefas 2 e 3 da F2).
 - `npm audit` reportou 7 vulnerabilidades altas em dependências transitivas de desenvolvimento (já conhecidas desde F1.4/F1.5); `npm audit --omit=dev` (usado no CI como aviso) deve continuar sendo acompanhado no PR.
+
+
+---
+
+## Tarefa 2 — `feat/auth-contexto`
+- Branch: `feat/auth-contexto` (criada a partir da `main` em `df46a12`)
+- Arquivos criados, alterados ou removidos:
+  - `backend/src/lib/auth-guard.ts` (criado)
+  - `backend/src/context.ts` (alterado)
+  - `backend/src/app.ts` (alterado)
+  - `backend/src/graphql/schema.ts` (alterado)
+  - `backend/src/graphql/ping.resolver.ts` (removido)
+  - `backend/src/modules/auth/auth.service.ts` (alterado)
+  - `backend/src/modules/auth/auth.resolver.ts` (alterado)
+  - `backend/schema.graphql` (regerado)
+  - `backend/tests/unit/auth-guard.test.ts` (criado)
+  - `backend/tests/unit/context.test.ts` (alterado)
+  - `backend/tests/integration/auth-context.test.ts` (criado)
+  - `backend/tests/integration/auth.test.ts` (alterado)
+  - `backend/tests/integration/graphql.test.ts` (alterado)
+  - `docs/STATUS.md` (alterado)
+  - `docs/fases/F2-resultado.md` (alterado)
+- O que foi feito:
+  - **Início da sessão**: atualizado `docs/STATUS.md` marcando F2.1 como concluída (PRs #10 e #11).
+  - **Vermelho (`test`)**: criados `auth-guard.test.ts` e `auth-context.test.ts`, e atualizados `context.test.ts`, `auth.test.ts` e `graphql.test.ts` cobrindo `requireAuth`, verificação JWT no `context.ts` via `AuthService.findPublicUserById`, `me: User!` com token válido (sem `passwordHash`), todos os cenários inválidos em `it.each` (ausente, `"Bearer "` sem token, lixo aleatório, outro segredo, expirado, algoritmo `none`, `HS512` com o mesmo segredo e usuário apagado), log `auth.unauthenticated` sem token/e-mail/motivo, `me` retornando `UNAUTHENTICATED` quando `createAppWithGraphQL` sobe sem `prisma`/`jwt`, e ausência da query temporária `ping`. Confirmada falha de 5 suítes / 13 testes antes da implementação.
+  - **Verde (`feat`)**:
+    - Criado `backend/src/lib/auth-guard.ts` com `requireAuth` e `throwUnauthenticated` lançando `AppError(ERROR_CODES.UNAUTHENTICATED, 'Sua sessão expirou. Entre novamente.')` e registrando `logger.warn('auth.unauthenticated')` sem metadados.
+    - Acrescentados `findPublicUserById(userId)` e `getMe(userId)` em `backend/src/modules/auth/auth.service.ts` usando `PUBLIC_USER_SELECT` (sem `passwordHash`).
+    - Atualizado `backend/src/context.ts` para verificar o JWT HS256 e confirmar existência do usuário via `authService.findPublicUserById` (sem acessar o Prisma diretamente e sem importar `env`).
+    - Adicionada a query `me: User!` em `backend/src/modules/auth/auth.resolver.ts` chamando `requireAuth(context)` e `getMe(userId)`; mantida a falha explícita de `AuthService não configurado: informe prisma e jwt` em `register` e `login` quando `prisma`/`jwt` não são configurados.
+    - Atualizado `backend/src/app.ts` para repassar `jwtSecret` e `authService` ao `createContext`.
+    - Removido `backend/src/graphql/ping.resolver.ts`, retirado `PingResolver` de `backend/src/graphql/schema.ts`, e regerado `backend/schema.graphql` (`ping` removido, `me: User!` presente).
+  - **Refatorar (`refactor`)**: sem alterar nenhum arquivo de teste e mantendo os 122 testes verdes:
+    - `backend/src/context.ts`: extraído tipo `AuthContextUserLookup` e função pura auxiliar `resolveAuthenticatedUserId` para eliminar repetições de retorno `{ token, userId: undefined }` e separar a extração do cabeçalho da resolução de sessão.
+    - `backend/src/lib/auth-guard.ts`: extraída constante nomeada `AUTH_UNAUTHENTICATED_EVENT`.
+    - `backend/src/modules/auth/auth.service.ts`: extraída constante nomeada `AUTH_LOGIN_FAILED_EVENT`.
+
+### Saída da falha vermelha (TDD — antes da implementação)
+```text
+$ npm --prefix backend test
+npm notice run financy-backend@0.0.0 test
+npm notice run cross-env NODE_ENV=test vitest run
+
+ RUN  v5.1.2 <repo>/backend
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/auth-guard.test.ts [ tests/unit/auth-guard.test.ts ]
+Error: Cannot find module '../../src/lib/auth-guard' imported from <repo>/backend/tests/unit/auth-guard.test.ts
+ ❯ tests/unit/auth-guard.test.ts:2:1
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯ Failed Tests 13 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/integration/auth-context.test.ts > Contexto JWT, guarda requireAuth e query me > retorna o usuário autenticado em me sem passwordHash quando o token HS256 é válido
+AssertionError: expected 400 to be 200 // Object.is equality
+
+ FAIL  tests/integration/auth-context.test.ts > Contexto JWT, guarda requireAuth e query me > recusa me com exatamente o mesmo UNAUTHENTICATED e loga sem token quando o token é ausente
+ FAIL  tests/integration/auth-context.test.ts > Contexto JWT, guarda requireAuth e query me > recusa me com exatamente o mesmo UNAUTHENTICATED e loga sem token quando o token é Bearer sem token
+ FAIL  tests/integration/auth-context.test.ts > Contexto JWT, guarda requireAuth e query me > recusa me com exatamente o mesmo UNAUTHENTICATED e loga sem token quando o token é lixo aleatório
+ FAIL  tests/integration/auth-context.test.ts > Contexto JWT, guarda requireAuth e query me > recusa me com exatamente o mesmo UNAUTHENTICATED e loga sem token quando o token é assinado com outro segredo
+ FAIL  tests/integration/auth-context.test.ts > Contexto JWT, guarda requireAuth e query me > recusa me com exatamente o mesmo UNAUTHENTICATED e loga sem token quando o token é expirado
+ FAIL  tests/integration/auth-context.test.ts > Contexto JWT, guarda requireAuth e query me > recusa me com exatamente o mesmo UNAUTHENTICATED e loga sem token quando o token é algoritmo none
+ FAIL  tests/integration/auth-context.test.ts > Contexto JWT, guarda requireAuth e query me > recusa me com exatamente o mesmo UNAUTHENTICATED e loga sem token quando o token é HS512 assinado com o mesmo segredo
+ FAIL  tests/integration/auth-context.test.ts > Contexto JWT, guarda requireAuth e query me > recusa me com exatamente o mesmo UNAUTHENTICATED e loga sem token quando o token é usuário apagado depois do cadastro
+AssertionError: expected 'VALIDATION' to be 'UNAUTHENTICATED' // Object.is equality
+
+ FAIL  tests/integration/auth.test.ts > Autenticação GraphQL (register e login) > quando createAppWithGraphQL é montado sem prisma e sem jwt > recusa me com UNAUTHENTICATED quando não há prisma nem jwt configurados
+AssertionError: expected 'VALIDATION' to be 'UNAUTHENTICATED' // Object.is equality
+
+ FAIL  tests/integration/graphql.test.ts > Apollo Server base em POST /graphql > não expõe mais a query temporária ping
+Error: esperava ao menos um erro GraphQL na resposta
+
+ FAIL  tests/unit/context.test.ts > contexto GraphQL (extração de Bearer e verificação JWT) > createContext > define userId quando o token HS256 é válido e o usuário existe
+AssertionError: expected "vi.fn()" to be called with arguments: [ 'user-42' ]
+Number of calls: 0
+
+ FAIL  tests/unit/context.test.ts > contexto GraphQL (extração de Bearer e verificação JWT) > createContext > mantém userId indefinido quando o usuário do token não existe mais
+AssertionError: expected "vi.fn()" to be called with arguments: [ 'user-removido' ]
+Number of calls: 0
+
+ Test Files  5 failed | 10 passed (15)
+      Tests  13 failed | 105 passed (118)
+   Duration  4.05s
+```
+
+### Saída de `schema:emit` sem `.env` e conferência de diff
+```text
+$ cd backend && env -i PATH="$PATH" HOME="$HOME" npm run schema:emit && git diff --exit-code schema.graphql
+npm notice run financy-backend@0.0.0 schema:emit
+npm notice run cross-env NODE_ENV=test tsx src/graphql/emit-schema.ts
+(exit code 0)
+```
+
+### Saída de `npm ci` (em `backend/`)
+```text
+npm warn deprecated lodash.get@4.4.2: This package is deprecated. Use the optional chaining (?.) operator instead.
+npm notice run financy-backend@0.0.0 postinstall
+npm notice run prisma generate
+Prisma schema loaded from prisma/schema.prisma
+
+✔ Generated Prisma Client (v6.19.3) to ./node_modules/@prisma/client in 35ms
+
+added 375 packages in 6s
+
+99 packages are looking for funding
+  run `npm fund` for details
+npm warn install-scripts 6 packages had install scripts blocked because they are not covered by allowScripts:
+npm warn install-scripts   @apollo/protobufjs@1.2.8 (postinstall: node scripts/postinstall)
+npm warn install-scripts   @prisma/client@6.19.3 (postinstall: node scripts/postinstall.js)
+npm warn install-scripts   @prisma/engines@6.19.3 (postinstall: node scripts/postinstall.js)
+npm warn install-scripts   @swc/core@1.16.30 (postinstall: node postinstall.js)
+npm warn install-scripts   esbuild@0.28.2 (postinstall: node install.js)
+npm warn install-scripts   prisma@6.19.3 (preinstall: node scripts/preinstall-entry.js)
+```
+
+### Saída de `npm run lint && npm run typecheck && npm test && npm run build && npx prettier --check .` (em `backend/`)
+```text
+npm notice run financy-backend@0.0.0 lint
+npm notice run eslint .
+npm notice run financy-backend@0.0.0 typecheck
+npm notice run tsc --noEmit && tsc -p tests/tsconfig.json --noEmit
+npm notice run financy-backend@0.0.0 test
+npm notice run cross-env NODE_ENV=test vitest run
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 <repo>/backend
+
+ ✓ tests/unit/jwt.test.ts (7 tests) 34ms
+ ✓ tests/unit/env.test.ts (11 tests) 22ms
+ ✓ tests/unit/context.test.ts (19 tests) 31ms
+ ✓ tests/unit/validation-rules.test.ts (7 tests) 19ms
+ ✓ tests/unit/auth-validation.test.ts (14 tests) 17ms
+ ✓ tests/unit/format-error.test.ts (10 tests) 37ms
+ ✓ tests/unit/logger.test.ts (2 tests) 11ms
+ ✓ tests/unit/smoke.test.ts (1 test) 4ms
+ ✓ tests/unit/auth-guard.test.ts (4 tests) 9ms
+ ✓ tests/integration/app.test.ts (7 tests) 68ms
+ ✓ tests/unit/password.test.ts (4 tests) 511ms
+ ✓ tests/integration/graphql.test.ts (8 tests) 151ms
+ ✓ tests/integration/auth-context.test.ts (9 tests) 1155ms
+ ✓ tests/integration/auth.test.ts (14 tests) 1659ms
+ ✓ tests/integration/prisma.test.ts (5 tests) 4240ms
+
+ Test Files  15 passed (15)
+      Tests  122 passed (122)
+   Start at  18:50:00
+   Duration  4.79s (tests 53%, import 35%, transform 12%, worker 1%)
+
+npm notice run financy-backend@0.0.0 build
+npm notice run tsc -p tsconfig.json
+npm notice run financy-backend@0.0.0 npx
+npm notice run 'prettier' --check .
+Checking formatting...
+All matched files use Prettier code style!
+```
+
+### Dúvidas, itens fora do brief e riscos
+- `updateProfile` ficou fora desta tarefa (pertence à Tarefa 3 da F2, `feat/perfil-nome`).
+- Nenhuma nova dependência foi adicionada nesta tarefa.
+- A consulta `me` faz duas buscas por `id` no banco na mesma requisição (`createContext` confirma existência do usuário e `AuthService.getMe` retorna os dados públicos). Em SQLite local com índice primário isso é trivial e mantém o `GraphQLContext` enxuto (só `userId`, conforme FSD 3.2/7.1); se necessário no futuro, pode ser otimizado sem alterar o contrato.
+
+### Rodada de ajustes — ruído de log nos testes e ciclo de imports
+- **Testes (`test`)**: silenciado `logger.warn` no teste de `me` sem `prisma`/`jwt` em `backend/tests/integration/auth.test.ts` e simplificada a restauração de spies com `afterEach(() => vi.restoreAllMocks())` em `auth.test.ts`, `auth-context.test.ts` e `auth-guard.test.ts`, mantendo todas as verificações de conteúdo do log. Saída do `npm test` sem nenhuma linha de log JSON.
+- **Refatoração (`refactor`)**: substituído `Pick<AuthService, 'findPublicUserById'>` em `backend/src/context.ts` pela interface estrutural `UserLookup`, removendo o import de `auth.service.ts` sem alterar testes nem comportamento. Ciclo `context.ts -> auth.service.ts -> auth-guard.ts -> context.ts` eliminado (grafo acíclico: `context.ts -> jwt.ts`; `auth-guard.ts -> context.ts, errors.ts, logger.ts`; `auth.service.ts -> auth-guard.ts, ...`; `auth.resolver.ts -> context.ts, auth-guard.ts, auth.service.ts, ...`).
+- **Documentação (`docs`)**: adicionado item de ciclo de imports ao checklist de estilo em `AGENTS.md`, registrada ocorrência `[código]` da F2.2 em `docs/ERROS.md` e atualizados `docs/STATUS.md` e `docs/fases/F2-resultado.md`.
+
+#### Saída de `schema:emit` e conferência de diff (após ajustes)
+```text
+$ cd backend && env -i PATH="$PATH" HOME="$HOME" npm run schema:emit && git diff --exit-code schema.graphql
+npm notice run financy-backend@0.0.0 schema:emit
+npm notice run cross-env NODE_ENV=test tsx src/graphql/emit-schema.ts
+(exit code 0)
+```
+
+#### Saída de `npm ci` (em `backend/`, após ajustes)
+```text
+npm warn deprecated lodash.get@4.4.2: This package is deprecated. Use the optional chaining (?.) operator instead.
+npm notice run financy-backend@0.0.0 postinstall
+npm notice run prisma generate
+Prisma schema loaded from prisma/schema.prisma
+
+✔ Generated Prisma Client (v6.19.3) to ./node_modules/@prisma/client in 44ms
+
+added 375 packages in 5s
+```
+
+#### Saída de `npm run lint && npm run typecheck && npm test && npm run build && npx prettier --check .` (em `backend/`, após ajustes)
+```text
+npm notice run financy-backend@0.0.0 lint
+npm notice run eslint .
+npm notice run financy-backend@0.0.0 typecheck
+npm notice run tsc --noEmit && tsc -p tests/tsconfig.json --noEmit
+npm notice run financy-backend@0.0.0 test
+npm notice run cross-env NODE_ENV=test vitest run
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 <repo>/backend
+
+ ✓ tests/unit/jwt.test.ts (7 tests) 15ms
+ ✓ tests/unit/context.test.ts (19 tests) 16ms
+ ✓ tests/unit/env.test.ts (11 tests) 19ms
+ ✓ tests/unit/validation-rules.test.ts (7 tests) 21ms
+ ✓ tests/unit/format-error.test.ts (10 tests) 21ms
+ ✓ tests/unit/auth-validation.test.ts (14 tests) 27ms
+ ✓ tests/unit/logger.test.ts (2 tests) 8ms
+ ✓ tests/unit/smoke.test.ts (1 test) 4ms
+ ✓ tests/unit/auth-guard.test.ts (4 tests) 7ms
+ ✓ tests/integration/app.test.ts (7 tests) 59ms
+ ✓ tests/integration/graphql.test.ts (8 tests) 134ms
+ ✓ tests/unit/password.test.ts (4 tests) 477ms
+ ✓ tests/integration/auth-context.test.ts (9 tests) 1027ms
+ ✓ tests/integration/auth.test.ts (14 tests) 1435ms
+ ✓ tests/integration/prisma.test.ts (5 tests) 3705ms
+
+ Test Files  15 passed (15)
+      Tests  122 passed (122)
+   Start at  19:24:41
+   Duration  4.03s (tests 58%, import 32%, transform 12%, worker 1%)
+
+npm notice run financy-backend@0.0.0 build
+npm notice run tsc -p tsconfig.json
+npm notice run financy-backend@0.0.0 npx
+npm notice run 'prettier' --check .
+Checking formatting...
+All matched files use Prettier code style!
+```
