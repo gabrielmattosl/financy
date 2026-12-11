@@ -2,7 +2,7 @@ import 'reflect-metadata';
 import { type GraphQLFormattedError } from 'graphql';
 import jwt from 'jsonwebtoken';
 import request from 'supertest';
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createAppWithGraphQL, type GraphQLAppInstance } from '../../src/app';
 import { ERROR_CODES } from '../../src/lib/errors';
 import { signAccessToken } from '../../src/lib/jwt';
@@ -145,6 +145,10 @@ describe('Contexto JWT, guarda requireAuth e query me', () => {
     });
   });
 
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   afterAll(async () => {
     await instance.apolloServer.stop();
     await testDb.cleanup();
@@ -193,36 +197,32 @@ describe('Contexto JWT, guarda requireAuth e query me', () => {
     async (_label, buildAuthorizationHeader) => {
       const warnSpy = vi.spyOn(logger, 'warn').mockImplementation(() => undefined);
 
-      try {
-        const authorizationHeader = buildAuthorizationHeader();
-        const req = request(instance.app).post('/graphql');
-        if (authorizationHeader !== undefined) {
-          req.set('Authorization', authorizationHeader);
+      const authorizationHeader = buildAuthorizationHeader();
+      const req = request(instance.app).post('/graphql');
+      if (authorizationHeader !== undefined) {
+        req.set('Authorization', authorizationHeader);
+      }
+
+      const response = await req.send({ query: ME_QUERY });
+      const error = getSingleGraphQLError(response.body as GraphQLResponseBody);
+
+      expect(error.code).toBe(ERROR_CODES.UNAUTHENTICATED);
+      expect(error.message).toBe(UNAUTHENTICATED_MESSAGE);
+      expect(error.raw.extensions).toEqual({ code: ERROR_CODES.UNAUTHENTICATED });
+
+      expect(warnSpy).toHaveBeenCalledTimes(1);
+      const [event, meta] = warnSpy.mock.calls[0];
+      expect(event).toBe('auth.unauthenticated');
+      expect(meta).toBeUndefined();
+
+      const serializedLogs = JSON.stringify(warnSpy.mock.calls);
+      expect(serializedLogs).not.toContain('fernanda.alves@example.com');
+      expect(serializedLogs).not.toContain('apagado@example.com');
+      if (authorizationHeader) {
+        const rawToken = authorizationHeader.replace(/^Bearer\s+/i, '').trim();
+        if (rawToken.length > 0) {
+          expect(serializedLogs).not.toContain(rawToken);
         }
-
-        const response = await req.send({ query: ME_QUERY });
-        const error = getSingleGraphQLError(response.body as GraphQLResponseBody);
-
-        expect(error.code).toBe(ERROR_CODES.UNAUTHENTICATED);
-        expect(error.message).toBe(UNAUTHENTICATED_MESSAGE);
-        expect(error.raw.extensions).toEqual({ code: ERROR_CODES.UNAUTHENTICATED });
-
-        expect(warnSpy).toHaveBeenCalledTimes(1);
-        const [event, meta] = warnSpy.mock.calls[0];
-        expect(event).toBe('auth.unauthenticated');
-        expect(meta).toBeUndefined();
-
-        const serializedLogs = JSON.stringify(warnSpy.mock.calls);
-        expect(serializedLogs).not.toContain('fernanda.alves@example.com');
-        expect(serializedLogs).not.toContain('apagado@example.com');
-        if (authorizationHeader) {
-          const rawToken = authorizationHeader.replace(/^Bearer\s+/i, '').trim();
-          if (rawToken.length > 0) {
-            expect(serializedLogs).not.toContain(rawToken);
-          }
-        }
-      } finally {
-        warnSpy.mockRestore();
       }
     },
   );
