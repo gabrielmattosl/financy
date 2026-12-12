@@ -16,6 +16,7 @@ input LoginInput {
 type Mutation {
   login(input: LoginInput!): AuthPayload!
   register(input: RegisterInput!): AuthPayload!
+  updateProfile(name: String!): User!
 }
 
 type Query {

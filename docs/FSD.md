@@ -344,6 +344,7 @@ Erros GraphQL com `extensions.code`:
 | Senha curta | "A senha deve ter no mínimo 8 caracteres." |
 | Senha longa (mais de 72 caracteres ou 72 bytes) | "A senha é longa demais." |
 | Nome curto | "Informe seu nome completo." |
+| Nome longo | "O nome deve ter no máximo 80 caracteres." |
 | `EMAIL_TAKEN` | "Este e-mail já está cadastrado." |
 | `INVALID_CREDENTIALS` | "E-mail ou senha inválidos." |
 | `CATEGORY_DUPLICATE` | "Você já tem uma categoria com esse título." |

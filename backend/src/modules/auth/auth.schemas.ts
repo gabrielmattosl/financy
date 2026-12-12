@@ -85,5 +85,9 @@ export const loginInputSchema = z.object({
   password: buildPasswordSchema(false),
 });
 
+export const updateProfileInputSchema = z.object({
+  name: nameSchema,
+});
+
 export type RegisterInputData = z.infer<typeof registerInputSchema>;
 export type LoginInputData = z.infer<typeof loginInputSchema>;

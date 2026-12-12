@@ -10,7 +10,7 @@ Regras fixas para qualquer agente de código neste repositório. Caminhos sempre
 5. Declarar em uma frase qual tarefa vai fazer e em qual branch. Aguardar confirmação do usuário antes de escrever código.
 
 ## Fim de toda sessão
-1. Rodar `lint`, `typecheck`, `test` e `build` dos projetos tocados e colar a saída em `docs/fases/<tarefa>-resultado.md`.
+1. Rodar `lint`, `typecheck`, `test` e `build` dos projetos tocados e colar a saída em `docs/fases/<tarefa>-resultado.md`. Saídas de comando nos resultados são coladas literalmente, nunca resumidas.
 2. Atualizar `docs/STATUS.md` (branch, estado, próximo passo).
 3. Registrar erros e soluções em `docs/ERROS.md` (rótulos `[spec]` se o FSD estiver errado ou ambíguo, `[design]` se o DESIGN faltar algo).
 4. Rodar a etapa Refatorar do ciclo TDD e conferir o checklist de estilo.

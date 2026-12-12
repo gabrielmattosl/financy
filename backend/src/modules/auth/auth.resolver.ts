@@ -2,7 +2,7 @@ import { Arg, Ctx, Mutation, Query, Resolver } from 'type-graphql';
 import { type GraphQLContext } from '../../context';
 import { requireAuth } from '../../lib/auth-guard';
 import { parseOrThrowValidation } from '../../lib/validation';
-import { loginInputSchema, registerInputSchema } from './auth.schemas';
+import { loginInputSchema, registerInputSchema, updateProfileInputSchema } from './auth.schemas';
 import { AuthService } from './auth.service';
 import { AuthPayload, LoginInput, RegisterInput, User } from './auth.types';
 
@@ -38,5 +38,15 @@ export class AuthResolver {
     const authService = this.getAuthService();
     const validated = parseOrThrowValidation(loginInputSchema, input);
     return authService.login(validated);
+  }
+
+  @Mutation(() => User)
+  async updateProfile(
+    @Arg('name', () => String) name: string,
+    @Ctx() context: GraphQLContext,
+  ): Promise<User> {
+    const userId = requireAuth(context);
+    const validated = parseOrThrowValidation(updateProfileInputSchema, { name });
+    return this.getAuthService().updateProfile(userId, validated.name);
   }
 }

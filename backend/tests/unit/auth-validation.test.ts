@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { AppError, ERROR_CODES } from '../../src/lib/errors';
 import { parseOrThrowValidation } from '../../src/lib/validation';
-import { loginInputSchema, registerInputSchema } from '../../src/modules/auth/auth.schemas';
+import {
+  loginInputSchema,
+  registerInputSchema,
+  updateProfileInputSchema,
+} from '../../src/modules/auth/auth.schemas';
 
 function captureAppError(action: () => unknown): AppError {
   try {
@@ -138,5 +142,37 @@ describe('validação Zod de autenticação (FSD 6.1 e 6.2)', () => {
       { field: 'email', message: 'Informe um e-mail válido.' },
       { field: 'password', message: 'Campo obrigatório.' },
     ]);
+  });
+
+  it('normaliza nome removendo espaços nas pontas em updateProfileInputSchema', () => {
+    const parsed = parseOrThrowValidation(updateProfileInputSchema, {
+      name: '  João Pedro  ',
+    });
+
+    expect(parsed).toEqual({ name: 'João Pedro' });
+  });
+
+  it.each([
+    ['exatamente 2 caracteres', 'Al'],
+    ['exatamente 80 caracteres', 'a'.repeat(80)],
+  ])('aceita nome em updateProfile com %s', (_label, name) => {
+    const parsed = parseOrThrowValidation(updateProfileInputSchema, { name });
+
+    expect(parsed).toEqual({ name });
+  });
+
+  it.each([
+    ['nome vazio', { name: '   ' }, 'Campo obrigatório.'],
+    ['nome com menos de 2 caracteres', { name: ' A ' }, 'Informe seu nome completo.'],
+    [
+      'nome com mais de 80 caracteres',
+      { name: 'a'.repeat(81) },
+      'O nome deve ter no máximo 80 caracteres.',
+    ],
+  ])('recusa updateProfile com %s retornando VALIDATION e fields', (_label, input, message) => {
+    const error = captureAppError(() => parseOrThrowValidation(updateProfileInputSchema, input));
+
+    expect(error.code).toBe(ERROR_CODES.VALIDATION);
+    expect(error.fields).toEqual([{ field: 'name', message }]);
   });
 });
