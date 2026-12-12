@@ -454,65 +454,299 @@ All matched files use Prettier code style!
     - `backend/src/modules/auth/auth.service.ts`: unificada a checagem de erros conhecidos do Prisma na função pura `isPrismaKnownError(error, code)` com mapa `PRISMA_ERROR_CODES` (`UNIQUE_VIOLATION: 'P2002'`, `RECORD_NOT_FOUND: 'P2025'`), eliminando duplicação entre `isPrismaUniqueViolation` e `isPrismaRecordNotFound`.
     - `backend/src/modules/auth/auth.schemas.ts`: removido o tipo não utilizado `UpdateProfileInputData`.
 
-### Saída da falha vermelha (TDD — antes da implementação)
+### Saída da falha vermelha (TDD — commit `8cc422a`, antes da implementação)
 ```text
-$ npm --prefix backend test
+$ CI=true npm --prefix backend test
 npm notice run financy-backend@0.0.0 test
 npm notice run cross-env NODE_ENV=test vitest run
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
 
  RUN  v5.1.2 <repo>/backend
 
- ❯ tests/unit/auth-validation.test.ts (20 tests | 6 failed)
-   × normaliza nome removendo espaços nas pontas em updateProfileInputSchema
-   × aceita nome em updateProfile com exatamente 2 caracteres
-   × aceita nome em updateProfile com exatamente 80 caracteres
-   × recusa updateProfile com nome vazio retornando VALIDATION e fields
-   × recusa updateProfile com nome com menos de 2 caracteres retornando VALIDATION e fields
-   × recusa updateProfile com nome com mais de 80 caracteres retornando VALIDATION e fields
-   TypeError: Cannot read properties of undefined (reading 'safeParse')
+ ✓ tests/unit/jwt.test.ts (7 tests) 15ms
+ ✓ tests/unit/validation-rules.test.ts (7 tests) 19ms
+ ✓ tests/unit/env.test.ts (11 tests) 19ms
+ ❯ tests/unit/auth-validation.test.ts (20 tests | 6 failed) 24ms
+   ❯ validação Zod de autenticação (FSD 6.1 e 6.2) (20)
+     ✓ normaliza nome e e-mail sem alterar nem recortar a senha no cadastro 6ms
+     ✓ recusa cadastro com nome vazio retornando VALIDATION e fields 1ms
+     ✓ recusa cadastro com nome com menos de 2 caracteres retornando VALIDATION e fields 1ms
+     ✓ recusa cadastro com nome com mais de 80 caracteres retornando VALIDATION e fields 0ms
+     ✓ recusa cadastro com e-mail vazio retornando VALIDATION e fields 0ms
+     ✓ recusa cadastro com e-mail inválido retornando VALIDATION e fields 0ms
+     ✓ recusa cadastro com e-mail acima de 254 caracteres retornando VALIDATION e fields 0ms
+     ✓ recusa cadastro com senha vazia retornando VALIDATION e fields 0ms
+     ✓ recusa cadastro com senha com menos de 8 caracteres retornando VALIDATION e fields 0ms
+     ✓ recusa cadastro com senha com mais de 72 caracteres ASCII retornando VALIDATION e fields 1ms
+     ✓ recusa cadastro com senha com menos de 72 caracteres mas mais de 72 bytes UTF-8 (acentuados) retornando VALIDATION e fields 0ms
+     ✓ recusa cadastro com senha com emojis ultrapassando 72 bytes UTF-8 retornando VALIDATION e fields 0ms
+     ✓ aceita senha exatamente no limite de 72 bytes UTF-8 0ms
+     ✓ normaliza e-mail e valida campos obrigatórios no login 1ms
+     × normaliza nome removendo espaços nas pontas em updateProfileInputSchema 5ms
+     × aceita nome em updateProfile com exatamente 2 caracteres 1ms
+     × aceita nome em updateProfile com exatamente 80 caracteres 0ms
+     × recusa updateProfile com nome vazio retornando VALIDATION e fields 1ms
+     × recusa updateProfile com nome com menos de 2 caracteres retornando VALIDATION e fields 0ms
+     × recusa updateProfile com nome com mais de 80 caracteres retornando VALIDATION e fields 1ms
+ ✓ tests/unit/context.test.ts (19 tests) 16ms
+ ✓ tests/unit/logger.test.ts (2 tests) 10ms
+ ✓ tests/unit/auth-guard.test.ts (4 tests) 9ms
+ ✓ tests/unit/format-error.test.ts (10 tests) 12ms
+ ✓ tests/unit/password.test.ts (4 tests) 548ms
+ ✓ tests/unit/smoke.test.ts (1 test) 3ms
+ ✓ tests/integration/app.test.ts (7 tests) 63ms
+ ✓ tests/integration/graphql.test.ts (8 tests) 140ms
+ ✓ tests/integration/auth-context.test.ts (9 tests) 1120ms
+ ❯ tests/integration/profile.test.ts (9 tests | 9 failed) 1211ms
+   ❯ Perfil GraphQL (mutation updateProfile) (9)
+     × atualiza somente o nome do usuário autenticado, altera updatedAt e preserva email e passwordHash 27ms
+     × não altera o nome nem os dados de outro usuário (userId vem apenas do contexto) 7ms
+     × recusa updateProfile com UNAUTHENTICATED e loga sem token quando o token é ausente 5ms
+     × recusa updateProfile com UNAUTHENTICATED e loga sem token quando o token é inválido 3ms
+     × recusa updateProfile com UNAUTHENTICATED e loga sem token quando o token é expirado 6ms
+     × recusa updateProfile com UNAUTHENTICATED e loga sem token quando o token é usuário apagado 4ms
+     × recusa updateProfile com nome vazio retornando VALIDATION e fields sem alterar o banco 6ms
+     × recusa updateProfile com nome curto (1 caractere) retornando VALIDATION e fields sem alterar o banco 4ms
+     × recusa updateProfile com nome longo (81 caracteres) retornando VALIDATION e fields sem alterar o banco 5ms
+ ✓ tests/integration/auth.test.ts (14 tests) 1494ms
+ ✓ tests/integration/prisma.test.ts (5 tests) 3761ms
+   ✓ prisma schema e migração inicial (5)
+     ✓ cria e lê um usuário em um banco SQLite temporário isolado 1022ms
+     ✓ recusa categoria com o mesmo titleKey para o mesmo usuário 799ms
+     ✓ deixa categoryId nulo na transação ao excluir a categoria 653ms
+     ✓ permite o mesmo titleKey para usuários diferentes 643ms
+     ✓ recusa categoria de usuário inexistente com P2003 642ms
 
- ❯ tests/integration/profile.test.ts (9 tests | 9 failed)
-   AssertionError: expected undefined to deeply equal [ { field: 'name', ... } ] / expected 'VALIDATION' to be 'UNAUTHENTICATED'
+⎯⎯⎯⎯⎯⎯ Failed Tests 15 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/integration/profile.test.ts > Perfil GraphQL (mutation updateProfile) > atualiza somente o nome do usuário autenticado, altera updatedAt e preserva email e passwordHash
+AssertionError: expected 400 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 400
+
+ ❯ tests/integration/profile.test.ts:174:29
+    172|       });
+    173|
+    174|     expect(response.status).toBe(200);
+       |                             ^
+    175|     const body = response.body as GraphQLResponseBody<{ updateProfile:…
+    176|     expect(body.errors).toBeUndefined();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/9]⎯
+
+ FAIL  tests/integration/profile.test.ts > Perfil GraphQL (mutation updateProfile) > não altera o nome nem os dados de outro usuário (userId vem apenas do contexto)
+AssertionError: expected 400 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 400
+
+ ❯ tests/integration/profile.test.ts:208:29
+    206|       });
+    207|
+    208|     expect(response.status).toBe(200);
+       |                             ^
+    209|     const body = response.body as GraphQLResponseBody<{ updateProfile:…
+    210|     expect(body.errors).toBeUndefined();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/9]⎯
+
+ FAIL  tests/integration/profile.test.ts > Perfil GraphQL (mutation updateProfile) > recusa updateProfile com UNAUTHENTICATED e loga sem token quando o token é ausente
+ FAIL  tests/integration/profile.test.ts > Perfil GraphQL (mutation updateProfile) > recusa updateProfile com UNAUTHENTICATED e loga sem token quando o token é inválido
+ FAIL  tests/integration/profile.test.ts > Perfil GraphQL (mutation updateProfile) > recusa updateProfile com UNAUTHENTICATED e loga sem token quando o token é expirado
+ FAIL  tests/integration/profile.test.ts > Perfil GraphQL (mutation updateProfile) > recusa updateProfile com UNAUTHENTICATED e loga sem token quando o token é usuário apagado
+AssertionError: expected 'VALIDATION' to be 'UNAUTHENTICATED' // Object.is equality
+
+Expected: "UNAUTHENTICATED"
+Received: "VALIDATION"
+
+ ❯ tests/integration/profile.test.ts:256:26
+    254|
+    255|       const error = getSingleGraphQLError(response.body as GraphQLResp…
+    256|       expect(error.code).toBe(ERROR_CODES.UNAUTHENTICATED);
+       |                          ^
+    257|       expect(error.message).toBe(UNAUTHENTICATED_MESSAGE);
+    258|       expect(error.raw.extensions).toEqual({ code: ERROR_CODES.UNAUTHE…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/9]⎯
+
+ FAIL  tests/integration/profile.test.ts > Perfil GraphQL (mutation updateProfile) > recusa updateProfile com nome vazio retornando VALIDATION e fields sem alterar o banco
+AssertionError: expected undefined to deeply equal [ { field: 'name', …(1) } ]
+
+- Expected:
+[
+  {
+    "field": "name",
+    "message": "Campo obrigatório.",
+  },
+]
+
++ Received:
+undefined
+
+ ❯ tests/integration/profile.test.ts:288:28
+    286|       const error = getSingleGraphQLError(response.body as GraphQLResp…
+    287|       expect(error.code).toBe(ERROR_CODES.VALIDATION);
+    288|       expect(error.fields).toEqual([{ field: 'name', message: expected…
+       |                            ^
+    289|
+    290|       const afterRecord = await testDb.prisma.user.findUniqueOrThrow({
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/9]⎯
+
+ FAIL  tests/integration/profile.test.ts > Perfil GraphQL (mutation updateProfile) > recusa updateProfile com nome curto (1 caractere) retornando VALIDATION e fields sem alterar o banco
+AssertionError: expected undefined to deeply equal [ { field: 'name', …(1) } ]
+
+- Expected:
+[
+  {
+    "field": "name",
+    "message": "Informe seu nome completo.",
+  },
+]
+
++ Received:
+undefined
+
+ ❯ tests/integration/profile.test.ts:288:28
+    286|       const error = getSingleGraphQLError(response.body as GraphQLResp…
+    287|       expect(error.code).toBe(ERROR_CODES.VALIDATION);
+    288|       expect(error.fields).toEqual([{ field: 'name', message: expected…
+       |                            ^
+    289|
+    290|       const afterRecord = await testDb.prisma.user.findUniqueOrThrow({
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/9]⎯
+
+ FAIL  tests/integration/profile.test.ts > Perfil GraphQL (mutation updateProfile) > recusa updateProfile com nome longo (81 caracteres) retornando VALIDATION e fields sem alterar o banco
+AssertionError: expected undefined to deeply equal [ { field: 'name', …(1) } ]
+
+- Expected:
+[
+  {
+    "field": "name",
+    "message": "O nome deve ter no máximo 80 caracteres.",
+  },
+]
+
++ Received:
+undefined
+
+ ❯ tests/integration/profile.test.ts:288:28
+    286|       const error = getSingleGraphQLError(response.body as GraphQLResp…
+    287|       expect(error.code).toBe(ERROR_CODES.VALIDATION);
+    288|       expect(error.fields).toEqual([{ field: 'name', message: expected…
+       |                            ^
+    289|
+    290|       const afterRecord = await testDb.prisma.user.findUniqueOrThrow({
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/9]⎯
+
+ FAIL  tests/unit/auth-validation.test.ts > validação Zod de autenticação (FSD 6.1 e 6.2) > normaliza nome removendo espaços nas pontas em updateProfileInputSchema
+TypeError: Cannot read properties of undefined (reading 'safeParse')
+ ❯ parseOrThrowValidation src/lib/validation.ts:18:25
+     16|
+     17| export function parseOrThrowValidation<T>(schema: z.ZodType<T>, input:…
+     18|   const result = schema.safeParse(input);
+       |                         ^
+     19|   if (!result.success) {
+     20|     throw zodErrorToAppError(result.error);
+ ❯ tests/unit/auth-validation.test.ts:148:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/9]⎯
+
+ FAIL  tests/unit/auth-validation.test.ts > validação Zod de autenticação (FSD 6.1 e 6.2) > aceita nome em updateProfile com exatamente 2 caracteres
+ FAIL  tests/unit/auth-validation.test.ts > validação Zod de autenticação (FSD 6.1 e 6.2) > aceita nome em updateProfile com exatamente 80 caracteres
+TypeError: Cannot read properties of undefined (reading 'safeParse')
+ ❯ parseOrThrowValidation src/lib/validation.ts:18:25
+     16|
+     17| export function parseOrThrowValidation<T>(schema: z.ZodType<T>, input:…
+     18|   const result = schema.safeParse(input);
+       |                         ^
+     19|   if (!result.success) {
+     20|     throw zodErrorToAppError(result.error);
+ ❯ tests/unit/auth-validation.test.ts:159:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/9]⎯
+
+ FAIL  tests/unit/auth-validation.test.ts > validação Zod de autenticação (FSD 6.1 e 6.2) > recusa updateProfile com nome vazio retornando VALIDATION e fields
+ FAIL  tests/unit/auth-validation.test.ts > validação Zod de autenticação (FSD 6.1 e 6.2) > recusa updateProfile com nome com menos de 2 caracteres retornando VALIDATION e fields
+ FAIL  tests/unit/auth-validation.test.ts > validação Zod de autenticação (FSD 6.1 e 6.2) > recusa updateProfile com nome com mais de 80 caracteres retornando VALIDATION e fields
+TypeError: Cannot read properties of undefined (reading 'safeParse')
+ ❯ parseOrThrowValidation src/lib/validation.ts:18:25
+     16|
+     17| export function parseOrThrowValidation<T>(schema: z.ZodType<T>, input:…
+     18|   const result = schema.safeParse(input);
+       |                         ^
+     19|   if (!result.success) {
+     20|     throw zodErrorToAppError(result.error);
+ ❯ action tests/unit/auth-validation.test.ts:173:41
+ ❯ captureAppError tests/unit/auth-validation.test.ts:12:5
+ ❯ tests/unit/auth-validation.test.ts:173:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/9]⎯
+
 
  Test Files  2 failed | 14 passed (16)
       Tests  15 failed | 122 passed (137)
-   Duration  4.09s
+   Start at  19:45:07
+   Duration  4.06s (tests 59%, import 33%, transform 8%, worker 1%)
 ```
 
-### Saída de `schema:emit`, `lint`, `typecheck`, `test`, `build` e `prettier --check` (em `backend/`)
+### Rodada pós-revisão
+- **Testes (`test`)**: adicionada verificação de que `updateProfile` sem token e com nome inválido devolve `UNAUTHENTICATED` (autenticação antes da validação) e asserção de que `updatedAt` permanece inalterado nos casos de `VALIDATION` em `backend/tests/integration/profile.test.ts`.
+- **Documentação (`docs`)**: adicionada a linha `"Nome longo"` na seção 6.2 de `docs/FSD.md`, substituída a saída vermelha acima pela saída literal do commit `8cc422a`, registrada ocorrência `[processo]` em `docs/ERROS.md` e adicionada a regra de saída literal em `AGENTS.md`.
+
+### Saída de `lint`, `typecheck`, `test`, `build` e `prettier --check` (em `backend/`, pós-revisão)
 ```text
-$ cd backend && env -i PATH="$PATH" HOME="$HOME" npm run schema:emit && git diff --exit-code schema.graphql && npm run lint && npm run typecheck && npm test && npm run build && npx prettier --check .
-npm notice run financy-backend@0.0.0 schema:emit
-npm notice run cross-env NODE_ENV=test tsx src/graphql/emit-schema.ts
+$ cd backend && CI=true npm run lint && CI=true npm run typecheck && CI=true npm test && CI=true npm run build && CI=true npx prettier --check .
 npm notice run financy-backend@0.0.0 lint
 npm notice run eslint .
 npm notice run financy-backend@0.0.0 typecheck
 npm notice run tsc --noEmit && tsc -p tests/tsconfig.json --noEmit
 npm notice run financy-backend@0.0.0 test
 npm notice run cross-env NODE_ENV=test vitest run
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
 
  RUN  v5.1.2 <repo>/backend
 
- ✓ tests/unit/context.test.ts (19 tests) 20ms
- ✓ tests/unit/env.test.ts (11 tests) 18ms
- ✓ tests/unit/validation-rules.test.ts (7 tests) 16ms
- ✓ tests/unit/auth-validation.test.ts (20 tests) 17ms
+ ✓ tests/unit/context.test.ts (19 tests) 16ms
+ ✓ tests/unit/validation-rules.test.ts (7 tests) 15ms
+ ✓ tests/unit/env.test.ts (11 tests) 16ms
+ ✓ tests/unit/auth-validation.test.ts (20 tests) 18ms
  ✓ tests/unit/logger.test.ts (2 tests) 8ms
- ✓ tests/unit/jwt.test.ts (7 tests) 13ms
- ✓ tests/unit/smoke.test.ts (1 test) 5ms
- ✓ tests/unit/format-error.test.ts (10 tests) 15ms
- ✓ tests/unit/auth-guard.test.ts (4 tests) 7ms
- ✓ tests/unit/password.test.ts (4 tests) 532ms
- ✓ tests/integration/app.test.ts (7 tests) 55ms
- ✓ tests/integration/graphql.test.ts (8 tests) 134ms
- ✓ tests/integration/auth-context.test.ts (9 tests) 1082ms
- ✓ tests/integration/profile.test.ts (9 tests) 1164ms
- ✓ tests/integration/auth.test.ts (14 tests) 1484ms
- ✓ tests/integration/prisma.test.ts (5 tests) 3783ms
+ ✓ tests/unit/jwt.test.ts (7 tests) 20ms
+ ✓ tests/unit/auth-guard.test.ts (4 tests) 9ms
+ ✓ tests/unit/smoke.test.ts (1 test) 3ms
+ ✓ tests/unit/format-error.test.ts (10 tests) 11ms
+ ✓ tests/unit/password.test.ts (4 tests) 533ms
+ ✓ tests/integration/app.test.ts (7 tests) 61ms
+ ✓ tests/integration/graphql.test.ts (8 tests) 141ms
+ ✓ tests/integration/auth-context.test.ts (9 tests) 1093ms
+ ✓ tests/integration/profile.test.ts (10 tests) 1219ms
+ ✓ tests/integration/auth.test.ts (14 tests) 1511ms
+ ✓ tests/integration/prisma.test.ts (5 tests) 3785ms
+   ✓ prisma schema e migração inicial (5)
+     ✓ cria e lê um usuário em um banco SQLite temporário isolado 1019ms
+     ✓ recusa categoria com o mesmo titleKey para o mesmo usuário 791ms
+     ✓ deixa categoryId nulo na transação ao excluir a categoria 671ms
+     ✓ permite o mesmo titleKey para usuários diferentes 651ms
+     ✓ recusa categoria de usuário inexistente com P2003 651ms
 
  Test Files  16 passed (16)
-      Tests  137 passed (137)
-   Duration  4.01s (tests 62%, import 34%, transform 4%, worker 1%)
+      Tests  138 passed (138)
+   Start at  20:23:46
+   Duration  4.06s (tests 60%, import 33%, transform 5%, worker 1%)
 
 npm notice run financy-backend@0.0.0 build
 npm notice run tsc -p tsconfig.json

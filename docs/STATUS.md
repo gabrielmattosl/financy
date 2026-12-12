@@ -20,4 +20,4 @@ Atualizado pelo agente ao fim de cada sessão.
 | F2 Brief (autenticação) | `docs/f2-brief` | #9 | concluída | Brief das 3 tarefas da F2 em `docs/fases/F2-brief.md` |
 | F2.1 Cadastro e login | `feat/auth-cadastro-login` | #10, #11 | concluída | Cadastro, login, bcryptjs custo 10, JWT HS256, validação Zod, `schema.graphql` e 100 testes verdes |
 | F2.2 Contexto JWT, guarda e `me` | `feat/auth-contexto` | #13 | concluída | Verificação JWT no contexto, `requireAuth`, query `me`, remoção de `ping`, sem ciclo de imports, logs silenciados e 122 testes verdes |
-| F2.3 Perfil (`updateProfile`) | `feat/perfil-nome` | — | pronta para PR | Mutation `updateProfile(name: String!): User!` protegida com `requireAuth`, validação Zod, isolamento por `userId`, `schema.graphql` atualizado e 137 testes verdes |
+| F2.3 Perfil (`updateProfile`) | `feat/perfil-nome` | — | pronta para PR | Mutation `updateProfile(name: String!): User!` protegida com `requireAuth`, validação Zod, isolamento por `userId`, `schema.graphql` atualizado e 138 testes verdes |
