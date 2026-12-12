@@ -168,7 +168,7 @@ model User {
 model Category {
   id           String        @id @default(cuid())
   title        String
-  titleKey     String                          // title em minúsculo, sem espaços nas pontas
+  titleKey     String                          // title normalizado (NFC), em minúsculo e sem acentos
   description  String?
   icon         String                          // um dos 16 ícones permitidos
   color        String                          // uma das 7 cores permitidas
@@ -204,7 +204,7 @@ Valores de `type`, `icon` e `color` são validados pelo Zod e por enums do Graph
 - **Datas.** A entrada é um texto `YYYY-MM-DD`, convertido para `YYYY-MM-DDT12:00:00Z`, para o dia não mudar por fuso. A API devolve o dia como texto `YYYY-MM-DD` e o front apenas reordena esse texto para `dd/mm/aa`, sem criar `Date`. Filtro de mês: intervalo `[primeiro dia 00:00Z, primeiro dia do mês seguinte 00:00Z)`.
 - **"Mês corrente" do Dashboard** é enviado pelo cliente (`month`, `year` do relógio do navegador), para não depender do fuso do servidor.
 - **E-mail** gravado em minúsculo e comparado em minúsculo.
-- **Título da categoria**: unicidade por `(userId, titleKey)`; conflito (código P2002) vira erro `CATEGORY_DUPLICATE`.
+- **Título da categoria**: unicidade por `(userId, titleKey)`, onde `titleKey` é o título normalizado (NFC) em minúsculo e sem acentos (único sem diferenciar maiúsculas nem acentos); conflito (código P2002) vira erro `CATEGORY_DUPLICATE`.
 - **Excluir categoria**: `onDelete: SetNull` deixa as transações com `categoryId` nulo. Excluir usuário não existe na V1.
 - Exclusões são definitivas (sem soft delete). `createdAt`/`updatedAt` são a auditoria básica.
 
@@ -326,8 +326,8 @@ Erros GraphQL com `extensions.code`:
 | Nome | texto sem espaços nas pontas, 2 a 80 caracteres |
 | E-mail | formato válido, até 254 caracteres, gravado em minúsculo |
 | Senha | 8 a 72 caracteres (e no máximo 72 bytes); nunca recortada nem alterada |
-| Título da categoria | 1 a 40 caracteres, sem espaços nas pontas; único por pessoa sem diferenciar maiúsculas |
-| Descrição da categoria | opcional, até 120 caracteres |
+| Título da categoria | 1 a 40 caracteres após normalização (NFC, trim, espaços colapsados); único sem diferenciar maiúsculas nem acentos; ver regra de texto abaixo |
+| Descrição da categoria | opcional, até 120 caracteres após normalização (vazia vira `null`); ver regra de texto abaixo |
 | Ícone e cor | só valores das listas fixas |
 | Descrição da transação | 1 a 100 caracteres |
 | Valor | inteiro em centavos, 1 a 2.000.000.000 |
@@ -335,6 +335,14 @@ Erros GraphQL com `extensions.code`:
 | Tipo | `INCOME` ou `EXPENSE` |
 | Categoria da transação | obrigatória em criar/editar e deve pertencer à pessoa |
 | Busca | até 100 caracteres |
+
+Regra de texto (título e descrição da categoria), aplicada nesta ordem:
+1. Normalizar silenciosamente: `normalize('NFC')`, remover espaços nas pontas e colapsar espaços repetidos em um só.
+2. Vazio: erro "Campo obrigatório." no título; na descrição vira `null`.
+3. Borda: começa com letra (`\p{L}`) ou número (`\p{N}`); termina com letra ou número (na descrição também pode terminar com `)`).
+4. Caracteres permitidos: título aceita letras, números, espaço, `.` e `-`; descrição aceita esses e `,`, `(`, `)`, `/`.
+5. Sequência de sinais: recusa sinal repetido (`..`, `--`, `,,`, `//`, `((`, `))`), espaço antes de `.`, `,` ou `)`, espaço depois de `(` e `.`/`,` seguidos de outro sinal.
+6. Tamanho (após normalização): título 1 a 40; descrição até 120.
 
 ### 6.2 Mensagens (pt-BR)
 | Situação | Mensagem |
@@ -354,6 +362,13 @@ Erros GraphQL com `extensions.code`:
 | Valor inválido | "Informe um valor maior que zero." |
 | Sem categorias ao criar transação | "Crie uma categoria primeiro." (com link) |
 | Sucesso | "Transação salva.", "Categoria salva.", "Perfil atualizado." |
+| Título: borda | "O título deve começar e terminar com letra ou número." |
+| Título: caractere | "Use apenas letras, números, espaços, pontos e hífens." |
+| Título: longo | "O título deve ter no máximo 40 caracteres." |
+| Descrição: borda | "A descrição deve começar com letra ou número e terminar com letra, número ou parêntese." |
+| Descrição: caractere | "Use apenas letras, números, espaços e os sinais . , - ( ) /" |
+| Descrição: longa | "A descrição deve ter no máximo 120 caracteres." |
+| Sequência de sinais (ambos) | "Revise a pontuação: sem sinais repetidos nem espaço antes de ponto ou vírgula." |
 
 ### 6.3 Regras por entidade
 **Usuário:** e-mail único; só o nome pode ser alterado; a senha nunca é devolvida.
@@ -460,7 +475,7 @@ Título "Nova categoria" (ou "Editar categoria"), subtítulo "Organize suas tran
 | Educação | book-open | green |
 | Salário | briefcase-business | green |
 
-Campos: **Título** (placeholder "Ex.: Alimentação"), **Descrição** (opcional), **Ícone** (grade com os 16, um selecionado), **Cor** (7 amostras, uma selecionada). Botão **Salvar**. `CATEGORY_DUPLICATE` aparece no campo título.
+Campos: **Título** (placeholder "Ex.: Alimentação"), **Descrição** (opcional), **Ícone** (grade com os 16, um selecionado), **Cor** (7 amostras, uma selecionada). Botão **Salvar**. `CATEGORY_DUPLICATE` aparece no campo título. Título e descrição têm limite rígido (`maxLength` 40/120), contador "N/40" ou "N/120" junto ao campo atualizado a cada tecla e repetem a regra de texto do servidor (6.1); ao atingir o limite (ou ao colar texto maior, cortado no limite), borda e contador ficam em vermelho com a mensagem de "longo" da seção 6.2.
 
 ---
 
