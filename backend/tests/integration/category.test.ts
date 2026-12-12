@@ -392,25 +392,49 @@ describe('Categorias GraphQL (CRUD: createCategory, updateCategory, deleteCatego
     );
 
     it.each([
-      ['ícone inválido', { icon: 'INEXISTENTE', color: 'BLUE' }],
-      ['cor inválida', { icon: 'HOUSE', color: 'PRETO' }],
-    ])('devolve VALIDATION para %s fora do enum GraphQL', async (_label, invalidEnumFields) => {
-      const response = await request(instance.app)
-        .post('/graphql')
-        .set('Authorization', `Bearer ${userA.token}`)
-        .send({
-          query: CREATE_CATEGORY_MUTATION,
-          variables: {
-            input: {
-              title: 'Moradia',
-              ...invalidEnumFields,
+      ['ícone inválido', { icon: 'INEXISTENTE', color: 'BLUE' }, { icon: 'HOUSE', color: 'BLUE' }],
+      ['cor inválida', { icon: 'HOUSE', color: 'PRETO' }, { icon: 'HOUSE', color: 'BLUE' }],
+    ])(
+      'devolve VALIDATION para %s fora do enum GraphQL',
+      async (_label, invalidEnumFields, validEnumFields) => {
+        const invalidResponse = await request(instance.app)
+          .post('/graphql')
+          .set('Authorization', `Bearer ${userA.token}`)
+          .send({
+            query: CREATE_CATEGORY_MUTATION,
+            variables: {
+              input: {
+                title: 'Moradia',
+                ...invalidEnumFields,
+              },
             },
-          },
-        });
+          });
 
-      const error = getSingleGraphQLError(response.body as GraphQLResponseBody);
-      expect(error.code).toBe(ERROR_CODES.VALIDATION);
-    });
+        const error = getSingleGraphQLError(invalidResponse.body as GraphQLResponseBody);
+        expect(error.code).toBe(ERROR_CODES.VALIDATION);
+
+        const validResponse = await request(instance.app)
+          .post('/graphql')
+          .set('Authorization', `Bearer ${userA.token}`)
+          .send({
+            query: CREATE_CATEGORY_MUTATION,
+            variables: {
+              input: {
+                title: 'Moradia',
+                ...validEnumFields,
+              },
+            },
+          });
+
+        expect(validResponse.status).toBe(200);
+        const validBody = validResponse.body as GraphQLResponseBody<{
+          createCategory: CategoryResponse;
+        }>;
+        expect(validBody.errors).toBeUndefined();
+        expect(validBody.data?.createCategory.icon).toBe(validEnumFields.icon);
+        expect(validBody.data?.createCategory.color).toBe(validEnumFields.color);
+      },
+    );
   });
 
   describe('updateCategory', () => {
