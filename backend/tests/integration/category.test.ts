@@ -784,9 +784,9 @@ describe('Categorias GraphQL (CRUD: createCategory, updateCategory, deleteCatego
       const container = buildResolverContainer({});
       const resolver = container.get(CategoryResolver) as CategoryResolver;
 
-      await expect(
-        resolver.deleteCategory('cat-1', { userId: userA.user.id }),
-      ).rejects.toThrow('CategoryService não configurado: informe prisma');
+      await expect(resolver.deleteCategory('cat-1', { userId: userA.user.id })).rejects.toThrow(
+        'CategoryService não configurado: informe prisma',
+      );
     });
   });
 });
