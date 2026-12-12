@@ -64,10 +64,7 @@ export function normalizeText(value: string): string {
 }
 
 export function buildTitleKey(title: string): string {
-  return normalizeText(title)
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/\p{M}/gu, '');
+  return normalizeText(title).toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
 }
 
 function validateNormalizedText(
@@ -95,34 +92,30 @@ function validateNormalizedText(
   }
 }
 
+function normalizeNullableText(value: string | null | undefined): string | null {
+  if (value === undefined || value === null) {
+    return null;
+  }
+
+  const normalized = normalizeText(value);
+  return normalized.length === 0 ? null : normalized;
+}
+
 function buildTextSchema(config: TextSchemaConfig & { required: true }): z.ZodType<string>;
 function buildTextSchema(config: TextSchemaConfig & { required: false }): z.ZodType<string | null>;
 function buildTextSchema(config: TextSchemaConfig): z.ZodType<string | null> {
   const baseSchema = config.required ? z.string() : z.string().nullish();
 
-  return baseSchema
-    .transform((value) => {
-      if (value === undefined || value === null) {
-        return null;
+  return baseSchema.transform(normalizeNullableText).superRefine((normalized, ctx) => {
+    if (normalized === null) {
+      if (config.required) {
+        ctx.addIssue({ code: 'custom', message: FIELD_REQUIRED_MESSAGE });
       }
+      return;
+    }
 
-      const normalized = normalizeText(value);
-      if (normalized.length === 0) {
-        return null;
-      }
-
-      return normalized;
-    })
-    .superRefine((normalized, ctx) => {
-      if (normalized === null) {
-        if (config.required) {
-          ctx.addIssue({ code: 'custom', message: FIELD_REQUIRED_MESSAGE });
-        }
-        return;
-      }
-
-      validateNormalizedText(normalized, config, ctx);
-    });
+    validateNormalizedText(normalized, config, ctx);
+  });
 }
 
 const titleSchema = buildTextSchema({

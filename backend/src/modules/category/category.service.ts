@@ -115,6 +115,64 @@ function toCategoryOutput(record: CategoryRecord, stats: CategoryStats): Categor
   };
 }
 
+interface CategoryPersistenceData {
+  title: string;
+  titleKey: string;
+  description: string | null;
+  icon: string;
+  color: CategoryColor;
+}
+
+interface GroupedTransactionRow {
+  categoryId: string | null;
+  type: string;
+  _count: { _all: number };
+  _sum: { amountCents: number | null };
+}
+
+function toCategoryPersistenceData(input: CategoryInputData): CategoryPersistenceData {
+  return {
+    title: input.title,
+    titleKey: buildTitleKey(input.title),
+    description: input.description,
+    icon: toDbIcon(input.icon),
+    color: input.color,
+  };
+}
+
+function rethrowCategoryPersistenceError(error: unknown): never {
+  if (isPrismaKnownError(error, PRISMA_ERROR_CODES.UNIQUE_VIOLATION)) {
+    throw new AppError(ERROR_CODES.CATEGORY_DUPLICATE, CATEGORY_DUPLICATE_MESSAGE);
+  }
+
+  if (isPrismaKnownError(error, PRISMA_ERROR_CODES.RECORD_NOT_FOUND)) {
+    throwCategoryNotFound();
+  }
+
+  throw error;
+}
+
+function accumulateCategoryStats(rows: GroupedTransactionRow[]): Map<string, CategoryStats> {
+  const statsByCategory = new Map<string, CategoryStats>();
+
+  for (const row of rows) {
+    if (!row.categoryId) {
+      continue;
+    }
+
+    const previous = statsByCategory.get(row.categoryId) ?? EMPTY_CATEGORY_STATS;
+    const sign = TRANSACTION_SIGN[row.type] ?? 0;
+    const sumCents = row._sum.amountCents ?? 0;
+
+    statsByCategory.set(row.categoryId, {
+      transactionCount: previous.transactionCount + row._count._all,
+      balanceCents: previous.balanceCents + sign * sumCents,
+    });
+  }
+
+  return statsByCategory;
+}
+
 export class CategoryService {
   constructor(private readonly prisma: PrismaClient) {}
 
@@ -122,9 +180,8 @@ export class CategoryService {
     userId: string,
     categoryIds: string[],
   ): Promise<Map<string, CategoryStats>> {
-    const statsByCategory = new Map<string, CategoryStats>();
     if (categoryIds.length === 0) {
-      return statsByCategory;
+      return new Map();
     }
 
     const grouped = await this.prisma.transaction.groupBy({
@@ -137,33 +194,14 @@ export class CategoryService {
       _sum: { amountCents: true },
     });
 
-    for (const row of grouped) {
-      if (!row.categoryId) {
-        continue;
-      }
-
-      const previous = statsByCategory.get(row.categoryId) ?? EMPTY_CATEGORY_STATS;
-      const sign = TRANSACTION_SIGN[row.type] ?? 0;
-      const sumCents = row._sum.amountCents ?? 0;
-
-      statsByCategory.set(row.categoryId, {
-        transactionCount: previous.transactionCount + row._count._all,
-        balanceCents: previous.balanceCents + sign * sumCents,
-      });
-    }
-
-    return statsByCategory;
+    return accumulateCategoryStats(grouped);
   }
 
   async createCategory(userId: string, input: CategoryInputData): Promise<Category> {
     try {
       const created = await this.prisma.category.create({
         data: {
-          title: input.title,
-          titleKey: buildTitleKey(input.title),
-          description: input.description,
-          icon: toDbIcon(input.icon),
-          color: input.color,
+          ...toCategoryPersistenceData(input),
           userId,
         },
         select: CATEGORY_SELECT,
@@ -171,11 +209,7 @@ export class CategoryService {
 
       return toCategoryOutput(created, EMPTY_CATEGORY_STATS);
     } catch (error) {
-      if (isPrismaKnownError(error, PRISMA_ERROR_CODES.UNIQUE_VIOLATION)) {
-        throw new AppError(ERROR_CODES.CATEGORY_DUPLICATE, CATEGORY_DUPLICATE_MESSAGE);
-      }
-
-      throw error;
+      rethrowCategoryPersistenceError(error);
     }
   }
 
@@ -192,28 +226,14 @@ export class CategoryService {
     try {
       const updated = await this.prisma.category.update({
         where: { id: existing.id },
-        data: {
-          title: input.title,
-          titleKey: buildTitleKey(input.title),
-          description: input.description,
-          icon: toDbIcon(input.icon),
-          color: input.color,
-        },
+        data: toCategoryPersistenceData(input),
         select: CATEGORY_SELECT,
       });
 
       const stats = await this.getCategoryStats(userId, [updated.id]);
       return toCategoryOutput(updated, stats.get(updated.id) ?? EMPTY_CATEGORY_STATS);
     } catch (error) {
-      if (isPrismaKnownError(error, PRISMA_ERROR_CODES.UNIQUE_VIOLATION)) {
-        throw new AppError(ERROR_CODES.CATEGORY_DUPLICATE, CATEGORY_DUPLICATE_MESSAGE);
-      }
-
-      if (isPrismaKnownError(error, PRISMA_ERROR_CODES.RECORD_NOT_FOUND)) {
-        throwCategoryNotFound();
-      }
-
-      throw error;
+      rethrowCategoryPersistenceError(error);
     }
   }
 
