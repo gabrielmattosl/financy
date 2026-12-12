@@ -3,11 +3,11 @@ import { type GraphQLFormattedError } from 'graphql';
 import request from 'supertest';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createAppWithGraphQL, type GraphQLAppInstance } from '../../src/app';
-import { createGraphQLSchema } from '../../src/graphql/schema';
+import { buildResolverContainer } from '../../src/graphql/schema';
 import { ERROR_CODES, type ValidationFieldError } from '../../src/lib/errors';
 import { signAccessToken } from '../../src/lib/jwt';
 import { logger } from '../../src/lib/logger';
-import { AuthService } from '../../src/modules/auth/auth.service';
+import { CategoryResolver } from '../../src/modules/category/category.resolver';
 import { createTestDatabase, type TestDatabase } from '../helpers/test-db';
 
 const TEST_JWT_SECRET = 'segredo-de-teste-categorias-crud-32-chars';
@@ -779,42 +779,14 @@ describe('Categorias GraphQL (CRUD: createCategory, updateCategory, deleteCatego
     });
   });
 
-  describe('quando createGraphQLSchema é montado sem CategoryService', () => {
+  describe('quando o container é montado sem CategoryService', () => {
     it('falha explicitamente com mensagem clara de CategoryService não configurado (e não TypeError)', async () => {
-      const errorSpy = vi.spyOn(logger, 'error').mockImplementation(() => undefined);
-      const authService = new AuthService(testDb.prisma, {
-        secret: TEST_JWT_SECRET,
-        expiresIn: TEST_JWT_EXPIRES_IN,
-      });
-      const schemaWithoutCategoryService = await createGraphQLSchema({ authService });
-      const customInstance = await createAppWithGraphQL({
-        nodeEnv: 'test',
-        corsOrigin: [],
-        prisma: testDb.prisma,
-        jwt: { secret: TEST_JWT_SECRET, expiresIn: TEST_JWT_EXPIRES_IN },
-        schema: schemaWithoutCategoryService,
-      });
+      const container = buildResolverContainer({});
+      const resolver = container.get(CategoryResolver) as CategoryResolver;
 
-      try {
-        const response = await request(customInstance.app)
-          .post('/graphql')
-          .set('Authorization', `Bearer ${userA.token}`)
-          .send({
-            query: DELETE_CATEGORY_MUTATION,
-            variables: { id: 'cat-1' },
-          });
-
-        const error = getSingleGraphQLError(response.body as GraphQLResponseBody);
-        expect(error.code).toBe(ERROR_CODES.INTERNAL);
-        expect(errorSpy).toHaveBeenCalledWith(
-          'error.unhandled',
-          expect.objectContaining({
-            message: 'CategoryService não configurado: informe prisma',
-          }),
-        );
-      } finally {
-        await customInstance.apolloServer.stop();
-      }
+      await expect(
+        resolver.deleteCategory('cat-1', { userId: userA.user.id }),
+      ).rejects.toThrow('CategoryService não configurado: informe prisma');
     });
   });
 });

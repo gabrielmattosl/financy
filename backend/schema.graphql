@@ -8,14 +8,63 @@ type AuthPayload {
   user: User!
 }
 
+type Category {
+  balanceCents: Float!
+  color: CategoryColor!
+  description: String
+  icon: CategoryIcon!
+  id: ID!
+  title: String!
+  transactionCount: Int!
+}
+
+enum CategoryColor {
+  BLUE
+  GREEN
+  ORANGE
+  PINK
+  PURPLE
+  RED
+  YELLOW
+}
+
+enum CategoryIcon {
+  BAGGAGE_CLAIM
+  BOOK_OPEN
+  BRIEFCASE_BUSINESS
+  CAR_FRONT
+  DUMBBELL
+  GIFT
+  HEART_PULSE
+  HOUSE
+  MAILBOX
+  PAW_PRINT
+  PIGGY_BANK
+  RECEIPT_TEXT
+  SHOPPING_CART
+  TICKET
+  TOOL_CASE
+  UTENSILS
+}
+
+input CategoryInput {
+  color: CategoryColor!
+  description: String
+  icon: CategoryIcon!
+  title: String!
+}
+
 input LoginInput {
   email: String!
   password: String!
 }
 
 type Mutation {
+  createCategory(input: CategoryInput!): Category!
+  deleteCategory(id: ID!): Boolean!
   login(input: LoginInput!): AuthPayload!
   register(input: RegisterInput!): AuthPayload!
+  updateCategory(id: ID!, input: CategoryInput!): Category!
   updateProfile(name: String!): User!
 }
 
