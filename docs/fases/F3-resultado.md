@@ -7,7 +7,9 @@
   - `192646a` `feat(category): implementar CRUD de categorias e esquema GraphQL`
   - `3a1c910` `refactor(category): extrair helpers puros de normalização, persistência e agregação`
   - `a77efe8` `style(category): formatar teste de integração com Prettier`
-  - Commit final de documentação (`docs(f3): atualizar FSD, ERROS, STATUS e resultado da F3.1`)
+  - `36811e5` `docs(f3): atualizar FSD, ERROS, STATUS e resultado da F3.1`
+  - `34c50f3` `test(category): exigir sucesso com enum válido nos testes de ícone e cor inválidos`
+  - Commit de documentação da revisão (`docs(f3): registrar correção dos testes de enum em ERROS e F3-resultado`)
 - Arquivos criados ou alterados:
   - `backend/schema.graphql`
   - `backend/src/app.ts`
@@ -39,6 +41,7 @@
     - `backend/src/modules/category/category.service.ts`: extraídos `toCategoryPersistenceData` (removendo duplicação entre `createCategory` e `updateCategory`), `rethrowCategoryPersistenceError` (unificando tradução de `P2002` e `P2025`) e função pura `accumulateCategoryStats` (separando acumulação da consulta Prisma `groupBy`).
   - **Formatação (`style`)**: aplicado Prettier em `backend/tests/integration/category.test.ts` (quebra de linha).
   - **Documentação (`docs`)**: atualizadas as seções 4.1, 4.2, 6.1, 6.2 e 8.9 de `docs/FSD.md` conforme o brief, registradas ocorrências `[spec]` e `[código]` em `docs/ERROS.md`, atualizado `docs/STATUS.md` e registrado este resultado.
+  - **Revisão (`test` + `docs`)**: corrigidos os dois testes de ícone e cor inválidos em `backend/tests/integration/category.test.ts` para enviar também a mesma entrada com ícone/cor válidos esperando sucesso (`200`, sem erros), garantindo falha caso a mutation não exista no schema; registrado em `docs/ERROS.md` (`[código]`) e reexecutadas as verificações finais abaixo.
 
 ### Saída literal da falha vermelha (TDD — antes da implementação)
 ```text
@@ -505,35 +508,35 @@ Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
 
  RUN  v5.1.2 <repo>/backend
 
- ✓ tests/unit/jwt.test.ts (7 tests) 16ms
- ✓ tests/unit/auth-validation.test.ts (20 tests) 17ms
- ✓ tests/unit/env.test.ts (11 tests) 20ms
- ✓ tests/unit/category-validation.test.ts (45 tests) 21ms
- ✓ tests/unit/password.test.ts (4 tests) 556ms
- ✓ tests/unit/format-error.test.ts (10 tests) 12ms
- ✓ tests/unit/validation-rules.test.ts (7 tests) 20ms
- ✓ tests/unit/context.test.ts (19 tests) 15ms
- ✓ tests/unit/logger.test.ts (2 tests) 9ms
- ✓ tests/unit/smoke.test.ts (1 test) 4ms
- ✓ tests/integration/app.test.ts (7 tests) 84ms
- ✓ tests/unit/auth-guard.test.ts (4 tests) 10ms
- ✓ tests/integration/graphql.test.ts (8 tests) 181ms
- ✓ tests/integration/auth-context.test.ts (9 tests) 1211ms
- ✓ tests/integration/profile.test.ts (10 tests) 1315ms
- ✓ tests/integration/category.test.ts (24 tests) 1354ms
- ✓ tests/integration/auth.test.ts (14 tests) 1609ms
- ✓ tests/integration/prisma.test.ts (5 tests) 4028ms
+ ✓ tests/unit/env.test.ts (11 tests) 25ms
+ ✓ tests/unit/auth-validation.test.ts (20 tests) 24ms
+ ✓ tests/unit/password.test.ts (4 tests) 597ms
+ ✓ tests/unit/category-validation.test.ts (45 tests) 29ms
+ ✓ tests/unit/validation-rules.test.ts (7 tests) 25ms
+ ✓ tests/unit/jwt.test.ts (7 tests) 18ms
+ ✓ tests/unit/logger.test.ts (2 tests) 12ms
+ ✓ tests/unit/context.test.ts (19 tests) 20ms
+ ✓ tests/unit/auth-guard.test.ts (4 tests) 12ms
+ ✓ tests/unit/smoke.test.ts (1 test) 5ms
+ ✓ tests/unit/format-error.test.ts (10 tests) 16ms
+ ✓ tests/integration/app.test.ts (7 tests) 82ms
+ ✓ tests/integration/graphql.test.ts (8 tests) 215ms
+ ✓ tests/integration/auth-context.test.ts (9 tests) 1499ms
+ ✓ tests/integration/profile.test.ts (10 tests) 1578ms
+ ✓ tests/integration/category.test.ts (24 tests) 1682ms
+ ✓ tests/integration/auth.test.ts (14 tests) 1973ms
+ ✓ tests/integration/prisma.test.ts (5 tests) 4846ms
    ✓ prisma schema e migração inicial (5)
-     ✓ cria e lê um usuário em um banco SQLite temporário isolado 1129ms
-     ✓ recusa categoria com o mesmo titleKey para o mesmo usuário 862ms
-     ✓ deixa categoryId nulo na transação ao excluir a categoria 706ms
-     ✓ permite o mesmo titleKey para usuários diferentes 661ms
-     ✓ recusa categoria de usuário inexistente com P2003 668ms
+     ✓ cria e lê um usuário em um banco SQLite temporário isolado 1431ms
+     ✓ recusa categoria com o mesmo titleKey para o mesmo usuário 1045ms
+     ✓ deixa categoryId nulo na transação ao excluir a categoria 837ms
+     ✓ permite o mesmo titleKey para usuários diferentes 764ms
+     ✓ recusa categoria de usuário inexistente com P2003 767ms
 
  Test Files  18 passed (18)
       Tests  207 passed (207)
-   Start at  15:15:36
-   Duration  4.29s (tests 59%, import 36%, transform 4%, worker 1%)
+   Start at  16:31:52
+   Duration  5.23s (tests 56%, import 36%, transform 8%, worker 1%)
 ```
 
 ```text
