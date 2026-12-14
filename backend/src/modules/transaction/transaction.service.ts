@@ -1,5 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client';
-import { formatCivilDate, parseCivilDate } from '../../lib/dates';
+import { formatCivilDate, monthRange, parseCivilDate } from '../../lib/dates';
 import { AppError, ERROR_CODES, NOT_FOUND_MESSAGE } from '../../lib/errors';
 import { logger } from '../../lib/logger';
 import {
@@ -10,8 +10,13 @@ import {
   EMPTY_CATEGORY_STATS,
   toCategoryOutput,
 } from '../category/category.service';
-import { type TransactionInputData, TransactionType } from './transaction.schemas';
-import { type Transaction } from './transaction.types';
+import {
+  TRANSACTION_PAGE_SIZE,
+  type TransactionFilterData,
+  type TransactionInputData,
+  TransactionType,
+} from './transaction.schemas';
+import { type Transaction, type TransactionPage } from './transaction.types';
 
 const ACCESS_NOT_FOUND_EVENT = 'access.not_found' as const;
 const RESOURCE_TRANSACTION = 'transaction' as const;
@@ -100,6 +105,38 @@ export function toTransactionOutput(
   };
 }
 
+const TRANSACTION_LIST_ORDER_BY: Prisma.TransactionOrderByWithRelationInput[] = [
+  { date: 'desc' },
+  { createdAt: 'desc' },
+];
+
+function buildTransactionWhere(
+  userId: string,
+  filter: TransactionFilterData,
+): Prisma.TransactionWhereInput {
+  const where: Prisma.TransactionWhereInput = { userId };
+
+  if (filter.search !== undefined) {
+    where.description = { contains: filter.search };
+  }
+
+  if (filter.type !== undefined) {
+    where.type = filter.type;
+  }
+
+  if (filter.uncategorized === true) {
+    where.categoryId = null;
+  } else if (filter.categoryId !== undefined) {
+    where.categoryId = filter.categoryId;
+  }
+
+  if (filter.month !== undefined && filter.year !== undefined) {
+    where.date = monthRange(filter.month, filter.year);
+  }
+
+  return where;
+}
+
 export class TransactionService {
   constructor(
     private readonly prisma: PrismaClient,
@@ -126,6 +163,45 @@ export class TransactionService {
     const categoryIds = record.category ? [record.category.id] : [];
     const statsByCategory = await this.categoryService.getCategoryStats(userId, categoryIds);
     return toTransactionOutput(record, statsByCategory);
+  }
+
+  async listTransactions(
+    userId: string,
+    filter: TransactionFilterData,
+    page: number,
+  ): Promise<TransactionPage> {
+    const where = buildTransactionWhere(userId, filter);
+    const skip = (page - 1) * TRANSACTION_PAGE_SIZE;
+
+    const [records, total] = await Promise.all([
+      this.prisma.transaction.findMany({
+        where,
+        orderBy: TRANSACTION_LIST_ORDER_BY,
+        skip,
+        take: TRANSACTION_PAGE_SIZE,
+        select: TRANSACTION_SELECT,
+      }),
+      this.prisma.transaction.count({ where }),
+    ]);
+
+    const categoryIds = Array.from(
+      new Set(
+        records
+          .map((record) => record.category?.id)
+          .filter((id): id is string => typeof id === 'string'),
+      ),
+    );
+    const statsByCategory = await this.categoryService.getCategoryStats(userId, categoryIds);
+    const items = records.map((record) => toTransactionOutput(record, statsByCategory));
+    const totalPages = total === 0 ? 0 : Math.ceil(total / TRANSACTION_PAGE_SIZE);
+
+    return {
+      items,
+      total,
+      page,
+      pageSize: TRANSACTION_PAGE_SIZE,
+      totalPages,
+    };
   }
 
   async createTransaction(userId: string, input: TransactionInputData): Promise<Transaction> {

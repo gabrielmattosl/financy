@@ -45,3 +45,42 @@ export class TransactionInput {
   @Field(() => ID)
   categoryId!: string;
 }
+
+@InputType()
+export class TransactionFilter {
+  @Field(() => String, { nullable: true })
+  search?: string | null;
+
+  @Field(() => TransactionType, { nullable: true })
+  type?: TransactionType | null;
+
+  @Field(() => ID, { nullable: true })
+  categoryId?: string | null;
+
+  @Field(() => Boolean, { nullable: true })
+  uncategorized?: boolean | null;
+
+  @Field(() => Int, { nullable: true })
+  month?: number | null;
+
+  @Field(() => Int, { nullable: true })
+  year?: number | null;
+}
+
+@ObjectType()
+export class TransactionPage {
+  @Field(() => [Transaction])
+  items!: Transaction[];
+
+  @Field(() => Int)
+  total!: number;
+
+  @Field(() => Int)
+  page!: number;
+
+  @Field(() => Int)
+  pageSize!: number;
+
+  @Field(() => Int)
+  totalPages!: number;
+}

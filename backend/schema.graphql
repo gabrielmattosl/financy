@@ -81,6 +81,7 @@ type Mutation {
 type Query {
   categories: CategoriesOverview!
   me: User!
+  transactions(filter: TransactionFilter, page: Int = 1): TransactionPage!
 }
 
 input RegisterInput {
@@ -98,12 +99,29 @@ type Transaction {
   type: TransactionType!
 }
 
+input TransactionFilter {
+  categoryId: ID
+  month: Int
+  search: String
+  type: TransactionType
+  uncategorized: Boolean
+  year: Int
+}
+
 input TransactionInput {
   amountCents: Int!
   categoryId: ID!
   date: String!
   description: String!
   type: TransactionType!
+}
+
+type TransactionPage {
+  items: [Transaction!]!
+  page: Int!
+  pageSize: Int!
+  total: Int!
+  totalPages: Int!
 }
 
 enum TransactionType {
