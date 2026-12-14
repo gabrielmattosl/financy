@@ -7,7 +7,7 @@ Documento autossuficiente: o agente de código implementa o sistema lendo `docs/
 ## 1. Visão e escopo
 
 ### 1.1 O sistema
-**Financy**: aplicação web de finanças pessoais. Cada pessoa cria uma conta, registra transações (entradas e saídas), organiza-as em categorias e acompanha saldo e totais do mês. Só desktop é o alvo de fidelidade visual; em telas pequenas nada pode quebrar. Idioma da interface: português do Brasil. É um desafio avaliativo: o corretor baixa o repositório público e executa localmente. **Entrega até 22/12/2026.** Só as regras obrigatórias são corrigidas.
+**Financy**: aplicação web de finanças pessoais. Cada pessoa cria uma conta, registra transações (entradas e saídas), organiza-as em categorias e acompanha saldo e totais do mês. Só desktop é o alvo de fidelidade visual; em telas pequenas nada pode quebrar. Idioma da interface: português do Brasil. É um desafio avaliativo: o corretor baixa o repositório público e executa localmente. **Entrega até 20/12/2026.** Só as regras obrigatórias são corrigidas.
 
 ### 1.2 Dentro do escopo
 **Conta e acesso**
@@ -552,6 +552,8 @@ Função `logger` própria (sem biblioteca), uma linha JSON por evento na saída
 
 ### 11.4 Ordem de corte (se o prazo apertar)
 Cortar nesta ordem, nunca antes: **1)** sugestões de categoria no modal; **2)** `seed`; **3)** `graphql-codegen` (tipos do front escritos à mão); **4)** testes do front; **5)** adaptação para tela pequena. **Nunca cortar:** os 22 requisitos obrigatórios, o teste de acesso cruzado, CORS, `.env.example`, a confirmação de exclusão de categoria e a regra de desativar botões.
+
+**Registro (14/12/2026):** itens **1 a 3** cortados por prazo (sugestões de categoria no modal, `seed` e `graphql-codegen`; tipos do front escritos à mão).
 
 ---
 
