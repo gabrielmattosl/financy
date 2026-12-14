@@ -61,6 +61,14 @@ input CategoryInput {
   title: String!
 }
 
+type DashboardSummary {
+  balanceCents: Float!
+  categories: [Category!]!
+  monthExpenseCents: Float!
+  monthIncomeCents: Float!
+  recent: [Transaction!]!
+}
+
 input LoginInput {
   email: String!
   password: String!
@@ -68,22 +76,66 @@ input LoginInput {
 
 type Mutation {
   createCategory(input: CategoryInput!): Category!
+  createTransaction(input: TransactionInput!): Transaction!
   deleteCategory(id: ID!): Boolean!
+  deleteTransaction(id: ID!): Boolean!
   login(input: LoginInput!): AuthPayload!
   register(input: RegisterInput!): AuthPayload!
   updateCategory(id: ID!, input: CategoryInput!): Category!
   updateProfile(name: String!): User!
+  updateTransaction(id: ID!, input: TransactionInput!): Transaction!
 }
 
 type Query {
   categories: CategoriesOverview!
+  dashboard(month: Int!, year: Int!): DashboardSummary!
   me: User!
+  transactions(filter: TransactionFilter, page: Int = 1): TransactionPage!
 }
 
 input RegisterInput {
   email: String!
   name: String!
   password: String!
+}
+
+type Transaction {
+  amountCents: Int!
+  category: Category
+  date: String!
+  description: String!
+  id: ID!
+  type: TransactionType!
+}
+
+input TransactionFilter {
+  categoryId: ID
+  month: Int
+  search: String
+  type: TransactionType
+  uncategorized: Boolean
+  year: Int
+}
+
+input TransactionInput {
+  amountCents: Int!
+  categoryId: ID!
+  date: String!
+  description: String!
+  type: TransactionType!
+}
+
+type TransactionPage {
+  items: [Transaction!]!
+  page: Int!
+  pageSize: Int!
+  total: Int!
+  totalPages: Int!
+}
+
+enum TransactionType {
+  EXPENSE
+  INCOME
 }
 
 type User {

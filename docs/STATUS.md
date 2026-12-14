@@ -3,9 +3,9 @@
 Atualizado pelo agente ao fim de cada sessão.
 
 ## Resumo
-- Fase atual: F3 (categorias)
-- Última tarefa concluída: Processo e documentação (`docs/processo-vcg`, PR #17) e F3.1 Categorias CRUD (`feat/categorias-crud`, PR #16)
-- Próxima tarefa: abrir PR da F3.2 Categorias Overview (`feat/categorias-overview`); após merge, iniciar F4 Transações e Dashboard (`feat/transacoes-dashboard`)
+- Fase atual: F4 (transações e dashboard) — pronta para PR
+- Última tarefa concluída: F4 Transações e Dashboard (`feat/transacoes-dashboard`, Blocos 1, 2 e 3 concluídos)
+- Próxima tarefa: abrir PR da F4 (`feat/transacoes-dashboard`) e iniciar F5 (`feat/front-base`) após merge
 
 ## Tarefas
 | Tarefa | Branch | PR | Estado | Observações |
@@ -23,4 +23,6 @@ Atualizado pelo agente ao fim de cada sessão.
 | F2.3 Perfil (`updateProfile`) | `feat/perfil-nome` | #14 | concluída | Mutation `updateProfile(name: String!): User!` protegida com `requireAuth`, validação Zod, isolamento por `userId`, `schema.graphql` atualizado e 138 testes verdes |
 | F3.1 Categorias CRUD | `feat/categorias-crud` | #16 | concluída | Mutations `createCategory`, `updateCategory`, `deleteCategory`, validação de texto NFC/acento, agregação `groupBy`, isolamento por `userId`, FSD atualizado, `schema.graphql` atualizado e 207 testes verdes |
 | Processo e documentação (VCG) | `docs/processo-vcg` | #17 | concluída | Coluna Prevenção e registros em `ERROS.md`, regras em `AGENTS.md`, prazo 20/12 e cortes FSD 11.4 em `PLANO.md`, `FSD.md` e `DECISOES_TECNICAS.md` |
-| F3.2 Categorias Overview | `feat/categorias-overview` | — | pronta para PR | Query protegida `categories: CategoriesOverview!`, ordenação pt-BR sem caixa/acentos, `totalCategories`, `totalTransactions`, `mostUsed` com desempate alfabético, número fixo de consultas, `schema.graphql` atualizado e 219 testes verdes |
+| F3.2 Categorias Overview | `feat/categorias-overview` | #18 | concluída | Query protegida `categories: CategoriesOverview!`, ordenação pt-BR sem caixa/acentos, `totalCategories`, `totalTransactions`, `mostUsed` com desempate alfabético, número fixo de consultas, `schema.graphql` atualizado e 219 testes verdes |
+| F4 Brief (transações e dashboard) | `docs/f4-brief` | #19 | concluída | Brief dos 3 blocos da F4 em `docs/fases/F4-brief.md` |
+| F4 Transações e Dashboard | `feat/transacoes-dashboard` | — | pronta para PR | Blocos 1, 2 e 3 concluídos (CRUD, query `transactions` e query `dashboard`), `schema.graphql` atualizado e 369 testes verdes |

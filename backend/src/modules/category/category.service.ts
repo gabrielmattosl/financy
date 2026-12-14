@@ -1,5 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client';
-import { AppError, ERROR_CODES } from '../../lib/errors';
+import { AppError, ERROR_CODES, NOT_FOUND_MESSAGE } from '../../lib/errors';
 import { logger } from '../../lib/logger';
 import { buildTitleKey, type CategoryInputData } from './category.schemas';
 import {
@@ -10,7 +10,6 @@ import {
 } from './category.types';
 
 const CATEGORY_DUPLICATE_MESSAGE = 'Você já tem uma categoria com esse título.';
-const NOT_FOUND_MESSAGE = 'Registro não encontrado.';
 const ACCESS_NOT_FOUND_EVENT = 'access.not_found' as const;
 const RESOURCE_CATEGORY = 'category' as const;
 
@@ -54,7 +53,7 @@ const DB_TO_CATEGORY_ICON: Record<string, CategoryIcon> = Object.fromEntries(
 
 const CATEGORY_COLOR_SET = new Set<string>(Object.values(CategoryColor));
 
-const CATEGORY_SELECT = {
+export const CATEGORY_SELECT = {
   id: true,
   title: true,
   description: true,
@@ -62,7 +61,7 @@ const CATEGORY_SELECT = {
   color: true,
 } as const;
 
-interface CategoryRecord {
+export interface CategoryRecord {
   id: string;
   title: string;
   description: string | null;
@@ -75,7 +74,7 @@ export interface CategoryStats {
   balanceCents: number;
 }
 
-const EMPTY_CATEGORY_STATS: CategoryStats = {
+export const EMPTY_CATEGORY_STATS: CategoryStats = {
   transactionCount: 0,
   balanceCents: 0,
 };
@@ -110,7 +109,7 @@ function throwCategoryNotFound(): never {
   throw new AppError(ERROR_CODES.NOT_FOUND, NOT_FOUND_MESSAGE);
 }
 
-function toCategoryOutput(record: CategoryRecord, stats: CategoryStats): Category {
+export function toCategoryOutput(record: CategoryRecord, stats: CategoryStats): Category {
   return {
     id: record.id,
     title: record.title,
@@ -180,8 +179,12 @@ function accumulateCategoryStats(rows: GroupedTransactionRow[]): Map<string, Cat
   return statsByCategory;
 }
 
+export function compareCategoryTitles(left: string, right: string): number {
+  return TITLE_COLLATOR.compare(left, right);
+}
+
 function sortCategoriesByTitle(categories: Category[]): Category[] {
-  return [...categories].sort((left, right) => TITLE_COLLATOR.compare(left.title, right.title));
+  return [...categories].sort((left, right) => compareCategoryTitles(left.title, right.title));
 }
 
 function findMostUsedCategory(sortedCategories: Category[]): Category | null {

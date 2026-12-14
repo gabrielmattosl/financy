@@ -15,6 +15,8 @@ import { createMaxDepthRule, MAX_QUERY_DEPTH } from './graphql/validation-rules'
 import { type JwtSignOptions } from './lib/jwt';
 import { AuthService } from './modules/auth/auth.service';
 import { CategoryService } from './modules/category/category.service';
+import { DashboardService } from './modules/dashboard/dashboard.service';
+import { TransactionService } from './modules/transaction/transaction.service';
 
 const JSON_BODY_LIMIT = '100kb';
 const ALLOWED_CORS_METHODS = ['GET', 'POST', 'OPTIONS'];
@@ -104,7 +106,22 @@ export async function createAppWithGraphQL(
   const authService =
     options.prisma && options.jwt ? new AuthService(options.prisma, options.jwt) : undefined;
   const categoryService = options.prisma ? new CategoryService(options.prisma) : undefined;
-  const schema = options.schema ?? (await createGraphQLSchema({ authService, categoryService }));
+  const transactionService =
+    options.prisma && categoryService
+      ? new TransactionService(options.prisma, categoryService)
+      : undefined;
+  const dashboardService =
+    options.prisma && categoryService
+      ? new DashboardService(options.prisma, categoryService)
+      : undefined;
+  const schema =
+    options.schema ??
+    (await createGraphQLSchema({
+      authService,
+      categoryService,
+      transactionService,
+      dashboardService,
+    }));
   const apolloServer = createApolloServer(schema, options.nodeEnv);
 
   await apolloServer.start();

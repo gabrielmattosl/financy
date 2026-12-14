@@ -360,6 +360,15 @@ Regra de texto (título e descrição da categoria), aplicada nesta ordem:
 | `UNAUTHENTICATED` | "Sua sessão expirou. Entre novamente." |
 | `INTERNAL` / rede | "Não foi possível completar a ação. Tente novamente." |
 | Valor inválido | "Informe um valor maior que zero." |
+| Valor acima do teto | "O valor deve ser no máximo R$ 20.000.000,00." |
+| Data inválida ou fora da faixa | "Informe uma data válida." |
+| Descrição da transação longa | "A descrição deve ter no máximo 100 caracteres." |
+| Busca longa | "A busca deve ter no máximo 100 caracteres." |
+| Página inválida | "A página deve ser maior ou igual a 1." |
+| Mês inválido | "Informe um mês válido." |
+| Ano inválido | "Informe um ano válido." |
+| Período incompleto | "Informe mês e ano juntos." |
+| Filtro `uncategorized` + `categoryId` | "Não combine "Sem categoria" com uma categoria específica." |
 | Sem categorias ao criar transação | "Crie uma categoria primeiro." (com link) |
 | Sucesso | "Transação salva.", "Categoria salva.", "Perfil atualizado." |
 | Título: borda | "O título deve começar e terminar com letra ou número." |
