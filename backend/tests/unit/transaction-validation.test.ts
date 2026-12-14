@@ -153,15 +153,12 @@ describe('Validação de transações (transaction.schemas)', () => {
       }
     });
 
-    it('rejeita valor decimal (10.5)', () => {
-      const ok = transactionInputSchema.safeParse(VALID_BASE_INPUT);
-      expect(ok.success).toBe(true);
-
+    it('não aplica .int() no Zod (decimal é recusado antes pelo escalar Int do GraphQL)', () => {
       const result = transactionInputSchema.safeParse({
         ...VALID_BASE_INPUT,
         amountCents: 10.5,
       });
-      expect(result.success).toBe(false);
+      expect(result.success).toBe(true);
     });
   });
 
