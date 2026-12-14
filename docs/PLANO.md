@@ -21,3 +21,8 @@ Nota (ordem de corte FSD 11.4): aplicada em 14/12 nos itens 1 a 3 — cortados s
 Nota F5: na primeira tarefa `feat/front-base`, criar no frontend os scripts `lint`, `typecheck`, `test` e `build`, com pelo menos um teste smoke, e remover `--if-present` do `.github/workflows/ci.yml` na mesma tarefa, para o CI falhar se faltar algum script.
 
 Extras (branch `extras`, só depois do envio do desafio): Docker e docker-compose (um Dockerfile por projeto e um compose na raiz). Proibido na `main` pela seção 13 do FSD.
+
+## Dívidas técnicas
+- `backend/vitest.config.ts` usa sintaxe ESM em projeto CommonJS, gerando aviso do Vite sobre `configLoader: 'native'` (migrar para `.mts`/`.mjs` se o Vitest exigir no futuro).
+- Busca `contains` no SQLite ignora maiúsculas/minúsculas apenas em letras ASCII (limitação aceita no FSD 4.4; documentar no `README.md` na F10).
+- CLI `prisma@6.19.3` possui 4 avisos de vulnerabilidade apenas em devDependencies (`npm audit --omit=dev` limpo; revisão depende de Prisma 7, fora do FSD).

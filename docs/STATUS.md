@@ -3,9 +3,9 @@
 Atualizado pelo agente ao fim de cada sessão.
 
 ## Resumo
-- Fase atual: F4 (transações e dashboard)
-- Última tarefa concluída: F4 Brief (`docs/fases/F4-brief.md`, PR #19) e F3.2 Categorias Overview (`feat/categorias-overview`, PR #18)
-- Próxima tarefa: F4 Bloco 3 (query `dashboard`) na branch `feat/transacoes-dashboard`
+- Fase atual: F4 (transações e dashboard) — pronta para PR
+- Última tarefa concluída: F4 Transações e Dashboard (`feat/transacoes-dashboard`, Blocos 1, 2 e 3 concluídos)
+- Próxima tarefa: abrir PR da F4 (`feat/transacoes-dashboard`) e iniciar F5 (`feat/front-base`) após merge
 
 ## Tarefas
 | Tarefa | Branch | PR | Estado | Observações |
@@ -25,4 +25,4 @@ Atualizado pelo agente ao fim de cada sessão.
 | Processo e documentação (VCG) | `docs/processo-vcg` | #17 | concluída | Coluna Prevenção e registros em `ERROS.md`, regras em `AGENTS.md`, prazo 20/12 e cortes FSD 11.4 em `PLANO.md`, `FSD.md` e `DECISOES_TECNICAS.md` |
 | F3.2 Categorias Overview | `feat/categorias-overview` | #18 | concluída | Query protegida `categories: CategoriesOverview!`, ordenação pt-BR sem caixa/acentos, `totalCategories`, `totalTransactions`, `mostUsed` com desempate alfabético, número fixo de consultas, `schema.graphql` atualizado e 219 testes verdes |
 | F4 Brief (transações e dashboard) | `docs/f4-brief` | #19 | concluída | Brief dos 3 blocos da F4 em `docs/fases/F4-brief.md` |
-| F4 Transações e Dashboard | `feat/transacoes-dashboard` | — | em andamento (Blocos 1 e 2 concluídos) | Bloco 1 (CRUD + ajustes `.int()` e `P2025`) e Bloco 2 (query `transactions` com filtros combináveis e paginação, `schema.graphql` e 343 testes verdes); pendente Bloco 3 |
+| F4 Transações e Dashboard | `feat/transacoes-dashboard` | — | pronta para PR | Blocos 1, 2 e 3 concluídos (CRUD, query `transactions` e query `dashboard`), `schema.graphql` atualizado e 369 testes verdes |
