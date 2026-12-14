@@ -11,7 +11,7 @@ Versão para aprovação · 05/12/2026 · Modelo do capítulo 7 do eBook VCG (de
 ## 2. Identificação do sistema
 - **Nome:** Financy. **Objetivo:** controle de finanças pessoais (transações e categorias por usuário).
 - **Público:** pessoas físicas; o corretor do desafio executa o projeto localmente.
-- **Contexto:** desafio avaliativo (prazo de envio 22/12/2026); só os requisitos obrigatórios são corrigidos.
+- **Contexto:** desafio avaliativo (prazo de envio 20/12/2026); só os requisitos obrigatórios são corrigidos.
 - **Resumo funcional:** conta e sessão, CRUD de categorias e transações, dashboard, perfil (ver PRD).
 
 ## 3. Decisões técnicas confirmadas

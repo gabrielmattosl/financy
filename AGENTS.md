@@ -6,19 +6,19 @@ Regras fixas para qualquer agente de código neste repositório. Caminhos sempre
 1. Ler `docs/FSD.md` e `docs/DESIGN.md` (especificação e visual).
 2. Ler `docs/PLANO.md`, `docs/STATUS.md` e `docs/ERROS.md`.
 3. Conferir `git log main` e atualizar em `docs/STATUS.md` as tarefas já mescladas (estado "concluída" e número do PR).
-4. Ler o brief da tarefa em `docs/fases/<tarefa>-brief.md`.
-5. Declarar em uma frase qual tarefa vai fazer e em qual branch. Aguardar confirmação do usuário antes de escrever código.
+4. Conferir que o brief da tarefa já está na `main` (`git ls-files docs/fases/<fase>-brief.md`); se não estiver, parar e avisar o usuário. Estando na `main`, ler o brief.
+5. Declarar em uma frase qual tarefa vai fazer e em qual branch. Aguardar confirmação do usuário antes de criar qualquer coisa (branch, arquivo ou commit).
 
 ## Fim de toda sessão
 1. Rodar `lint`, `typecheck`, `test` e `build` dos projetos tocados e colar a saída em `docs/fases/<tarefa>-resultado.md`. Saídas de comando nos resultados são coladas literalmente, nunca resumidas.
 2. Atualizar `docs/STATUS.md` (branch, estado, próximo passo).
-3. Registrar erros e soluções em `docs/ERROS.md` (rótulos `[spec]` se o FSD estiver errado ou ambíguo, `[design]` se o DESIGN faltar algo).
+3. Registrar erros e soluções em `docs/ERROS.md` (rótulos `[spec]` se o FSD estiver errado ou ambíguo, `[design]` se o DESIGN faltar algo), sempre preenchendo a coluna "Prevenção"; erro de processo também vira regra neste arquivo.
 4. Rodar a etapa Refatorar do ciclo TDD e conferir o checklist de estilo.
 5. Commitar e parar. Quem abre o PR é o usuário.
 
 ## Ciclo TDD e estilo de código
-1. Vermelho: escrever o teste primeiro e vê-lo falhar. Commit `test(...)`.
-2. Verde: o mínimo de código para passar. Commit `feat(...)` ou `fix(...)`.
+1. Vermelho: escrever o teste primeiro e vê-lo falhar. Commit `test(...)`. O resultado lista os testes que já passam no commit vermelho e justifica cada um; todo teste de erro inclui um caso de controle (a mesma entrada válida dá sucesso).
+2. Verde: o mínimo de código para passar. Commit `feat(...)` ou `fix(...)`. Se a etapa verde alterar um teste do commit vermelho, justificar no resultado e em `docs/ERROS.md`.
 3. Refatorar: com os testes verdes, deixar o código limpo sem mudar o comportamento e sem alterar os testes. Commit `refactor(...)`.
 
 Uma tarefa sem os 3 commits no histórico não é considerada pronta. O resultado da tarefa registra o que foi refatorado.
@@ -45,7 +45,7 @@ Checklist de estilo (conferir antes de commitar):
 
 ## Escopo
 - Fazer só o que está no brief. O que for além vira nota em `docs/fases/<tarefa>-resultado.md`, não código.
-- Não alterar `docs/FSD.md`, `docs/DESIGN.md`, `docs/PRD.md` nem `docs/DECISOES_TECNICAS.md`. Se achar falha neles, registrar em `docs/ERROS.md` e parar naquele ponto.
+- Não alterar `docs/FSD.md`, `docs/DESIGN.md`, `docs/PRD.md` nem `docs/DECISOES_TECNICAS.md`, exceto quando o brief da tarefa ou o usuário mandar, citando a seção, com registro em `docs/ERROS.md`. Se achar falha neles, registrar em `docs/ERROS.md` e parar naquele ponto.
 - Em conflito entre o FSD e o enunciado do desafio, vale o enunciado: parar e registrar.
 - Não implementar nada da seção 13 do FSD ("Recursos não incluídos").
 - Não adicionar dependência sem necessidade; conferir `npm info <pacote> peerDependencies` antes.
