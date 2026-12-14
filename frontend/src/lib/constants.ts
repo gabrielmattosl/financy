@@ -1,0 +1,123 @@
+import {
+  BaggageClaim,
+  BookOpen,
+  BriefcaseBusiness,
+  CarFront,
+  Dumbbell,
+  Gift,
+  HeartPulse,
+  House,
+  Mailbox,
+  PawPrint,
+  PiggyBank,
+  ReceiptText,
+  ShoppingCart,
+  Ticket,
+  ToolCase,
+  Utensils,
+  type LucideIcon,
+} from 'lucide-react';
+
+export const CATEGORY_ICONS = [
+  'BRIEFCASE_BUSINESS',
+  'CAR_FRONT',
+  'HEART_PULSE',
+  'PIGGY_BANK',
+  'SHOPPING_CART',
+  'TICKET',
+  'TOOL_CASE',
+  'UTENSILS',
+  'BAGGAGE_CLAIM',
+  'BOOK_OPEN',
+  'DUMBBELL',
+  'GIFT',
+  'HOUSE',
+  'MAILBOX',
+  'PAW_PRINT',
+  'RECEIPT_TEXT',
+] as const;
+
+export type CategoryIconKey = (typeof CATEGORY_ICONS)[number];
+
+export const CATEGORY_ICON_MAP: Record<CategoryIconKey, LucideIcon> = {
+  BRIEFCASE_BUSINESS: BriefcaseBusiness,
+  CAR_FRONT: CarFront,
+  HEART_PULSE: HeartPulse,
+  PIGGY_BANK: PiggyBank,
+  SHOPPING_CART: ShoppingCart,
+  TICKET: Ticket,
+  TOOL_CASE: ToolCase,
+  UTENSILS: Utensils,
+  BAGGAGE_CLAIM: BaggageClaim,
+  BOOK_OPEN: BookOpen,
+  DUMBBELL: Dumbbell,
+  GIFT: Gift,
+  HOUSE: House,
+  MAILBOX: Mailbox,
+  PAW_PRINT: PawPrint,
+  RECEIPT_TEXT: ReceiptText,
+};
+
+export const CATEGORY_COLORS = [
+  'BLUE',
+  'PURPLE',
+  'PINK',
+  'RED',
+  'ORANGE',
+  'YELLOW',
+  'GREEN',
+] as const;
+
+export type CategoryColorKey = (typeof CATEGORY_COLORS)[number];
+
+export interface CategoryColorClasses {
+  readonly dark: string;
+  readonly base: string;
+  readonly light: string;
+  readonly swatch: string;
+}
+
+export const CATEGORY_COLOR_MAP: Record<CategoryColorKey, CategoryColorClasses> = {
+  BLUE: {
+    dark: 'text-blue-dark',
+    base: 'text-blue-base',
+    light: 'bg-blue-light',
+    swatch: 'bg-blue-base',
+  },
+  PURPLE: {
+    dark: 'text-purple-dark',
+    base: 'text-purple-base',
+    light: 'bg-purple-light',
+    swatch: 'bg-purple-base',
+  },
+  PINK: {
+    dark: 'text-pink-dark',
+    base: 'text-pink-base',
+    light: 'bg-pink-light',
+    swatch: 'bg-pink-base',
+  },
+  RED: {
+    dark: 'text-red-dark',
+    base: 'text-red-base',
+    light: 'bg-red-light',
+    swatch: 'bg-red-base',
+  },
+  ORANGE: {
+    dark: 'text-orange-dark',
+    base: 'text-orange-base',
+    light: 'bg-orange-light',
+    swatch: 'bg-orange-base',
+  },
+  YELLOW: {
+    dark: 'text-yellow-dark',
+    base: 'text-yellow-base',
+    light: 'bg-yellow-light',
+    swatch: 'bg-yellow-base',
+  },
+  GREEN: {
+    dark: 'text-green-dark',
+    base: 'text-green-base',
+    light: 'bg-green-light',
+    swatch: 'bg-green-base',
+  },
+};
