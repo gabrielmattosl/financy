@@ -1,6 +1,6 @@
 import { type PrismaClient } from '@prisma/client';
 import { formatCivilDate, parseCivilDate } from '../../lib/dates';
-import { AppError, ERROR_CODES } from '../../lib/errors';
+import { AppError, ERROR_CODES, NOT_FOUND_MESSAGE } from '../../lib/errors';
 import { logger } from '../../lib/logger';
 import {
   CATEGORY_SELECT,
@@ -13,14 +13,13 @@ import {
 import { type TransactionInputData, TransactionType } from './transaction.schemas';
 import { type Transaction } from './transaction.types';
 
-const NOT_FOUND_MESSAGE = 'Registro não encontrado.';
 const ACCESS_NOT_FOUND_EVENT = 'access.not_found' as const;
 const RESOURCE_TRANSACTION = 'transaction' as const;
 const RESOURCE_CATEGORY = 'category' as const;
 
 const TRANSACTION_TYPE_SET = new Set<string>(Object.values(TransactionType));
 
-const TRANSACTION_SELECT = {
+export const TRANSACTION_SELECT = {
   id: true,
   description: true,
   amountCents: true,
@@ -29,13 +28,34 @@ const TRANSACTION_SELECT = {
   category: { select: CATEGORY_SELECT },
 } as const;
 
-interface TransactionRecord {
+export interface TransactionRecord {
   id: string;
   description: string;
   amountCents: number;
   type: string;
   date: Date;
   category: CategoryRecord | null;
+}
+
+interface TransactionPersistenceData {
+  description: string;
+  amountCents: number;
+  type: TransactionType;
+  date: Date;
+  categoryId: string;
+}
+
+function toTransactionPersistenceData(
+  input: TransactionInputData,
+  categoryId: string,
+): TransactionPersistenceData {
+  return {
+    description: input.description,
+    amountCents: input.amountCents,
+    type: input.type,
+    date: parseCivilDate(input.date),
+    categoryId,
+  };
 }
 
 function fromDbTransactionType(dbType: string): TransactionType {
@@ -51,7 +71,7 @@ function throwNotFound(resource: typeof RESOURCE_TRANSACTION | typeof RESOURCE_C
   throw new AppError(ERROR_CODES.NOT_FOUND, NOT_FOUND_MESSAGE);
 }
 
-function toTransactionOutput(
+export function toTransactionOutput(
   record: TransactionRecord,
   statsByCategory: Map<string, CategoryStats>,
 ): Transaction {
@@ -105,12 +125,8 @@ export class TransactionService {
 
     const created = await this.prisma.transaction.create({
       data: {
-        description: input.description,
-        amountCents: input.amountCents,
-        type: input.type,
-        date: parseCivilDate(input.date),
+        ...toTransactionPersistenceData(input, category.id),
         userId,
-        categoryId: category.id,
       },
       select: TRANSACTION_SELECT,
     });
@@ -136,13 +152,7 @@ export class TransactionService {
 
     const updated = await this.prisma.transaction.update({
       where: { id: existing.id },
-      data: {
-        description: input.description,
-        amountCents: input.amountCents,
-        type: input.type,
-        date: parseCivilDate(input.date),
-        categoryId: category.id,
-      },
+      data: toTransactionPersistenceData(input, category.id),
       select: TRANSACTION_SELECT,
     });
 

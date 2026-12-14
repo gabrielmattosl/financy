@@ -19,6 +19,7 @@ export interface ValidationFieldError {
 
 export const INTERNAL_ERROR_MESSAGE = 'Não foi possível completar a ação. Tente novamente.';
 export const INVALID_QUERY_MESSAGE = 'Consulta inválida.';
+export const NOT_FOUND_MESSAGE = 'Registro não encontrado.';
 
 export class AppError extends GraphQLError {
   public readonly code: ErrorCode;

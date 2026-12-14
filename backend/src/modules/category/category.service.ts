@@ -1,5 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client';
-import { AppError, ERROR_CODES } from '../../lib/errors';
+import { AppError, ERROR_CODES, NOT_FOUND_MESSAGE } from '../../lib/errors';
 import { logger } from '../../lib/logger';
 import { buildTitleKey, type CategoryInputData } from './category.schemas';
 import {
@@ -10,7 +10,6 @@ import {
 } from './category.types';
 
 const CATEGORY_DUPLICATE_MESSAGE = 'Você já tem uma categoria com esse título.';
-const NOT_FOUND_MESSAGE = 'Registro não encontrado.';
 const ACCESS_NOT_FOUND_EVENT = 'access.not_found' as const;
 const RESOURCE_CATEGORY = 'category' as const;
 
