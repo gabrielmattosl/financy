@@ -8,6 +8,13 @@ type AuthPayload {
   user: User!
 }
 
+type CategoriesOverview {
+  categories: [Category!]!
+  mostUsed: Category
+  totalCategories: Int!
+  totalTransactions: Int!
+}
+
 type Category {
   balanceCents: Float!
   color: CategoryColor!
@@ -69,6 +76,7 @@ type Mutation {
 }
 
 type Query {
+  categories: CategoriesOverview!
   me: User!
 }
 

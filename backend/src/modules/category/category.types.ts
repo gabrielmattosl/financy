@@ -31,6 +31,21 @@ export class Category {
   balanceCents!: number;
 }
 
+@ObjectType()
+export class CategoriesOverview {
+  @Field(() => [Category])
+  categories!: Category[];
+
+  @Field(() => Int)
+  totalCategories!: number;
+
+  @Field(() => Int)
+  totalTransactions!: number;
+
+  @Field(() => Category, { nullable: true })
+  mostUsed?: Category | null;
+}
+
 @InputType()
 export class CategoryInput {
   @Field(() => String)

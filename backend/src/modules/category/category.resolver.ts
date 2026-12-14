@@ -1,10 +1,10 @@
-import { Arg, Ctx, ID, Mutation, Resolver } from 'type-graphql';
+import { Arg, Ctx, ID, Mutation, Query, Resolver } from 'type-graphql';
 import { type GraphQLContext } from '../../context';
 import { requireAuth } from '../../lib/auth-guard';
 import { parseOrThrowValidation } from '../../lib/validation';
 import { categoryInputSchema } from './category.schemas';
 import { CategoryService } from './category.service';
-import { Category, CategoryInput } from './category.types';
+import { CategoriesOverview, Category, CategoryInput } from './category.types';
 
 const MISSING_CATEGORY_SERVICE_ERROR = 'CategoryService não configurado: informe prisma';
 
@@ -18,6 +18,12 @@ export class CategoryResolver {
     }
 
     return this.categoryService;
+  }
+
+  @Query(() => CategoriesOverview)
+  async categories(@Ctx() context: GraphQLContext): Promise<CategoriesOverview> {
+    const userId = requireAuth(context);
+    return this.getCategoryService().listCategoriesOverview(userId);
   }
 
   @Mutation(() => Category)

@@ -2,7 +2,12 @@ import { Prisma, type PrismaClient } from '@prisma/client';
 import { AppError, ERROR_CODES } from '../../lib/errors';
 import { logger } from '../../lib/logger';
 import { buildTitleKey, type CategoryInputData } from './category.schemas';
-import { type Category, CategoryColor, CategoryIcon } from './category.types';
+import {
+  type CategoriesOverview,
+  type Category,
+  CategoryColor,
+  CategoryIcon,
+} from './category.types';
 
 const CATEGORY_DUPLICATE_MESSAGE = 'Você já tem uma categoria com esse título.';
 const NOT_FOUND_MESSAGE = 'Registro não encontrado.';
@@ -18,6 +23,8 @@ const TRANSACTION_SIGN: Record<string, number> = {
   INCOME: 1,
   EXPENSE: -1,
 };
+
+const TITLE_COLLATOR = new Intl.Collator('pt-BR', { sensitivity: 'base' });
 
 const CATEGORY_ICON_TO_DB: Record<CategoryIcon, string> = {
   [CategoryIcon.BRIEFCASE_BUSINESS]: 'briefcase-business',
@@ -195,6 +202,47 @@ export class CategoryService {
     });
 
     return accumulateCategoryStats(grouped);
+  }
+
+  async listCategoriesOverview(userId: string): Promise<CategoriesOverview> {
+    const [records, totalTransactions] = await Promise.all([
+      this.prisma.category.findMany({
+        where: { userId },
+        select: CATEGORY_SELECT,
+      }),
+      this.prisma.transaction.count({
+        where: { userId },
+      }),
+    ]);
+
+    const statsByCategory = await this.getCategoryStats(
+      userId,
+      records.map((record) => record.id),
+    );
+
+    const categories = records
+      .map((record) =>
+        toCategoryOutput(record, statsByCategory.get(record.id) ?? EMPTY_CATEGORY_STATS),
+      )
+      .sort((a, b) => TITLE_COLLATOR.compare(a.title, b.title));
+
+    let mostUsed: Category | null = null;
+    for (const category of categories) {
+      if (category.transactionCount === 0) {
+        continue;
+      }
+
+      if (!mostUsed || category.transactionCount > mostUsed.transactionCount) {
+        mostUsed = category;
+      }
+    }
+
+    return {
+      categories,
+      totalCategories: categories.length,
+      totalTransactions,
+      mostUsed,
+    };
   }
 
   async createCategory(userId: string, input: CategoryInputData): Promise<Category> {
