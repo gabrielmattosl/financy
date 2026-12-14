@@ -2,10 +2,11 @@ export const MIN_CIVIL_YEAR = 2000;
 export const MAX_CIVIL_YEAR = 2100;
 export const INVALID_DATE_MESSAGE = 'Informe uma data válida.';
 
+export const MIN_MONTH = 1;
+export const MAX_MONTH = 12;
+
 const CIVIL_DATE_REGEX = /^(\d{4})-(\d{2})-(\d{2})$/;
 const CIVIL_NOON_UTC_HOUR = 12;
-const MIN_MONTH = 1;
-const MAX_MONTH = 12;
 
 export interface MonthDateRange {
   gte: Date;

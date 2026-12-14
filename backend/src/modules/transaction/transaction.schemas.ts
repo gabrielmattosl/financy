@@ -1,10 +1,6 @@
 import { z } from 'zod';
-import {
-  INVALID_DATE_MESSAGE,
-  isValidCivilDate,
-  MAX_CIVIL_YEAR,
-  MIN_CIVIL_YEAR,
-} from '../../lib/dates';
+import { INVALID_DATE_MESSAGE, isValidCivilDate } from '../../lib/dates';
+import { monthSchema, yearSchema } from '../../lib/period-validation';
 import { buildDescriptionTextSchema, FIELD_REQUIRED_MESSAGE } from '../../lib/text-validation';
 
 export enum TransactionType {
@@ -16,8 +12,6 @@ const DESCRIPTION_MAX_LENGTH = 100;
 const SEARCH_MAX_LENGTH = 100;
 const MIN_AMOUNT_CENTS = 1;
 const MAX_AMOUNT_CENTS = 2_000_000_000;
-const MIN_MONTH = 1;
-const MAX_MONTH = 12;
 export const TRANSACTION_PAGE_SIZE = 10;
 
 const DESCRIPTION_LONG_MESSAGE = 'A descrição deve ter no máximo 100 caracteres.';
@@ -25,8 +19,6 @@ const SEARCH_LONG_MESSAGE = 'A busca deve ter no máximo 100 caracteres.';
 const AMOUNT_MIN_MESSAGE = 'Informe um valor maior que zero.';
 const AMOUNT_MAX_MESSAGE = 'O valor deve ser no máximo R$ 20.000.000,00.';
 const INVALID_PAGE_MESSAGE = 'A página deve ser maior ou igual a 1.';
-const INVALID_MONTH_MESSAGE = 'Informe um mês válido.';
-const INVALID_YEAR_MESSAGE = 'Informe um ano válido.';
 const PERIOD_PAIR_MESSAGE = 'Informe mês e ano juntos.';
 const UNCATEGORIZED_CONFLICT_MESSAGE = 'Não combine "Sem categoria" com uma categoria específica.';
 
@@ -72,20 +64,8 @@ const transactionFilterObjectSchema = z
       .boolean()
       .nullish()
       .transform((v) => v ?? undefined),
-    month: z
-      .number()
-      .int()
-      .min(MIN_MONTH, INVALID_MONTH_MESSAGE)
-      .max(MAX_MONTH, INVALID_MONTH_MESSAGE)
-      .nullish()
-      .transform((v) => v ?? undefined),
-    year: z
-      .number()
-      .int()
-      .min(MIN_CIVIL_YEAR, INVALID_YEAR_MESSAGE)
-      .max(MAX_CIVIL_YEAR, INVALID_YEAR_MESSAGE)
-      .nullish()
-      .transform((v) => v ?? undefined),
+    month: monthSchema.nullish().transform((v) => v ?? undefined),
+    year: yearSchema.nullish().transform((v) => v ?? undefined),
   })
   .superRefine((data, ctx) => {
     if (data.uncategorized === true && data.categoryId !== undefined) {
