@@ -14,7 +14,6 @@ const MAX_AMOUNT_CENTS = 2_000_000_000;
 const DESCRIPTION_LONG_MESSAGE = 'A descrição deve ter no máximo 100 caracteres.';
 const AMOUNT_MIN_MESSAGE = 'Informe um valor maior que zero.';
 const AMOUNT_MAX_MESSAGE = 'O valor deve ser no máximo R$ 20.000.000,00.';
-const AMOUNT_INTEGER_MESSAGE = 'Informe um valor inteiro em centavos.';
 
 const transactionDescriptionSchema = buildDescriptionTextSchema({
   required: true,
@@ -26,7 +25,6 @@ export const transactionInputSchema = z.object({
   description: transactionDescriptionSchema,
   amountCents: z
     .number()
-    .int(AMOUNT_INTEGER_MESSAGE)
     .min(MIN_AMOUNT_CENTS, AMOUNT_MIN_MESSAGE)
     .max(MAX_AMOUNT_CENTS, AMOUNT_MAX_MESSAGE),
   type: z.enum(TransactionType),
