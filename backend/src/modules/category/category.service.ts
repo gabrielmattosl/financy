@@ -180,6 +180,24 @@ function accumulateCategoryStats(rows: GroupedTransactionRow[]): Map<string, Cat
   return statsByCategory;
 }
 
+function sortCategoriesByTitle(categories: Category[]): Category[] {
+  return [...categories].sort((left, right) => TITLE_COLLATOR.compare(left.title, right.title));
+}
+
+function findMostUsedCategory(sortedCategories: Category[]): Category | null {
+  return sortedCategories.reduce<Category | null>((best, category) => {
+    if (category.transactionCount === 0) {
+      return best;
+    }
+
+    if (!best || category.transactionCount > best.transactionCount) {
+      return category;
+    }
+
+    return best;
+  }, null);
+}
+
 export class CategoryService {
   constructor(private readonly prisma: PrismaClient) {}
 
@@ -220,28 +238,17 @@ export class CategoryService {
       records.map((record) => record.id),
     );
 
-    const categories = records
-      .map((record) =>
+    const categories = sortCategoriesByTitle(
+      records.map((record) =>
         toCategoryOutput(record, statsByCategory.get(record.id) ?? EMPTY_CATEGORY_STATS),
-      )
-      .sort((a, b) => TITLE_COLLATOR.compare(a.title, b.title));
-
-    let mostUsed: Category | null = null;
-    for (const category of categories) {
-      if (category.transactionCount === 0) {
-        continue;
-      }
-
-      if (!mostUsed || category.transactionCount > mostUsed.transactionCount) {
-        mostUsed = category;
-      }
-    }
+      ),
+    );
 
     return {
       categories,
       totalCategories: categories.length,
       totalTransactions,
-      mostUsed,
+      mostUsed: findMostUsedCategory(categories),
     };
   }
 
