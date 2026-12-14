@@ -552,3 +552,323 @@ npm notice run 'prettier' --check src tests
 Checking formatting...
 src/app.tssrc/context.tssrc/env.tssrc/graphql/emit-schema.tssrc/graphql/format-error.tssrc/graphql/schema.tssrc/graphql/validation-rules.tssrc/lib/auth-guard.tssrc/lib/errors.tssrc/lib/jwt.tssrc/lib/logger.tssrc/lib/password.tssrc/lib/prisma.tssrc/lib/validation.tssrc/modules/auth/auth.resolver.tssrc/modules/auth/auth.schemas.tssrc/modules/auth/auth.service.tssrc/modules/auth/auth.types.tssrc/modules/category/category.resolver.tssrc/modules/category/category.schemas.tssrc/modules/category/category.service.tssrc/modules/category/category.types.tssrc/server.tstests/helpers/test-db.tstests/integration/app.test.tstests/integration/auth-context.test.tstests/integration/auth.test.tstests/integration/category.test.tstests/integration/graphql.test.tstests/integration/prisma.test.tstests/integration/profile.test.tstests/tsconfig.jsontests/unit/auth-guard.test.tstests/unit/auth-validation.test.tstests/unit/category-validation.test.tstests/unit/context.test.tstests/unit/env.test.tstests/unit/format-error.test.tstests/unit/jwt.test.tstests/unit/logger.test.tstests/unit/password.test.tstests/unit/smoke.test.tstests/unit/validation-rules.test.tsAll matched files use Prettier code style!
 ```
+
+
+## Tarefa 2 — `feat/categorias-overview`
+- Branch: `feat/categorias-overview` (criada a partir da `main` em `a401b04`)
+- Commits da tarefa:
+  - `4918d99` `test(category): testes de integração da query categories (overview)`
+  - `b59aec5` `feat(category): implementar query categories e tipo CategoriesOverview`
+  - `f386de7` `refactor(category): extrair helpers puros de ordenação e seleção de mostUsed`
+  - Commit de documentação (`docs(f3): atualizar STATUS e registrar resultado da F3.2`)
+- Arquivos criados ou alterados:
+  - `backend/schema.graphql`
+  - `backend/src/modules/category/category.resolver.ts`
+  - `backend/src/modules/category/category.service.ts`
+  - `backend/src/modules/category/category.types.ts`
+  - `backend/tests/integration/category-overview.test.ts`
+  - `docs/STATUS.md`
+  - `docs/fases/F3-resultado.md`
+- O que foi feito:
+  - **Início da sessão**: conferido `git log main` (`a401b04 docs/processo vcg (#17)`), confirmada presença de `docs/fases/F3-brief.md` na `main` (`git ls-tree --name-only main -- docs/fases/F3-brief.md`) e marcado PR `#17` (`docs/processo-vcg`) como concluído em `docs/STATUS.md`.
+  - **Vermelho (`test`)**: criado `backend/tests/integration/category-overview.test.ts` com 12 testes cobrindo pessoa sem categorias (com e sem transações órfãs), ordenação alfabética pt-BR ignorando maiúsculas e acentos (`"água"`, `"Banco"`, `"Ônibus"`, `"zebra"`), cálculo de `transactionCount`, `balanceCents` (inclusive negativo), `totalCategories`, `totalTransactions` (incluindo transações sem categoria), `mostUsed` (desempate pela ordem alfabética pt-BR e `null` quando nenhuma categoria tem transação), número fixo de consultas ao banco independente da quantidade de categorias (`findMany`, `count`, `groupBy` chamados 1 vez cada com 5 categorias), isolamento completo entre usuários A e B, e 4 casos de autenticação obrigatória (`UNAUTHENTICATED` sem header, token inválido, token expirado e usuário apagado) — cada teste de erro contendo um caso de controle válido (mesma query com token válido de `userA` esperando sucesso `200`).
+    - **Testes verdes no commit vermelho**: nenhum (`12 failed | 0 passed`). Todos os 12 testes falharam antes da implementação porque a query `categories` não existia no schema GraphQL.
+  - **Verde (`feat`)**:
+    - Adicionado `@ObjectType() CategoriesOverview` em `backend/src/modules/category/category.types.ts` com tipos explícitos em todos os decoradores.
+    - Adicionado `listCategoriesOverview(userId)` em `backend/src/modules/category/category.service.ts`, reaproveitando `getCategoryStats(userId, categoryIds)` da Tarefa 1, ordenando com `Intl.Collator('pt-BR', { sensitivity: 'base' })`, contando todas as transações do usuário (`prisma.transaction.count`) e calculando `mostUsed` com no máximo 3 consultas fixas (independente da quantidade de categorias).
+    - Adicionada query protegida `categories: CategoriesOverview!` em `backend/src/modules/category/category.resolver.ts` chamando `requireAuth(context)` antes de delegar ao service.
+    - Regerado e versionado `backend/schema.graphql` via `schema:emit` sem `.env`.
+    - Nenhum teste do commit vermelho precisou ser alterado na etapa verde.
+  - **Refatorar (`refactor`)**: sem alterar nenhum arquivo de teste e mantendo os 219 testes verdes:
+    - `backend/src/modules/category/category.service.ts`: extraídas as funções puras `sortCategoriesByTitle` (ordenação imutável com `TITLE_COLLATOR`) e `findMostUsedCategory` (seleção declarativa com `reduce`, eliminando variável mutável `let` e loop imperativo em `listCategoriesOverview`).
+  - **Documentação (`docs`)**: atualizado `docs/STATUS.md` (PR `#17` concluído e F3.2 pronta para PR) e registrado este resultado.
+
+### Saída literal da falha vermelha (TDD — antes da implementação)
+```text
+$ CI=true npm --prefix backend test -- tests/integration/category-overview.test.ts
+npm notice run financy-backend@0.0.0 test
+npm notice run cross-env NODE_ENV=test vitest run tests/integration/category-overview.test.ts
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 <repo>/backend
+
+ ❯ tests/integration/category-overview.test.ts (12 tests | 12 failed) 902ms
+   ❯ Categorias GraphQL (Overview: query categories) (12)
+     ❯ pessoa sem categorias (2)
+       × devolve lista vazia, totais 0 e mostUsed null quando a pessoa não tem categorias nem transações 14ms
+       × conta transações sem categoria em totalTransactions e mantém mostUsed null quando não há categorias 7ms
+     ❯ ordenação alfabética pt-BR (1)
+       × ordena categorias por título ignorando maiúsculas e acentos ("água", "Banco", "Ônibus", "zebra") 18ms
+     ❯ contagens, saldos, totais e mostUsed (4)
+       × calcula transactionCount, balanceCents (inclusive negativo), totalTransactions (com sem categoria) e mostUsed 11ms
+       × resolve empate de transactionCount em mostUsed pela ordem alfabética pt-BR 10ms
+       × ignora transações sem categoria no cálculo de mostUsed quando nenhuma categoria tem transação 7ms
+       × executa número fixo de consultas ao banco independente da quantidade de categorias 12ms
+     ❯ isolamento entre usuários (1)
+       × nunca mistura categorias, contagens, saldos, totais nem mostUsed entre pessoas A e B 11ms
+     ❯ autenticação obrigatória (4)
+       × devolve UNAUTHENTICATED sem cabeçalho Authorization (com caso de controle válido) 3ms
+       × devolve UNAUTHENTICATED com token inválido (com caso de controle válido) 3ms
+       × devolve UNAUTHENTICATED com token expirado (com caso de controle válido) 3ms
+       × devolve UNAUTHENTICATED com token de usuário apagado (com caso de controle válido) 3ms
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯ Failed Tests 12 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/integration/category-overview.test.ts > Categorias GraphQL (Overview: query categories) > pessoa sem categorias > devolve lista vazia, totais 0 e mostUsed null quando a pessoa não tem categorias nem transações
+AssertionError: expected 400 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 400
+
+ ❯ tests/integration/category-overview.test.ts:215:31
+    213|         .send({ query: CATEGORIES_OVERVIEW_QUERY });
+    214|
+    215|       expect(response.status).toBe(200);
+       |                               ^
+    216|       const body = response.body as GraphQLResponseBody<{
+    217|         categories: CategoriesOverviewResponse;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/9]⎯
+
+ FAIL  tests/integration/category-overview.test.ts > Categorias GraphQL (Overview: query categories) > pessoa sem categorias > conta transações sem categoria em totalTransactions e mantém mostUsed null quando não há categorias
+AssertionError: expected 400 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 400
+
+ ❯ tests/integration/category-overview.test.ts:255:31
+    253|         .send({ query: CATEGORIES_OVERVIEW_QUERY });
+    254|
+    255|       expect(response.status).toBe(200);
+       |                               ^
+    256|       const body = response.body as GraphQLResponseBody<{
+    257|         categories: CategoriesOverviewResponse;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/9]⎯
+
+ FAIL  tests/integration/category-overview.test.ts > Categorias GraphQL (Overview: query categories) > ordenação alfabética pt-BR > ordena categorias por título ignorando maiúsculas e acentos ("água", "Banco", "Ônibus", "zebra")
+AssertionError: expected 400 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 400
+
+ ❯ tests/integration/category-overview.test.ts:297:31
+    295|         .send({ query: CATEGORIES_OVERVIEW_QUERY });
+    296|
+    297|       expect(response.status).toBe(200);
+       |                               ^
+    298|       const body = response.body as GraphQLResponseBody<{
+    299|         categories: CategoriesOverviewResponse;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/9]⎯
+
+ FAIL  tests/integration/category-overview.test.ts > Categorias GraphQL (Overview: query categories) > contagens, saldos, totais e mostUsed > calcula transactionCount, balanceCents (inclusive negativo), totalTransactions (com sem categoria) e mostUsed
+AssertionError: expected 400 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 400
+
+ ❯ tests/integration/category-overview.test.ts:393:31
+    391|         .send({ query: CATEGORIES_OVERVIEW_QUERY });
+    392|
+    393|       expect(response.status).toBe(200);
+       |                               ^
+    394|       const body = response.body as GraphQLResponseBody<{
+    395|         categories: CategoriesOverviewResponse;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/9]⎯
+
+ FAIL  tests/integration/category-overview.test.ts > Categorias GraphQL (Overview: query categories) > contagens, saldos, totais e mostUsed > resolve empate de transactionCount em mostUsed pela ordem alfabética pt-BR
+AssertionError: expected 400 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 400
+
+ ❯ tests/integration/category-overview.test.ts:512:31
+    510|         .send({ query: CATEGORIES_OVERVIEW_QUERY });
+    511|
+    512|       expect(response.status).toBe(200);
+       |                               ^
+    513|       const body = response.body as GraphQLResponseBody<{
+    514|         categories: CategoriesOverviewResponse;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/9]⎯
+
+ FAIL  tests/integration/category-overview.test.ts > Categorias GraphQL (Overview: query categories) > contagens, saldos, totais e mostUsed > ignora transações sem categoria no cálculo de mostUsed quando nenhuma categoria tem transação
+AssertionError: expected 400 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 400
+
+ ❯ tests/integration/category-overview.test.ts:568:31
+    566|         .send({ query: CATEGORIES_OVERVIEW_QUERY });
+    567|
+    568|       expect(response.status).toBe(200);
+       |                               ^
+    569|       const body = response.body as GraphQLResponseBody<{
+    570|         categories: CategoriesOverviewResponse;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/9]⎯
+
+ FAIL  tests/integration/category-overview.test.ts > Categorias GraphQL (Overview: query categories) > contagens, saldos, totais e mostUsed > executa número fixo de consultas ao banco independente da quantidade de categorias
+AssertionError: expected 400 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 400
+
+ ❯ tests/integration/category-overview.test.ts:597:31
+    595|         .send({ query: CATEGORIES_OVERVIEW_QUERY });
+    596|
+    597|       expect(response.status).toBe(200);
+       |                               ^
+    598|       const body = response.body as GraphQLResponseBody<{
+    599|         categories: CategoriesOverviewResponse;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/9]⎯
+
+ FAIL  tests/integration/category-overview.test.ts > Categorias GraphQL (Overview: query categories) > isolamento entre usuários > nunca mistura categorias, contagens, saldos, totais nem mostUsed entre pessoas A e B
+AssertionError: expected 400 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 400
+
+ ❯ tests/integration/category-overview.test.ts:693:32
+    691|         .send({ query: CATEGORIES_OVERVIEW_QUERY });
+    692|
+    693|       expect(responseA.status).toBe(200);
+       |                                ^
+    694|       const bodyA = responseA.body as GraphQLResponseBody<{
+    695|         categories: CategoriesOverviewResponse;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/9]⎯
+
+ FAIL  tests/integration/category-overview.test.ts > Categorias GraphQL (Overview: query categories) > autenticação obrigatória > devolve UNAUTHENTICATED sem cabeçalho Authorization (com caso de controle válido)
+ FAIL  tests/integration/category-overview.test.ts > Categorias GraphQL (Overview: query categories) > autenticação obrigatória > devolve UNAUTHENTICATED com token inválido (com caso de controle válido)
+ FAIL  tests/integration/category-overview.test.ts > Categorias GraphQL (Overview: query categories) > autenticação obrigatória > devolve UNAUTHENTICATED com token expirado (com caso de controle válido)
+ FAIL  tests/integration/category-overview.test.ts > Categorias GraphQL (Overview: query categories) > autenticação obrigatória > devolve UNAUTHENTICATED com token de usuário apagado (com caso de controle válido)
+AssertionError: expected 400 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 400
+
+ ❯ tests/integration/category-overview.test.ts:781:40
+    779|           .send({ query: CATEGORIES_OVERVIEW_QUERY });
+    780|
+    781|         expect(controlResponse.status).toBe(200);
+       |                                        ^
+    782|         const controlBody = controlResponse.body as GraphQLResponseBod…
+    783|           categories: CategoriesOverviewResponse;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/9]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  12 failed (12)
+   Start at  17:05:28
+   Duration  1.37s (tests 70%, import 25%, transform 4%)
+```
+
+### Saídas literais das verificações finais (`schema:emit`, `lint`, `typecheck`, `test`, `build`, `prettier --check`)
+
+```text
+$ env -i PATH="$PATH" HOME="$HOME" npm --prefix backend run schema:emit && git diff --exit-code backend/schema.graphql
+npm notice run financy-backend@0.0.0 schema:emit
+npm notice run cross-env NODE_ENV=test tsx src/graphql/emit-schema.ts
+```
+
+```text
+$ npm --prefix backend run lint
+npm notice run financy-backend@0.0.0 lint
+npm notice run eslint .
+```
+
+```text
+$ npm --prefix backend run typecheck
+npm notice run financy-backend@0.0.0 typecheck
+npm notice run tsc --noEmit && tsc -p tests/tsconfig.json --noEmit
+```
+
+```text
+$ CI=true npm --prefix backend test
+npm notice run financy-backend@0.0.0 test
+npm notice run cross-env NODE_ENV=test vitest run
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 <repo>/backend
+
+ ✓ tests/unit/context.test.ts (19 tests) 13ms
+ ✓ tests/unit/category-validation.test.ts (45 tests) 22ms
+ ✓ tests/unit/env.test.ts (11 tests) 16ms
+ ✓ tests/unit/password.test.ts (4 tests) 502ms
+ ✓ tests/unit/jwt.test.ts (7 tests) 13ms
+ ✓ tests/unit/auth-validation.test.ts (20 tests) 19ms
+ ✓ tests/integration/app.test.ts (7 tests) 70ms
+ ✓ tests/unit/format-error.test.ts (10 tests) 14ms
+ ✓ tests/unit/validation-rules.test.ts (7 tests) 16ms
+ ✓ tests/unit/logger.test.ts (2 tests) 9ms
+ ✓ tests/integration/graphql.test.ts (8 tests) 181ms
+ ✓ tests/unit/auth-guard.test.ts (4 tests) 8ms
+ ✓ tests/unit/smoke.test.ts (1 test) 3ms
+ ✓ tests/integration/auth-context.test.ts (9 tests) 1153ms
+ ✓ tests/integration/profile.test.ts (10 tests) 1242ms
+ ✓ tests/integration/category.test.ts (24 tests) 1317ms
+ ✓ tests/integration/category-overview.test.ts (12 tests) 1345ms
+ ✓ tests/integration/auth.test.ts (14 tests) 1535ms
+ ✓ tests/integration/prisma.test.ts (5 tests) 3538ms
+   ✓ prisma schema e migração inicial (5)
+     ✓ cria e lê um usuário em um banco SQLite temporário isolado 1012ms
+     ✓ recusa categoria com o mesmo titleKey para o mesmo usuário 818ms
+     ✓ deixa categoryId nulo na transação ao excluir a categoria 584ms
+     ✓ permite o mesmo titleKey para usuários diferentes 563ms
+     ✓ recusa categoria de usuário inexistente com P2003 562ms
+
+ Test Files  19 passed (19)
+      Tests  219 passed (219)
+   Start at  17:07:56
+   Duration  3.74s (tests 65%, import 33%, transform 2%, worker 1%)
+```
+
+```text
+$ npm --prefix backend run build
+npm notice run financy-backend@0.0.0 build
+npm notice run tsc -p tsconfig.json
+```
+
+```text
+$ cd backend && npx prettier --check src tests
+npm notice run financy-backend@0.0.0 npx
+npm notice run 'prettier' --check src tests
+Checking formatting...
+src/app.tssrc/context.tssrc/env.tssrc/graphql/emit-schema.tssrc/graphql/format-error.tssrc/graphql/schema.tssrc/graphql/validation-rules.tssrc/lib/auth-guard.tssrc/lib/errors.tssrc/lib/jwt.tssrc/lib/logger.tssrc/lib/password.tssrc/lib/prisma.tssrc/lib/validation.tssrc/modules/auth/auth.resolver.tssrc/modules/auth/auth.schemas.tssrc/modules/auth/auth.service.tssrc/modules/auth/auth.types.tssrc/modules/category/category.resolver.tssrc/modules/category/category.schemas.tssrc/modules/category/category.service.tssrc/modules/category/category.types.tssrc/server.tstests/helpers/test-db.tstests/integration/app.test.tstests/integration/auth-context.test.tstests/integration/auth.test.tstests/integration/category-overview.test.tstests/integration/category.test.tstests/integration/graphql.test.tstests/integration/prisma.test.tstests/integration/profile.test.tstests/tsconfig.jsontests/unit/auth-guard.test.tstests/unit/auth-validation.test.tstests/unit/category-validation.test.tstests/unit/context.test.tstests/unit/env.test.tstests/unit/format-error.test.tstests/unit/jwt.test.tstests/unit/logger.test.tstests/unit/password.test.tstests/unit/smoke.test.tstests/unit/validation-rules.test.tsAll matched files use Prettier code style!
+```
