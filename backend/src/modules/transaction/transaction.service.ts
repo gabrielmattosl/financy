@@ -1,4 +1,4 @@
-import { type PrismaClient } from '@prisma/client';
+import { Prisma, type PrismaClient } from '@prisma/client';
 import { formatCivilDate, parseCivilDate } from '../../lib/dates';
 import { AppError, ERROR_CODES, NOT_FOUND_MESSAGE } from '../../lib/errors';
 import { logger } from '../../lib/logger';
@@ -16,6 +16,7 @@ import { type Transaction } from './transaction.types';
 const ACCESS_NOT_FOUND_EVENT = 'access.not_found' as const;
 const RESOURCE_TRANSACTION = 'transaction' as const;
 const RESOURCE_CATEGORY = 'category' as const;
+const PRISMA_RECORD_NOT_FOUND_CODE = 'P2025' as const;
 
 const TRANSACTION_TYPE_SET = new Set<string>(Object.values(TransactionType));
 
@@ -64,6 +65,13 @@ function fromDbTransactionType(dbType: string): TransactionType {
   }
 
   return dbType as TransactionType;
+}
+
+function isPrismaRecordNotFound(error: unknown): boolean {
+  return (
+    error instanceof Prisma.PrismaClientKnownRequestError &&
+    error.code === PRISMA_RECORD_NOT_FOUND_CODE
+  );
 }
 
 function throwNotFound(resource: typeof RESOURCE_TRANSACTION | typeof RESOURCE_CATEGORY): never {
@@ -150,13 +158,21 @@ export class TransactionService {
 
     const category = await this.ensureUserCategory(userId, input.categoryId);
 
-    const updated = await this.prisma.transaction.update({
-      where: { id: existing.id },
-      data: toTransactionPersistenceData(input, category.id),
-      select: TRANSACTION_SELECT,
-    });
+    try {
+      const updated = await this.prisma.transaction.update({
+        where: { id: existing.id },
+        data: toTransactionPersistenceData(input, category.id),
+        select: TRANSACTION_SELECT,
+      });
 
-    return this.toHydratedTransaction(userId, updated);
+      return this.toHydratedTransaction(userId, updated);
+    } catch (error) {
+      if (isPrismaRecordNotFound(error)) {
+        throwNotFound(RESOURCE_TRANSACTION);
+      }
+
+      throw error;
+    }
   }
 
   async deleteTransaction(userId: string, id: string): Promise<boolean> {
