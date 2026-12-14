@@ -1,51 +1,58 @@
 export type TransactionFormatType = 'INCOME' | 'EXPENSE';
 
+const LOCALE_PT_BR = 'pt-BR';
+const CENTS_PER_UNIT = 100;
+const MINUS_SIGN = '\u2212';
+const PLUS_SIGN = '+';
+const SHORT_YEAR_LENGTH = 2;
+const SINGLE_WORD_INITIALS_LENGTH = 2;
+
+const BRL_FORMATTER = new Intl.NumberFormat(LOCALE_PT_BR, {
+  style: 'currency',
+  currency: 'BRL',
+});
+
+const TRANSACTION_SIGN_BY_TYPE: Record<TransactionFormatType, string> = {
+  INCOME: PLUS_SIGN,
+  EXPENSE: MINUS_SIGN,
+};
+
+function formatAbsoluteCurrency(cents: number): string {
+  return BRL_FORMATTER.format(Math.abs(cents) / CENTS_PER_UNIT);
+}
+
 export function formatCurrency(cents: number): string {
-  const formatted = new Intl.NumberFormat('pt-BR', {
-    style: 'currency',
-    currency: 'BRL',
-  }).format(Math.abs(cents) / 100);
+  const formatted = formatAbsoluteCurrency(cents);
 
   if (cents < 0) {
-    return `\u2212${formatted}`;
+    return `${MINUS_SIGN}${formatted}`;
   }
 
   return formatted;
 }
 
 export function formatSignedCurrency(cents: number): string {
-  const formatted = new Intl.NumberFormat('pt-BR', {
-    style: 'currency',
-    currency: 'BRL',
-  }).format(Math.abs(cents) / 100);
+  const formatted = formatAbsoluteCurrency(cents);
 
   if (cents > 0) {
-    return `+${formatted}`;
+    return `${PLUS_SIGN}${formatted}`;
   }
 
   if (cents < 0) {
-    return `\u2212${formatted}`;
+    return `${MINUS_SIGN}${formatted}`;
   }
 
   return formatted;
 }
 
 export function formatTransactionAmount(cents: number, type: TransactionFormatType): string {
-  const formatted = new Intl.NumberFormat('pt-BR', {
-    style: 'currency',
-    currency: 'BRL',
-  }).format(Math.abs(cents) / 100);
-
-  if (type === 'INCOME') {
-    return `+${formatted}`;
-  }
-
-  return `\u2212${formatted}`;
+  const sign = TRANSACTION_SIGN_BY_TYPE[type];
+  return `${sign}${formatAbsoluteCurrency(cents)}`;
 }
 
 export function formatCivilDate(date: string): string {
   const [year = '', month = '', day = ''] = date.split('-');
-  return `${day}/${month}/${year.slice(-2)}`;
+  return `${day}/${month}/${year.slice(-SHORT_YEAR_LENGTH)}`;
 }
 
 export function getInitials(name: string): string {
@@ -58,9 +65,9 @@ export function getInitials(name: string): string {
   const first = words[0] ?? '';
 
   if (words.length === 1) {
-    return first.slice(0, 2).toLocaleUpperCase('pt-BR');
+    return first.slice(0, SINGLE_WORD_INITIALS_LENGTH).toLocaleUpperCase(LOCALE_PT_BR);
   }
 
   const last = words[words.length - 1] ?? '';
-  return `${first.charAt(0)}${last.charAt(0)}`.toLocaleUpperCase('pt-BR');
+  return `${first.charAt(0)}${last.charAt(0)}`.toLocaleUpperCase(LOCALE_PT_BR);
 }
