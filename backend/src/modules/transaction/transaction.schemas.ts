@@ -28,8 +28,7 @@ const INVALID_PAGE_MESSAGE = 'A página deve ser maior ou igual a 1.';
 const INVALID_MONTH_MESSAGE = 'Informe um mês válido.';
 const INVALID_YEAR_MESSAGE = 'Informe um ano válido.';
 const PERIOD_PAIR_MESSAGE = 'Informe mês e ano juntos.';
-const UNCATEGORIZED_CONFLICT_MESSAGE =
-  'Não combine "Sem categoria" com uma categoria específica.';
+const UNCATEGORIZED_CONFLICT_MESSAGE = 'Não combine "Sem categoria" com uma categoria específica.';
 
 const transactionDescriptionSchema = buildDescriptionTextSchema({
   required: true,
