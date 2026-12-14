@@ -137,6 +137,26 @@ function buildTransactionWhere(
   return where;
 }
 
+function extractUniqueCategoryIds(records: TransactionRecord[]): string[] {
+  const uniqueIds = new Set<string>();
+
+  for (const record of records) {
+    if (record.category) {
+      uniqueIds.add(record.category.id);
+    }
+  }
+
+  return Array.from(uniqueIds);
+}
+
+function calculateTotalPages(total: number, pageSize: number): number {
+  if (total === 0) {
+    return 0;
+  }
+
+  return Math.ceil(total / pageSize);
+}
+
 export class TransactionService {
   constructor(
     private readonly prisma: PrismaClient,
@@ -156,13 +176,22 @@ export class TransactionService {
     return category;
   }
 
+  async hydrateTransactions(userId: string, records: TransactionRecord[]): Promise<Transaction[]> {
+    if (records.length === 0) {
+      return [];
+    }
+
+    const categoryIds = extractUniqueCategoryIds(records);
+    const statsByCategory = await this.categoryService.getCategoryStats(userId, categoryIds);
+    return records.map((record) => toTransactionOutput(record, statsByCategory));
+  }
+
   private async toHydratedTransaction(
     userId: string,
     record: TransactionRecord,
   ): Promise<Transaction> {
-    const categoryIds = record.category ? [record.category.id] : [];
-    const statsByCategory = await this.categoryService.getCategoryStats(userId, categoryIds);
-    return toTransactionOutput(record, statsByCategory);
+    const [hydrated] = await this.hydrateTransactions(userId, [record]);
+    return hydrated;
   }
 
   async listTransactions(
@@ -184,23 +213,14 @@ export class TransactionService {
       this.prisma.transaction.count({ where }),
     ]);
 
-    const categoryIds = Array.from(
-      new Set(
-        records
-          .map((record) => record.category?.id)
-          .filter((id): id is string => typeof id === 'string'),
-      ),
-    );
-    const statsByCategory = await this.categoryService.getCategoryStats(userId, categoryIds);
-    const items = records.map((record) => toTransactionOutput(record, statsByCategory));
-    const totalPages = total === 0 ? 0 : Math.ceil(total / TRANSACTION_PAGE_SIZE);
+    const items = await this.hydrateTransactions(userId, records);
 
     return {
       items,
       total,
       page,
       pageSize: TRANSACTION_PAGE_SIZE,
-      totalPages,
+      totalPages: calculateTotalPages(total, TRANSACTION_PAGE_SIZE),
     };
   }
 
