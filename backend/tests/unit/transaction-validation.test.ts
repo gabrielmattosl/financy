@@ -66,7 +66,7 @@ describe('Validação de transações (transaction.schemas)', () => {
       },
     );
 
-    it.each(['Café @padaria', 'Compra #12', 'Pix 100%'])(
+    it.each(['Café @padaria', 'Compra #12', 'Pix 100% ok'])(
       'rejeita descrição %j por caractere não permitido',
       (description) => {
         const ok = transactionInputSchema.safeParse(VALID_BASE_INPUT);

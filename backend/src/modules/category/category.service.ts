@@ -54,7 +54,7 @@ const DB_TO_CATEGORY_ICON: Record<string, CategoryIcon> = Object.fromEntries(
 
 const CATEGORY_COLOR_SET = new Set<string>(Object.values(CategoryColor));
 
-const CATEGORY_SELECT = {
+export const CATEGORY_SELECT = {
   id: true,
   title: true,
   description: true,
@@ -62,7 +62,7 @@ const CATEGORY_SELECT = {
   color: true,
 } as const;
 
-interface CategoryRecord {
+export interface CategoryRecord {
   id: string;
   title: string;
   description: string | null;
@@ -75,7 +75,7 @@ export interface CategoryStats {
   balanceCents: number;
 }
 
-const EMPTY_CATEGORY_STATS: CategoryStats = {
+export const EMPTY_CATEGORY_STATS: CategoryStats = {
   transactionCount: 0,
   balanceCents: 0,
 };
@@ -110,7 +110,7 @@ function throwCategoryNotFound(): never {
   throw new AppError(ERROR_CODES.NOT_FOUND, NOT_FOUND_MESSAGE);
 }
 
-function toCategoryOutput(record: CategoryRecord, stats: CategoryStats): Category {
+export function toCategoryOutput(record: CategoryRecord, stats: CategoryStats): Category {
   return {
     id: record.id,
     title: record.title,

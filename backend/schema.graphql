@@ -68,11 +68,14 @@ input LoginInput {
 
 type Mutation {
   createCategory(input: CategoryInput!): Category!
+  createTransaction(input: TransactionInput!): Transaction!
   deleteCategory(id: ID!): Boolean!
+  deleteTransaction(id: ID!): Boolean!
   login(input: LoginInput!): AuthPayload!
   register(input: RegisterInput!): AuthPayload!
   updateCategory(id: ID!, input: CategoryInput!): Category!
   updateProfile(name: String!): User!
+  updateTransaction(id: ID!, input: TransactionInput!): Transaction!
 }
 
 type Query {
@@ -84,6 +87,28 @@ input RegisterInput {
   email: String!
   name: String!
   password: String!
+}
+
+type Transaction {
+  amountCents: Int!
+  category: Category
+  date: String!
+  description: String!
+  id: ID!
+  type: TransactionType!
+}
+
+input TransactionInput {
+  amountCents: Int!
+  categoryId: ID!
+  date: String!
+  description: String!
+  type: TransactionType!
+}
+
+enum TransactionType {
+  EXPENSE
+  INCOME
 }
 
 type User {
