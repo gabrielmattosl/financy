@@ -4,8 +4,8 @@ Atualizado pelo agente ao fim de cada sessão.
 
 ## Resumo
 - Fase atual: F3 (categorias)
-- Última tarefa concluída: F3.1 Categorias CRUD (`feat/categorias-crud`, pronta para PR)
-- Próxima tarefa: F3.2 Categorias Overview (`feat/categorias-overview`, após merge do PR da F3.1)
+- Última tarefa concluída: F3.1 Categorias CRUD (`feat/categorias-crud`, PR #16); processo e documentação (`docs/processo-vcg`, pronta para PR)
+- Próxima tarefa: F3.2 Categorias Overview (`feat/categorias-overview`)
 
 ## Tarefas
 | Tarefa | Branch | PR | Estado | Observações |
@@ -21,4 +21,5 @@ Atualizado pelo agente ao fim de cada sessão.
 | F2.1 Cadastro e login | `feat/auth-cadastro-login` | #10, #11 | concluída | Cadastro, login, bcryptjs custo 10, JWT HS256, validação Zod, `schema.graphql` e 100 testes verdes |
 | F2.2 Contexto JWT, guarda e `me` | `feat/auth-contexto` | #13 | concluída | Verificação JWT no contexto, `requireAuth`, query `me`, remoção de `ping`, sem ciclo de imports, logs silenciados e 122 testes verdes |
 | F2.3 Perfil (`updateProfile`) | `feat/perfil-nome` | #14 | concluída | Mutation `updateProfile(name: String!): User!` protegida com `requireAuth`, validação Zod, isolamento por `userId`, `schema.graphql` atualizado e 138 testes verdes |
-| F3.1 Categorias CRUD | `feat/categorias-crud` | — | pronta para PR | Mutations `createCategory`, `updateCategory`, `deleteCategory`, validação de texto NFC/acento, agregação `groupBy`, isolamento por `userId`, FSD atualizado, `schema.graphql` atualizado e 207 testes verdes |
+| F3.1 Categorias CRUD | `feat/categorias-crud` | #16 | concluída | Mutations `createCategory`, `updateCategory`, `deleteCategory`, validação de texto NFC/acento, agregação `groupBy`, isolamento por `userId`, FSD atualizado, `schema.graphql` atualizado e 207 testes verdes |
+| Processo e documentação (VCG) | `docs/processo-vcg` | — | pronta para PR | Coluna Prevenção e registros em `ERROS.md`, regras em `AGENTS.md`, prazo 20/12 e cortes FSD 11.4 em `PLANO.md`, `FSD.md` e `DECISOES_TECNICAS.md` |
