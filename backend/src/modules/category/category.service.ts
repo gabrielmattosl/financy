@@ -179,8 +179,12 @@ function accumulateCategoryStats(rows: GroupedTransactionRow[]): Map<string, Cat
   return statsByCategory;
 }
 
+export function compareCategoryTitles(left: string, right: string): number {
+  return TITLE_COLLATOR.compare(left, right);
+}
+
 function sortCategoriesByTitle(categories: Category[]): Category[] {
-  return [...categories].sort((left, right) => TITLE_COLLATOR.compare(left.title, right.title));
+  return [...categories].sort((left, right) => compareCategoryTitles(left.title, right.title));
 }
 
 function findMostUsedCategory(sortedCategories: Category[]): Category | null {

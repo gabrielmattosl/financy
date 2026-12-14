@@ -61,6 +61,14 @@ input CategoryInput {
   title: String!
 }
 
+type DashboardSummary {
+  balanceCents: Float!
+  categories: [Category!]!
+  monthExpenseCents: Float!
+  monthIncomeCents: Float!
+  recent: [Transaction!]!
+}
+
 input LoginInput {
   email: String!
   password: String!
@@ -80,6 +88,7 @@ type Mutation {
 
 type Query {
   categories: CategoriesOverview!
+  dashboard(month: Int!, year: Int!): DashboardSummary!
   me: User!
   transactions(filter: TransactionFilter, page: Int = 1): TransactionPage!
 }

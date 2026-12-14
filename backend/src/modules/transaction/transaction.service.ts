@@ -105,7 +105,7 @@ export function toTransactionOutput(
   };
 }
 
-const TRANSACTION_LIST_ORDER_BY: Prisma.TransactionOrderByWithRelationInput[] = [
+export const TRANSACTION_LIST_ORDER_BY: Prisma.TransactionOrderByWithRelationInput[] = [
   { date: 'desc' },
   { createdAt: 'desc' },
 ];
