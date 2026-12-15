@@ -12,14 +12,14 @@ export function AuthCheckingSkeleton({ variant = 'app' }: AuthCheckingSkeletonPr
         aria-label="Verificando sessão"
         className="flex min-h-screen items-center justify-center bg-gray-100 px-4"
       >
-        <Skeleton className="h-64 w-full max-w-[448px] bg-gray-200" />
+        <Skeleton className="max-w-auth h-64 w-full bg-gray-200" />
       </div>
     );
   }
 
   return (
     <div role="status" aria-label="Verificando sessão" className="min-h-screen bg-gray-100">
-      <div className="mx-auto flex max-w-[1120px] flex-col gap-6 px-6 py-6">
+      <div className="max-w-content mx-auto flex flex-col gap-6 px-6 py-6">
         <Skeleton className="h-10 w-full bg-gray-200" />
         <Skeleton className="h-48 w-full bg-gray-200" />
       </div>

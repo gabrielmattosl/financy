@@ -1,0 +1,28 @@
+import { Eye, EyeClosed, Lock } from 'lucide-react';
+import { useState } from 'react';
+
+import { FormField, type FormFieldProps } from '@/components/form-field';
+
+type PasswordFieldProps = Omit<FormFieldProps, 'icon' | 'type' | 'rightElement'>;
+
+export function PasswordField(props: PasswordFieldProps) {
+  const [isVisible, setIsVisible] = useState(false);
+
+  return (
+    <FormField
+      {...props}
+      icon={Lock}
+      type={isVisible ? 'text' : 'password'}
+      rightElement={
+        <button
+          type="button"
+          onClick={() => setIsVisible((prev) => !prev)}
+          aria-label={isVisible ? 'Ocultar senha' : 'Mostrar senha'}
+          className="focus-visible:ring-brand-base absolute top-1/2 right-3 -translate-y-1/2 rounded-sm p-1 text-gray-400 transition-colors hover:text-gray-600 focus-visible:ring-2 focus-visible:outline-none"
+        >
+          {isVisible ? <EyeClosed className="size-4" /> : <Eye className="size-4" />}
+        </button>
+      }
+    />
+  );
+}

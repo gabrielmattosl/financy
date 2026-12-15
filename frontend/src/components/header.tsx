@@ -22,7 +22,7 @@ const NAV_ITEMS = [
 export function Header() {
   return (
     <header className="sticky top-0 z-10 border-b border-gray-200 bg-white">
-      <div className="mx-auto flex h-16 max-w-[1120px] items-center justify-between px-6">
+      <div className="max-w-content mx-auto flex h-16 items-center justify-between px-6">
         <Link
           to={ROUTES.home}
           aria-label="Financy"
