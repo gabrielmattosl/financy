@@ -3,9 +3,9 @@
 Atualizado pelo agente ao fim de cada sessão.
 
 ## Resumo
-- Fase atual: F4 (transações e dashboard) — pronta para PR
-- Última tarefa concluída: F4 Transações e Dashboard (`feat/transacoes-dashboard`, Blocos 1, 2 e 3 concluídos)
-- Próxima tarefa: abrir PR da F4 (`feat/transacoes-dashboard`) e iniciar F5 (`feat/front-base`) após merge
+- Fase atual: F5 (front base) — pronta para PR (Blocos 1, 1b e 2 concluídos)
+- Última tarefa concluída: F5 Front base — Bloco 2 (`feat/front-base`)
+- Próxima tarefa: abrir PR da F5 (`feat/front-base` → `main`); depois iniciar F6 (Entrar e Cadastro)
 
 ## Tarefas
 | Tarefa | Branch | PR | Estado | Observações |
@@ -25,4 +25,6 @@ Atualizado pelo agente ao fim de cada sessão.
 | Processo e documentação (VCG) | `docs/processo-vcg` | #17 | concluída | Coluna Prevenção e registros em `ERROS.md`, regras em `AGENTS.md`, prazo 20/12 e cortes FSD 11.4 em `PLANO.md`, `FSD.md` e `DECISOES_TECNICAS.md` |
 | F3.2 Categorias Overview | `feat/categorias-overview` | #18 | concluída | Query protegida `categories: CategoriesOverview!`, ordenação pt-BR sem caixa/acentos, `totalCategories`, `totalTransactions`, `mostUsed` com desempate alfabético, número fixo de consultas, `schema.graphql` atualizado e 219 testes verdes |
 | F4 Brief (transações e dashboard) | `docs/f4-brief` | #19 | concluída | Brief dos 3 blocos da F4 em `docs/fases/F4-brief.md` |
-| F4 Transações e Dashboard | `feat/transacoes-dashboard` | — | pronta para PR | Blocos 1, 2 e 3 concluídos (CRUD, query `transactions` e query `dashboard`), `schema.graphql` atualizado e 369 testes verdes |
+| F4 Transações e Dashboard | `feat/transacoes-dashboard` | #20 | concluída | Blocos 1, 2 e 3 concluídos (CRUD, query `transactions` e query `dashboard`), `schema.graphql` atualizado e 369 testes verdes |
+| F5 Brief (front base) | `docs/f5-brief` | #21, #22 | concluída | Brief da F5 em `docs/fases/F5-brief.md` (revisado no padrão pizza.shop no PR #22) e `frontend/src/assets/Logo.svg` |
+| F5 Front base | `feat/front-base` | — | pronta para PR | Blocos 1, 1b e 2 concluídos (`tsconfig` app/node, Apollo, Zustand mínimo, rotas, layouts, cabeçalho, `NavLink`, `AccountMenu`, `ErrorPage` e 44 testes verdes); aguardando PR |

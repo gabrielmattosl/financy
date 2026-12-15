@@ -134,14 +134,17 @@ backend/
 ### 3.3 Frontend
 ```
 frontend/src/
-├─ main.tsx, App.tsx, routes.tsx
-├─ assets/     Logo.svg (copiado do pacote do Figma; nome com L maiúsculo)
-├─ lib/        apollo.ts, env.ts, format.ts (moeda, data), constants.ts (ícones e cores)
-├─ graphql/    documentos .graphql e gerado/ (codegen)
-├─ store/      auth.ts (Zustand)
-├─ components/ ui/ (shadcn), layout/ (Header, PageShell), StatCard, CategoryTag, CategoryIcon, TransactionTypeBadge, ConfirmDialog, EmptyState, Skeletons
-├─ pages/      LoginPage, SignupPage, DashboardPage, TransactionsPage, CategoriesPage, ProfilePage
-└─ modals/     TransactionModal, CategoryModal
+├─ main.tsx, app.tsx, routes.tsx, index.css
+├─ assets/          Logo.svg
+├─ lib/             apollo.ts, env.ts, format.ts, constants.ts, utils.ts (cn)
+├─ graphql/         types.ts (tipos à mão) e um arquivo por operação (F6+)
+├─ store/           auth.ts (Zustand)
+├─ components/      ui/ (shadcn), header.tsx, nav-link.tsx, account-menu.tsx e componentes usados por 2+ páginas
+└─ pages/
+   ├─ _layouts/     app.tsx (cabeçalho + Outlet, privado), auth.tsx (card central + Outlet, só visitante)
+   ├─ auth/         sign-in.tsx, sign-up.tsx
+   ├─ app/          dashboard/, transactions/, categories/, profile/ (cada pasta com a página e os componentes e modais só dela)
+   └─ error.tsx     error boundary da rota ("Algo deu errado. Recarregue a página.")
 ```
 Páginas só compõem componentes e chamam o Apollo; regras de formatação ficam em `lib/format.ts`. Nomes em camelCase/PascalCase consistentes (ex.: `CategoryTag`, `TransactionTypeBadge`, `StatCard`).
 

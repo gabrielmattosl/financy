@@ -21,10 +21,10 @@ jobs:
           cache: npm
           cache-dependency-path: ${{ matrix.project }}/package-lock.json
       - run: npm ci
-      - run: npm run lint --if-present
-      - run: npm run typecheck --if-present
-      - run: npm test --if-present
-      - run: npm run build --if-present
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
       - name: Auditoria de dependências (apenas aviso)
         run: npm audit --omit=dev || true
       - name: Esquema GraphQL atualizado (backend)
