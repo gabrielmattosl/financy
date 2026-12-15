@@ -12,7 +12,7 @@ Regras fixas para qualquer agente de código neste repositório. Caminhos sempre
 ## Fim de toda sessão
 1. Rodar `lint`, `typecheck`, `test` e `build` dos projetos tocados e colar a saída em `docs/fases/<tarefa>-resultado.md`. Saídas de comando nos resultados são coladas literalmente, nunca resumidas.
 2. Atualizar `docs/STATUS.md` (branch, estado, próximo passo).
-3. Registrar erros e soluções em `docs/ERROS.md` (rótulos `[spec]` se o FSD estiver errado ou ambíguo, `[design]` se o DESIGN faltar algo), sempre preenchendo a coluna "Prevenção"; erro de processo também vira regra neste arquivo.
+3. Registrar erros e soluções em `docs/ERROS.md` (rótulos `[spec]` se o FSD estiver errado ou ambíguo, `[design]` se o DESIGN faltar algo), sempre preenchendo a coluna "Prevenção"; erro de processo também vira regra neste arquivo. Todo prompt de ajuste no formato Esperado/Obtido gera linha no `docs/ERROS.md`, mesmo que o prompt não peça, e toda seção "Registrar" do prompt é gravada inteira (`ERROS.md` para erro corrigido ou aceito; "Dívidas técnicas" do `PLANO.md` para o que fica para depois).
 4. Rodar a etapa Refatorar do ciclo TDD e conferir o checklist de estilo.
 5. Commitar e parar. Quem abre o PR é o usuário.
 
