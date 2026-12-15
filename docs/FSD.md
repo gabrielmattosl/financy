@@ -475,7 +475,7 @@ Avatar com iniciais, nome e e-mail. Campo **Nome completo** (editável, 2–80),
 Título "Nova transação" (ou "Editar transação"), subtítulo "Registre sua despesa ou receita", botão fechar (X). Controle **Despesa / Receita** (padrão Despesa). Campos: **Descrição** (placeholder "Ex.: Almoço no restaurante"); **Data** (seletor; padrão hoje, data local do navegador); **Valor** (prefixo "R$", máscara `0,00` que preenche da direita para a esquerda e converte para centavos; ao colar, só os dígitos são aproveitados; apagar tudo volta a `0,00`; dígitos além do teto de R$ 20.000.000,00 são ignorados); **Categoria** (select; sem categorias: desabilitado, dica "Crie uma categoria primeiro." com link que fecha o modal e leva a `/categorias`). Botão **Salvar** (largura total). Em edição os campos vêm preenchidos; se a transação está sem categoria, o select vem vazio e exige escolha ("Escolha uma categoria."). Fechar (X, Esc, clique fora) descarta e limpa; não fecha enquanto salva. Sucesso: toast, fecha e recarrega os dados.
 
 ### 8.9 Modal de categoria
-Título "Nova categoria" (ou "Editar categoria"), subtítulo "Organize suas transações com categorias", X. **Sugestões** (só ao criar): pílulas clicáveis que preenchem título, ícone e cor; as que a pessoa já tem ficam desativadas:
+Título "Nova categoria" (ou "Editar categoria"), subtítulo "Organize suas transações com categorias", X. **Sugestões** (só ao criar; **Sugestões cortadas por prazo (11.4)**): pílulas clicáveis que preenchem título, ícone e cor; as que a pessoa já tem ficam desativadas:
 | Sugestão | Ícone | Cor |
 |---|---|---|
 | Alimentação | utensils | orange |
