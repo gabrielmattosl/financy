@@ -30,3 +30,35 @@ export interface User {
 export interface MeQueryData {
   me: Pick<User, 'id' | 'name' | 'email'>;
 }
+
+export interface AuthPayload {
+  token: string;
+  user: Pick<User, 'id' | 'name' | 'email'>;
+}
+
+export interface LoginInput {
+  email: string;
+  password: string;
+}
+
+export interface LoginMutationData {
+  login: AuthPayload;
+}
+
+export interface LoginMutationVariables {
+  input: LoginInput;
+}
+
+export interface RegisterInput {
+  name: string;
+  email: string;
+  password: string;
+}
+
+export interface RegisterMutationData {
+  register: AuthPayload;
+}
+
+export interface RegisterMutationVariables {
+  input: RegisterInput;
+}

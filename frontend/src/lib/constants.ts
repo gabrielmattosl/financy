@@ -31,6 +31,9 @@ export const ROUTES = {
 export const ERROR_MESSAGES = {
   unauthenticated: 'Sua sessão expirou. Entre novamente.',
   internal: 'Não foi possível completar a ação. Tente novamente.',
+  invalidCredentials: 'E-mail ou senha inválidos.',
+  emailTaken: 'Este e-mail já está cadastrado.',
+  comingSoon: 'Em breve.',
 } as const;
 
 export const CATEGORY_ICONS: readonly CategoryIcon[] = [

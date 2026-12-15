@@ -1,3 +1,5 @@
+import { ApolloClient, ApolloLink, InMemoryCache } from '@apollo/client';
+import { ApolloProvider } from '@apollo/client/react';
 import { cleanup, render, screen } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -14,8 +16,16 @@ const MOCK_USER: AuthUser = {
 const MOCK_TOKEN = 'test-jwt-token';
 
 function renderRoute(initialPath: string) {
+  const client = new ApolloClient({
+    link: ApolloLink.empty(),
+    cache: new InMemoryCache(),
+  });
   const router = createMemoryRouter(routes, { initialEntries: [initialPath] });
-  render(<RouterProvider router={router} />);
+  render(
+    <ApolloProvider client={client}>
+      <RouterProvider router={router} />
+    </ApolloProvider>,
+  );
   return router;
 }
 
