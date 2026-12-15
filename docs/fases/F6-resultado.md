@@ -186,15 +186,23 @@ src/app.tssrc/context.tssrc/env.tssrc/graphql/emit-schema.tssrc/graphql/format-e
 - **Refatorar (`98c1b2f`):** extraído `applyValidationFieldErrors` em `frontend/src/lib/graphql-errors.ts` para eliminar a duplicação do mapeamento de `extensions.fields` entre `sign-in.tsx` e `sign-up.tsx` (removendo também casts `as` no loop), sem alterar comportamento nem testes. Prettier rodado antes de cada commit.
 
 ### Conferência manual com o backend rodando
-- **Servidores testados:** `DATABASE_URL="file:/tmp/financy-manual-f6.db" npm --prefix backend run db:deploy` aplicou a migração `20261209175216_init` sem erro; backend (`:4000`) e frontend (`:5173`, com `VITE_BACKEND_URL=http://localhost:4000/graphql`) subiram limpos.
-- **Bloqueio na automação do navegador:** ao tentar conectar no Chrome para executar a conferência interativa, o Chrome local não estava com depuração remota ativa (`Could not find DevToolsActivePort for chrome at /home/gabezin/.config/google-chrome/DevToolsActivePort`). Os servidores temporários e o banco `/tmp/financy-manual-f6.db` foram encerrados/removidos.
-- **Passos pendentes para conferência manual local pelo usuário (com backend e frontend rodando):**
-  1. Abrir `/` → clicar em **Criar conta** (`/cadastro`) → preencher nome, e-mail e senha → clicar em **Cadastrar** → conferir redirecionamento para o Dashboard em `/` e sessão gravada somente em `sessionStorage`.
-  2. Recarregar a página (F5) → conferir que a sessão permanece ativa via `me` e o Dashboard continua visível.
-  3. Limpar sessão / sair e entrar em `/` com **Lembrar-me** marcado → conferir gravação somente em `localStorage` → fechar e reabrir a aba em `/` e conferir que a sessão permanece.
-  4. Tentar entrar com senha errada → conferir `Alert` no topo do formulário: `"E-mail ou senha inválidos."`.
-  5. Tentar cadastrar o mesmo e-mail em `/cadastro` → conferir erro no campo E-mail: `"Este e-mail já está cadastrado."`.
-  6. Desligar o backend e tentar enviar o formulário → conferir toast `"Não foi possível completar a ação. Tente novamente."` e que o botão volta a ficar ativo.
+Feita pela revisão em 15/12 (backend com SQLite temporário e front em porta separada):
+
+| Teste | Resultado |
+|---|---|
+| Medidas | input e botão 48px, botão brand-base, card 448px com padding 32px, fonte Inter |
+| Envio vazio | "Campo obrigatório." nos 3 campos |
+| Cadastro | Dashboard; sessão só no sessionStorage; iniciais "AT" no cabeçalho |
+| Recarregar em /transacoes | continua logado na mesma página |
+| Senha errada | alerta "E-mail ou senha inválidos."; botão volta a ficar ativo |
+| Entrar com Lembrar-me | sessão só no localStorage, com apenas token e user |
+| E-mail repetido (maiúsculas) | "Este e-mail já está cadastrado." no campo |
+| /abc sem sessão | "Página não encontrada" com "Ir para o login" |
+| Token falso salvo | sessão apagada; login com "Sua sessão expirou. Entre novamente." |
+| Backend desligado com sessão | Dashboard com toast de INTERNAL; sessão mantida |
+| Backend desligado no login | toast de INTERNAL; botão volta a ficar ativo |
+| Servidor sem resposta | skeleton aos 5 s; Dashboard com toast e sessão mantida aos 12 s |
+| Logs do backend | e-mail mascarado; token nunca registrado |
 
 ### Saídas literais das verificações (Fim da F6)
 
