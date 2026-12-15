@@ -1,11 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import {
-  type AuthUser,
-  readStoredSession,
-  SESSION_STORAGE_KEY,
-  useAuthStore,
-} from '@/store/auth';
+import { type AuthUser, readStoredSession, SESSION_STORAGE_KEY, useAuthStore } from '@/store/auth';
 
 const MOCK_USER: AuthUser = {
   id: 'user-1',
