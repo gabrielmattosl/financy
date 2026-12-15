@@ -1,12 +1,15 @@
-import { Button } from '@/components/ui/button';
+import { ApolloProvider } from '@apollo/client/react';
+import { RouterProvider } from 'react-router';
+
+import { Toaster } from '@/components/ui/sonner';
+import { apolloClient } from '@/lib/apollo';
+import { router } from '@/routes';
 
 export function App() {
   return (
-    <main className="min-h-screen bg-gray-100 p-6 text-gray-800">
-      <h1 className="text-2xl font-bold">Financy</h1>
-      <div className="mt-4">
-        <Button type="button">Entrar</Button>
-      </div>
-    </main>
+    <ApolloProvider client={apolloClient}>
+      <Toaster />
+      <RouterProvider router={router} />
+    </ApolloProvider>
   );
 }
