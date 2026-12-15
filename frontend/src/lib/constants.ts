@@ -7,6 +7,7 @@ import {
   Gift,
   HeartPulse,
   House,
+  type LucideIcon,
   Mailbox,
   PawPrint,
   PiggyBank,
@@ -15,7 +16,6 @@ import {
   Ticket,
   ToolCase,
   Utensils,
-  type LucideIcon,
 } from 'lucide-react';
 
 export const CATEGORY_ICONS = [
