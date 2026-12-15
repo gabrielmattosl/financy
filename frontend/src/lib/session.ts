@@ -1,6 +1,6 @@
 import { toast } from 'sonner';
 
-import { ERROR_MESSAGES } from '@/lib/constants';
+import { MESSAGES } from '@/lib/constants';
 import { isUnauthenticatedError } from '@/lib/graphql-errors';
 import { type AuthUser, useAuthStore } from '@/store/auth';
 
@@ -51,7 +51,7 @@ export async function verifySession(fetchMe: FetchMeFn): Promise<void> {
       return;
     }
 
-    toast.error(ERROR_MESSAGES.internal);
+    toast.error(MESSAGES.internal);
     useAuthStore.getState().setCheckingAuth(false);
   }
 }

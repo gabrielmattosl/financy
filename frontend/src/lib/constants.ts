@@ -28,7 +28,7 @@ export const ROUTES = {
   profile: '/perfil',
 } as const;
 
-export const ERROR_MESSAGES = {
+export const MESSAGES = {
   unauthenticated: 'Sua sessão expirou. Entre novamente.',
   internal: 'Não foi possível completar a ação. Tente novamente.',
   invalidCredentials: 'E-mail ou senha inválidos.',
@@ -36,7 +36,7 @@ export const ERROR_MESSAGES = {
   comingSoon: 'Em breve.',
 } as const;
 
-export const CATEGORY_ICONS: readonly CategoryIcon[] = [
+export const CATEGORY_ICONS: readonly [CategoryIcon, ...CategoryIcon[]] = [
   'BRIEFCASE_BUSINESS',
   'CAR_FRONT',
   'HEART_PULSE',
@@ -74,7 +74,7 @@ export const CATEGORY_ICON_MAP: Record<CategoryIcon, LucideIcon> = {
   RECEIPT_TEXT: ReceiptText,
 };
 
-export const CATEGORY_COLORS: readonly CategoryColor[] = [
+export const CATEGORY_COLORS: readonly [CategoryColor, ...CategoryColor[]] = [
   'BLUE',
   'PURPLE',
   'PINK',

@@ -3,7 +3,7 @@ import { SetContextLink } from '@apollo/client/link/context';
 import { ErrorLink } from '@apollo/client/link/error';
 import { toast } from 'sonner';
 
-import { ERROR_MESSAGES, ROUTES } from '@/lib/constants';
+import { MESSAGES, ROUTES } from '@/lib/constants';
 import { env } from '@/lib/env';
 import { isUnauthenticatedError } from '@/lib/graphql-errors';
 import { useAuthStore } from '@/store/auth';
@@ -34,7 +34,7 @@ export function createUnauthenticatedHandler({
 
     try {
       useAuthStore.getState().clearSession();
-      toast.error(ERROR_MESSAGES.unauthenticated, { id: SESSION_EXPIRED_TOAST_ID });
+      toast.error(MESSAGES.unauthenticated, { id: SESSION_EXPIRED_TOAST_ID });
       navigateToLogin();
       await clearStore();
     } finally {

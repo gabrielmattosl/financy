@@ -62,3 +62,24 @@ export interface RegisterMutationData {
 export interface RegisterMutationVariables {
   input: RegisterInput;
 }
+
+export interface Category {
+  id: string;
+  title: string;
+  description: string | null;
+  icon: CategoryIcon;
+  color: CategoryColor;
+  transactionCount: number;
+  balanceCents: number;
+}
+
+export interface CategoriesOverview {
+  categories: Category[];
+  totalCategories: number;
+  totalTransactions: number;
+  mostUsed: Category | null;
+}
+
+export interface CategoriesQueryData {
+  categories: CategoriesOverview;
+}
