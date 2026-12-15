@@ -27,3 +27,4 @@ Extras (branch `extras`, só depois do envio do desafio): Docker e docker-compos
 - Busca `contains` no SQLite ignora maiúsculas/minúsculas apenas em letras ASCII (limitação aceita no FSD 4.4; documentar no `README.md` na F10).
 - CLI `prisma@6.19.3` possui 4 avisos de vulnerabilidade apenas em devDependencies (`npm audit --omit=dev` limpo; revisão depende de Prisma 7, fora do FSD).
 - `Button` e `Input` do shadcn com 32px de altura (`h-8`); o DESIGN pede input de ~44px; ajustar na F6 conferindo com o Figma.
+- Chunk principal do `vite build` no frontend passa de 500 kB (`718 kB` com Apollo Client, React Router e Radix); avaliar code-splitting por rota na F10 se necessário.

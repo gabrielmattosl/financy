@@ -3,9 +3,9 @@
 Atualizado pelo agente ao fim de cada sessão.
 
 ## Resumo
-- Fase atual: F5 (front base) — em andamento (Blocos 1 e 1b concluídos; falta Bloco 2)
-- Última tarefa concluída: F5 Front base — Bloco 1b (`feat/front-base`)
-- Próxima tarefa: executar Bloco 2 da F5 (`feat/front-base`: Apollo, sessão mínima, rotas, layouts e cabeçalho)
+- Fase atual: F5 (front base) — pronta para PR (Blocos 1, 1b e 2 concluídos)
+- Última tarefa concluída: F5 Front base — Bloco 2 (`feat/front-base`)
+- Próxima tarefa: abrir PR da F5 (`feat/front-base` → `main`); depois iniciar F6 (Entrar e Cadastro)
 
 ## Tarefas
 | Tarefa | Branch | PR | Estado | Observações |
@@ -27,4 +27,4 @@ Atualizado pelo agente ao fim de cada sessão.
 | F4 Brief (transações e dashboard) | `docs/f4-brief` | #19 | concluída | Brief dos 3 blocos da F4 em `docs/fases/F4-brief.md` |
 | F4 Transações e Dashboard | `feat/transacoes-dashboard` | #20 | concluída | Blocos 1, 2 e 3 concluídos (CRUD, query `transactions` e query `dashboard`), `schema.graphql` atualizado e 369 testes verdes |
 | F5 Brief (front base) | `docs/f5-brief` | #21, #22 | concluída | Brief da F5 em `docs/fases/F5-brief.md` (revisado no padrão pizza.shop no PR #22) e `frontend/src/assets/Logo.svg` |
-| F5 Front base | `feat/front-base` | — | em andamento | Blocos 1 e 1b concluídos (alias `@/`, shadcn/ui com tema DESIGN, `@fontsource-variable/inter`, ESLint/Prettier e 29 testes); falta Bloco 2 |
+| F5 Front base | `feat/front-base` | — | pronta para PR | Blocos 1, 1b e 2 concluídos (`tsconfig` app/node, Apollo, Zustand mínimo, rotas, layouts, cabeçalho, `NavLink`, `AccountMenu`, `ErrorPage` e 44 testes verdes); aguardando PR |

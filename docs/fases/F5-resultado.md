@@ -309,6 +309,147 @@ Checking formatting...
 
 ---
 
+## Ajuste pré-Bloco 2 — Separação de `tsconfig` (app vs node)
+
+- Commit `0e83c55`: `frontend/tsconfig.json` passou a declarar apenas `files: []` e `references` para `tsconfig.app.json` (`include: ["src"]`, `types: ["vite/client"]`, alias `@/*`) e `tsconfig.node.json` (`include: ["vite.config.ts", "vitest.config.ts"]`, `types: ["node"]`).
+- Script `typecheck` atualizado para `tsc -p tsconfig.app.json --noEmit && tsc -p tsconfig.node.json --noEmit`.
+
+### Saída literal — prova de falha do `typecheck` com `process.env` em `src/` (arquivo temporário removido antes do commit)
+```text
+npm notice run financy-frontend@0.0.0 typecheck
+npm notice run tsc -p tsconfig.app.json --noEmit && tsc -p tsconfig.node.json --noEmit
+src/_node-types-check.ts:1:35 - error TS2591: Cannot find name 'process'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node` and then add 'node' to the types field in your tsconfig.
+
+1 export const forbiddenNodeUsage = process.env.NODE_ENV;
+                                    ~~~~~~~
+
+
+Found 1 error in src/_node-types-check.ts:1
+```
+
+---
+
+## Bloco 2 — Apollo, sessão mínima, rotas, layouts e cabeçalho
+
+### Escopo entregue
+- `frontend/src/graphql/types.ts`: tipos manuais `User`, `TransactionType`, `CategoryIcon` e `CategoryColor` (FSD 5.1, 5.2 e 11.4).
+- `frontend/src/store/auth.ts`: store Zustand mínimo (`token`, `user`, `isCheckingAuth` iniciando `false`, `setSession` e `clearSession`).
+- `frontend/src/lib/apollo.ts`: Apollo Client (`@apollo/client@4.3.11`) com `HttpLink` para `env.VITE_BACKEND_URL` e `SetContextLink` injetando `Authorization: Bearer <token>` a partir do store (sem cabeçalho quando não há token).
+- `frontend/src/routes.tsx`: `createBrowserRouter` com as regras do FSD 7.2 (`/` mostra `SignIn` sem sessão e `Dashboard` com sessão; `/cadastro` só visitante; `/transacoes`, `/categorias`, `/perfil` privadas; `*` redireciona para `/`; `isCheckingAuth: true` não redireciona e exibe `Skeleton`; error boundary com `ErrorPage`).
+- `frontend/src/pages/error.tsx`: exibe `"Algo deu errado. Recarregue a página."`.
+- `frontend/src/pages/_layouts/auth.tsx` e `frontend/src/pages/_layouts/app.tsx`: layouts com `Outlet` (`AuthLayout` com `Logo.svg` acima de `Card` de 448px sobre `gray-100`; `AppLayout` com `Header` e contêiner de largura máxima 1120px).
+- `frontend/src/components/header.tsx`, `frontend/src/components/nav-link.tsx`, `frontend/src/components/account-menu.tsx` e `frontend/src/components/auth-checking-skeleton.tsx`: logo com link para `/`, links `Dashboard`, `Transações` e `Categorias` com estado ativo (`brand-base`, peso 600), menu compacto mobile com `DropdownMenu` (ícone `ChevronDown` do DESIGN) e avatar com `getInitials(user.name)` levando a `/perfil`.
+- Páginas placeholder com `<title>` nativo do React 19: `SignIn`, `SignUp`, `Dashboard`, `Transactions`, `Categories`, `Profile`.
+- `frontend/src/app.tsx`: monta `ApolloProvider`, `<Toaster />` do `sonner` uma única vez e `RouterProvider`.
+
+### Pacotes instalados no Bloco 2
+Nenhum pacote novo instalado no Bloco 2 (todas as dependências já estavam instaladas nos Blocos 1 e 1b).
+
+### Ciclo TDD — Bloco 2
+- **Vermelho (`66e0156`):** `15 failed | 29 passed (44)`. Todos os 15 novos testes falharam (`src/components/nav-link.test.tsx`: 2/2 falhando; `src/routes.test.tsx`: 13/13 falhando).
+  - **Testes que já passavam no commit vermelho:** os 29 testes de `src/lib/format.test.ts` (implementados e concluídos no Bloco 1; fora do escopo do Bloco 2).
+- **Verde (`91c60fa`):** `44 passed (44)` sem nenhuma alteração nos arquivos de teste.
+- **Refatorar (`163b644`):** extraído o componente compartilhado `AuthCheckingSkeleton` (eliminando duplicação do skeleton de verificação de sessão em `AuthLayout`, `AppLayout`, `HomeRoute` e `FallbackRoute`), centralizadas as constantes `ROUTES` em `src/lib/constants.ts` e unificados os tipos de enums (`CategoryIcon`, `CategoryColor` e `TransactionType`) em `src/graphql/types.ts` sem alterar os testes.
+
+### Conferência manual (`npm run dev`)
+- `cd frontend && VITE_BACKEND_URL=http://localhost:4000/graphql npm run dev` iniciou o Vite v8.4.3 em `http://localhost:5173/` em `172 ms` sem erros; sem sessão ativa no store inicial, `/` renderiza `SignIn` ("Fazer login") dentro do `AuthLayout` (logo + card central sobre `gray-100`).
+
+### Saídas literais das verificações — Bloco 2 (fim da F5)
+
+#### `cd frontend && npm run lint && npm run typecheck && npm test && npm run build && npx prettier --check .`
+```text
+npm notice run financy-frontend@0.0.0 lint
+npm notice run eslint .
+npm notice run financy-frontend@0.0.0 typecheck
+npm notice run tsc -p tsconfig.app.json --noEmit && tsc -p tsconfig.node.json --noEmit
+npm notice run financy-frontend@0.0.0 test
+npm notice run vitest run
+
+ RUN  v5.1.2 /home/gabezin/projetos/financy/frontend
+
+
+ ❯ src/routes.test.tsx [queued]
+
+ Test Files 0 passed (3)
+      Tests 0 passed (0)
+   Start at 22:10:59
+   Duration 503ms
+ ✓ src/lib/format.test.ts (29 tests) 8ms
+
+ ❯ src/components/nav-link.test.tsx 0/2
+ ❯ src/routes.test.tsx [queued]
+
+ Test Files 1 passed (3)
+      Tests 29 passed (31)
+   Start at 22:10:59
+   Duration 604ms
+ ✓ src/components/nav-link.test.tsx (2 tests) 75ms
+
+ ❯ src/routes.test.tsx 0/13
+
+ Test Files 2 passed (3)
+      Tests 31 passed (44)
+   Start at 22:10:59
+   Duration 907ms
+
+ ❯ src/routes.test.tsx 1/13
+
+ Test Files 2 passed (3)
+      Tests 32 passed (44)
+   Start at 22:10:59
+   Duration 1.01s
+ ✓ src/routes.test.tsx (13 tests) 156ms
+
+ Test Files  3 passed (3)
+      Tests  44 passed (44)
+   Start at  22:10:59
+   Duration  1.07s (environment 62%, import 23%, tests 12%, transform 3%)
+
+npm notice run financy-frontend@0.0.0 build
+npm notice run vite build
+vite v8.4.3 building client environment for production...
+
+transforming (1672) node_modules/lucide-react/dist/esm/icons/fast-forward.mjs
+transforming (1673) node_modules/lucide-react/dist/esm/icons/git-pull-request-cr
+✓ 3079 modules transformed.
+
+rendering chunks (1)...
+computing gzip size...
+
+dist/index.html                                              0.39 kB │ gzip:   0.26 kB
+dist/assets/Logo-DqlRxsVm.svg                                6.19 kB │ gzip:   2.33 kB
+dist/assets/inter-vietnamese-wght-normal-DhWuCktV.woff2     10.30 kB
+dist/assets/inter-greek-ext-wght-normal-B3KD7d9_.woff2      11.33 kB
+dist/assets/inter-cyrillic-wght-normal-2agz58b6.woff2       18.78 kB
+dist/assets/inter-greek-wght-normal-Cya7PFu9.woff2          18.90 kB
+dist/assets/inter-cyrillic-ext-wght-normal-msQlbvh4.woff2   25.98 kB
+dist/assets/inter-latin-wght-normal-B-_oQOMI.woff2          48.36 kB
+dist/assets/inter-latin-ext-wght-normal-D1UEuuI2.woff2      85.16 kB
+dist/assets/index-DsrWi49q.css                              40.62 kB │ gzip:   8.18 kB
+dist/assets/index-CFgUCHvq.js                              718.12 kB │ gzip: 223.02 kB
+
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 363ms
+npm notice run financy-frontend@0.0.0 npx
+npm notice run 'prettier' --check .
+Checking formatting...
+.env.example.prettierignore.prettierrccomponents.jsoneslint.config.mjsindex.htmlpackage-lock.jsonpackage.jsonsrc/app.tsxsrc/assets/Logo.svgsrc/components/account-menu.tsxsrc/components/auth-checking-skeleton.tsxsrc/components/header.tsxsrc/components/nav-link.test.tsxsrc/components/nav-link.tsxsrc/components/ui/avatar.tsxsrc/components/ui/button.tsxsrc/components/ui/card.tsxsrc/components/ui/dropdown-menu.tsxsrc/components/ui/input.tsxsrc/components/ui/label.tsxsrc/components/ui/separator.tsxsrc/components/ui/skeleton.tsxsrc/components/ui/sonner.tsxsrc/components/ui/spinner.tsxsrc/graphql/types.tssrc/index.csssrc/lib/apollo.tssrc/lib/constants.tssrc/lib/env.tssrc/lib/format.test.tssrc/lib/format.tssrc/lib/utils.tssrc/main.tsxsrc/pages/_layouts/app.tsxsrc/pages/_layouts/auth.tsxsrc/pages/app/categories/categories.tsxsrc/pages/app/dashboard/dashboard.tsxsrc/pages/app/profile/profile.tsxsrc/pages/app/transactions/transactions.tsxsrc/pages/auth/sign-in.tsxsrc/pages/auth/sign-up.tsxsrc/pages/error.tsxsrc/routes.test.tsxsrc/routes.tsxsrc/store/auth.tstsconfig.app.jsontsconfig.jsontsconfig.node.jsonvite.config.tsvitest.config.tsAll matched files use Prettier code style!
+```
+
+#### `cd backend && npx prettier --check .`
+```text
+npm notice run financy-backend@0.0.0 npx
+npm notice run 'prettier' --check .
+Checking formatting...
+.env.example.prettierignore.prettierrceslint.config.mjspackage-lock.jsonpackage.jsonprisma/migrations/20261209175216_init/migration.sqlprisma/migrations/migration_lock.tomlprisma/schema.prismasrc/app.tssrc/context.tssrc/env.tssrc/graphql/emit-schema.tssrc/graphql/format-error.tssrc/graphql/schema.tssrc/graphql/validation-rules.tssrc/lib/auth-guard.tssrc/lib/dates.tssrc/lib/errors.tssrc/lib/jwt.tssrc/lib/logger.tssrc/lib/password.tssrc/lib/period-validation.tssrc/lib/prisma.tssrc/lib/text-validation.tssrc/lib/validation.tssrc/modules/auth/auth.resolver.tssrc/modules/auth/auth.schemas.tssrc/modules/auth/auth.service.tssrc/modules/auth/auth.types.tssrc/modules/category/category.resolver.tssrc/modules/category/category.schemas.tssrc/modules/category/category.service.tssrc/modules/category/category.types.tssrc/modules/dashboard/dashboard.resolver.tssrc/modules/dashboard/dashboard.schemas.tssrc/modules/dashboard/dashboard.service.tssrc/modules/dashboard/dashboard.types.tssrc/modules/transaction/transaction.resolver.tssrc/modules/transaction/transaction.schemas.tssrc/modules/transaction/transaction.service.tssrc/modules/transaction/transaction.types.tssrc/server.tstests/helpers/graphql-test.tstests/helpers/test-db.tstests/integration/app.test.tstests/integration/auth-context.test.tstests/integration/auth.test.tstests/integration/category-overview.test.tstests/integration/category.test.tstests/integration/dashboard.test.tstests/integration/graphql.test.tstests/integration/prisma.test.tstests/integration/profile.test.tstests/integration/transaction-list.test.tstests/integration/transaction.test.tstests/tsconfig.jsontests/unit/auth-guard.test.tstests/unit/auth-validation.test.tstests/unit/category-validation.test.tstests/unit/context.test.tstests/unit/dashboard-validation.test.tstests/unit/dates.test.tstests/unit/env.test.tstests/unit/format-error.test.tstests/unit/jwt.test.tstests/unit/logger.test.tstests/unit/password.test.tstests/unit/smoke.test.tstests/unit/transaction-filter-validation.test.tstests/unit/transaction-service.test.tstests/unit/transaction-validation.test.tstests/unit/validation-rules.test.tstsconfig.jsonvitest.config.tsAll matched files use Prettier code style!
+```
+
+---
+
 ## Bloco 1b — Adaptação ao padrão pizza.shop
 
 ### Escopo entregue
@@ -332,6 +473,7 @@ Checking formatting...
 - `tw-animate-css`: `^1.4.0` (instalado pela CLI do shadcn)
 
 **DevDependencies:**
+- `@types/node`: `^26.6.12` (fora da lista do brief; necessário para os tipos de `node:url` em `vite.config.ts` e `vitest.config.ts`)
 - `eslint-plugin-simple-import-sort`: `^14.0.0`
 - `prettier-plugin-tailwindcss`: `^0.8.1`
 
@@ -476,6 +618,147 @@ npm notice run financy-frontend@0.0.0 npx
 npm notice run 'prettier' --check .
 Checking formatting...
 .env.example.prettierignore.prettierrccomponents.jsoneslint.config.mjsindex.htmlpackage-lock.jsonpackage.jsonsrc/app.tsxsrc/assets/Logo.svgsrc/components/ui/avatar.tsxsrc/components/ui/button.tsxsrc/components/ui/card.tsxsrc/components/ui/dropdown-menu.tsxsrc/components/ui/input.tsxsrc/components/ui/label.tsxsrc/components/ui/separator.tsxsrc/components/ui/skeleton.tsxsrc/components/ui/sonner.tsxsrc/components/ui/spinner.tsxsrc/index.csssrc/lib/constants.tssrc/lib/env.tssrc/lib/format.test.tssrc/lib/format.tssrc/lib/utils.tssrc/main.tsxtsconfig.jsonvite.config.tsvitest.config.tsAll matched files use Prettier code style!
+```
+
+#### `cd backend && npx prettier --check .`
+```text
+npm notice run financy-backend@0.0.0 npx
+npm notice run 'prettier' --check .
+Checking formatting...
+.env.example.prettierignore.prettierrceslint.config.mjspackage-lock.jsonpackage.jsonprisma/migrations/20261209175216_init/migration.sqlprisma/migrations/migration_lock.tomlprisma/schema.prismasrc/app.tssrc/context.tssrc/env.tssrc/graphql/emit-schema.tssrc/graphql/format-error.tssrc/graphql/schema.tssrc/graphql/validation-rules.tssrc/lib/auth-guard.tssrc/lib/dates.tssrc/lib/errors.tssrc/lib/jwt.tssrc/lib/logger.tssrc/lib/password.tssrc/lib/period-validation.tssrc/lib/prisma.tssrc/lib/text-validation.tssrc/lib/validation.tssrc/modules/auth/auth.resolver.tssrc/modules/auth/auth.schemas.tssrc/modules/auth/auth.service.tssrc/modules/auth/auth.types.tssrc/modules/category/category.resolver.tssrc/modules/category/category.schemas.tssrc/modules/category/category.service.tssrc/modules/category/category.types.tssrc/modules/dashboard/dashboard.resolver.tssrc/modules/dashboard/dashboard.schemas.tssrc/modules/dashboard/dashboard.service.tssrc/modules/dashboard/dashboard.types.tssrc/modules/transaction/transaction.resolver.tssrc/modules/transaction/transaction.schemas.tssrc/modules/transaction/transaction.service.tssrc/modules/transaction/transaction.types.tssrc/server.tstests/helpers/graphql-test.tstests/helpers/test-db.tstests/integration/app.test.tstests/integration/auth-context.test.tstests/integration/auth.test.tstests/integration/category-overview.test.tstests/integration/category.test.tstests/integration/dashboard.test.tstests/integration/graphql.test.tstests/integration/prisma.test.tstests/integration/profile.test.tstests/integration/transaction-list.test.tstests/integration/transaction.test.tstests/tsconfig.jsontests/unit/auth-guard.test.tstests/unit/auth-validation.test.tstests/unit/category-validation.test.tstests/unit/context.test.tstests/unit/dashboard-validation.test.tstests/unit/dates.test.tstests/unit/env.test.tstests/unit/format-error.test.tstests/unit/jwt.test.tstests/unit/logger.test.tstests/unit/password.test.tstests/unit/smoke.test.tstests/unit/transaction-filter-validation.test.tstests/unit/transaction-service.test.tstests/unit/transaction-validation.test.tstests/unit/validation-rules.test.tstsconfig.jsonvitest.config.tsAll matched files use Prettier code style!
+```
+
+---
+
+## Ajuste pré-Bloco 2 — Separação de `tsconfig` (app vs node)
+
+- Commit `0e83c55`: `frontend/tsconfig.json` passou a declarar apenas `files: []` e `references` para `tsconfig.app.json` (`include: ["src"]`, `types: ["vite/client"]`, alias `@/*`) e `tsconfig.node.json` (`include: ["vite.config.ts", "vitest.config.ts"]`, `types: ["node"]`).
+- Script `typecheck` atualizado para `tsc -p tsconfig.app.json --noEmit && tsc -p tsconfig.node.json --noEmit`.
+
+### Saída literal — prova de falha do `typecheck` com `process.env` em `src/` (arquivo temporário removido antes do commit)
+```text
+npm notice run financy-frontend@0.0.0 typecheck
+npm notice run tsc -p tsconfig.app.json --noEmit && tsc -p tsconfig.node.json --noEmit
+src/_node-types-check.ts:1:35 - error TS2591: Cannot find name 'process'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node` and then add 'node' to the types field in your tsconfig.
+
+1 export const forbiddenNodeUsage = process.env.NODE_ENV;
+                                    ~~~~~~~
+
+
+Found 1 error in src/_node-types-check.ts:1
+```
+
+---
+
+## Bloco 2 — Apollo, sessão mínima, rotas, layouts e cabeçalho
+
+### Escopo entregue
+- `frontend/src/graphql/types.ts`: tipos manuais `User`, `TransactionType`, `CategoryIcon` e `CategoryColor` (FSD 5.1, 5.2 e 11.4).
+- `frontend/src/store/auth.ts`: store Zustand mínimo (`token`, `user`, `isCheckingAuth` iniciando `false`, `setSession` e `clearSession`).
+- `frontend/src/lib/apollo.ts`: Apollo Client (`@apollo/client@4.3.11`) com `HttpLink` para `env.VITE_BACKEND_URL` e `SetContextLink` injetando `Authorization: Bearer <token>` a partir do store (sem cabeçalho quando não há token).
+- `frontend/src/routes.tsx`: `createBrowserRouter` com as regras do FSD 7.2 (`/` mostra `SignIn` sem sessão e `Dashboard` com sessão; `/cadastro` só visitante; `/transacoes`, `/categorias`, `/perfil` privadas; `*` redireciona para `/`; `isCheckingAuth: true` não redireciona e exibe `Skeleton`; error boundary com `ErrorPage`).
+- `frontend/src/pages/error.tsx`: exibe `"Algo deu errado. Recarregue a página."`.
+- `frontend/src/pages/_layouts/auth.tsx` e `frontend/src/pages/_layouts/app.tsx`: layouts com `Outlet` (`AuthLayout` com `Logo.svg` acima de `Card` de 448px sobre `gray-100`; `AppLayout` com `Header` e contêiner de largura máxima 1120px).
+- `frontend/src/components/header.tsx`, `frontend/src/components/nav-link.tsx`, `frontend/src/components/account-menu.tsx` e `frontend/src/components/auth-checking-skeleton.tsx`: logo com link para `/`, links `Dashboard`, `Transações` e `Categorias` com estado ativo (`brand-base`, peso 600), menu compacto mobile com `DropdownMenu` (ícone `ChevronDown` do DESIGN) e avatar com `getInitials(user.name)` levando a `/perfil`.
+- Páginas placeholder com `<title>` nativo do React 19: `SignIn`, `SignUp`, `Dashboard`, `Transactions`, `Categories`, `Profile`.
+- `frontend/src/app.tsx`: monta `ApolloProvider`, `<Toaster />` do `sonner` uma única vez e `RouterProvider`.
+
+### Pacotes instalados no Bloco 2
+Nenhum pacote novo instalado no Bloco 2 (todas as dependências já estavam instaladas nos Blocos 1 e 1b).
+
+### Ciclo TDD — Bloco 2
+- **Vermelho (`66e0156`):** `15 failed | 29 passed (44)`. Todos os 15 novos testes falharam (`src/components/nav-link.test.tsx`: 2/2 falhando; `src/routes.test.tsx`: 13/13 falhando).
+  - **Testes que já passavam no commit vermelho:** os 29 testes de `src/lib/format.test.ts` (implementados e concluídos no Bloco 1; fora do escopo do Bloco 2).
+- **Verde (`91c60fa`):** `44 passed (44)` sem nenhuma alteração nos arquivos de teste.
+- **Refatorar (`163b644`):** extraído o componente compartilhado `AuthCheckingSkeleton` (eliminando duplicação do skeleton de verificação de sessão em `AuthLayout`, `AppLayout`, `HomeRoute` e `FallbackRoute`), centralizadas as constantes `ROUTES` em `src/lib/constants.ts` e unificados os tipos de enums (`CategoryIcon`, `CategoryColor` e `TransactionType`) em `src/graphql/types.ts` sem alterar os testes.
+
+### Conferência manual (`npm run dev`)
+- `cd frontend && VITE_BACKEND_URL=http://localhost:4000/graphql npm run dev` iniciou o Vite v8.4.3 em `http://localhost:5173/` em `172 ms` sem erros; sem sessão ativa no store inicial, `/` renderiza `SignIn` ("Fazer login") dentro do `AuthLayout` (logo + card central sobre `gray-100`).
+
+### Saídas literais das verificações — Bloco 2 (fim da F5)
+
+#### `cd frontend && npm run lint && npm run typecheck && npm test && npm run build && npx prettier --check .`
+```text
+npm notice run financy-frontend@0.0.0 lint
+npm notice run eslint .
+npm notice run financy-frontend@0.0.0 typecheck
+npm notice run tsc -p tsconfig.app.json --noEmit && tsc -p tsconfig.node.json --noEmit
+npm notice run financy-frontend@0.0.0 test
+npm notice run vitest run
+
+ RUN  v5.1.2 /home/gabezin/projetos/financy/frontend
+
+
+ ❯ src/routes.test.tsx [queued]
+
+ Test Files 0 passed (3)
+      Tests 0 passed (0)
+   Start at 22:10:59
+   Duration 503ms
+ ✓ src/lib/format.test.ts (29 tests) 8ms
+
+ ❯ src/components/nav-link.test.tsx 0/2
+ ❯ src/routes.test.tsx [queued]
+
+ Test Files 1 passed (3)
+      Tests 29 passed (31)
+   Start at 22:10:59
+   Duration 604ms
+ ✓ src/components/nav-link.test.tsx (2 tests) 75ms
+
+ ❯ src/routes.test.tsx 0/13
+
+ Test Files 2 passed (3)
+      Tests 31 passed (44)
+   Start at 22:10:59
+   Duration 907ms
+
+ ❯ src/routes.test.tsx 1/13
+
+ Test Files 2 passed (3)
+      Tests 32 passed (44)
+   Start at 22:10:59
+   Duration 1.01s
+ ✓ src/routes.test.tsx (13 tests) 156ms
+
+ Test Files  3 passed (3)
+      Tests  44 passed (44)
+   Start at  22:10:59
+   Duration  1.07s (environment 62%, import 23%, tests 12%, transform 3%)
+
+npm notice run financy-frontend@0.0.0 build
+npm notice run vite build
+vite v8.4.3 building client environment for production...
+
+transforming (1672) node_modules/lucide-react/dist/esm/icons/fast-forward.mjs
+transforming (1673) node_modules/lucide-react/dist/esm/icons/git-pull-request-cr
+✓ 3079 modules transformed.
+
+rendering chunks (1)...
+computing gzip size...
+
+dist/index.html                                              0.39 kB │ gzip:   0.26 kB
+dist/assets/Logo-DqlRxsVm.svg                                6.19 kB │ gzip:   2.33 kB
+dist/assets/inter-vietnamese-wght-normal-DhWuCktV.woff2     10.30 kB
+dist/assets/inter-greek-ext-wght-normal-B3KD7d9_.woff2      11.33 kB
+dist/assets/inter-cyrillic-wght-normal-2agz58b6.woff2       18.78 kB
+dist/assets/inter-greek-wght-normal-Cya7PFu9.woff2          18.90 kB
+dist/assets/inter-cyrillic-ext-wght-normal-msQlbvh4.woff2   25.98 kB
+dist/assets/inter-latin-wght-normal-B-_oQOMI.woff2          48.36 kB
+dist/assets/inter-latin-ext-wght-normal-D1UEuuI2.woff2      85.16 kB
+dist/assets/index-DsrWi49q.css                              40.62 kB │ gzip:   8.18 kB
+dist/assets/index-CFgUCHvq.js                              718.12 kB │ gzip: 223.02 kB
+
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 363ms
+npm notice run financy-frontend@0.0.0 npx
+npm notice run 'prettier' --check .
+Checking formatting...
+.env.example.prettierignore.prettierrccomponents.jsoneslint.config.mjsindex.htmlpackage-lock.jsonpackage.jsonsrc/app.tsxsrc/assets/Logo.svgsrc/components/account-menu.tsxsrc/components/auth-checking-skeleton.tsxsrc/components/header.tsxsrc/components/nav-link.test.tsxsrc/components/nav-link.tsxsrc/components/ui/avatar.tsxsrc/components/ui/button.tsxsrc/components/ui/card.tsxsrc/components/ui/dropdown-menu.tsxsrc/components/ui/input.tsxsrc/components/ui/label.tsxsrc/components/ui/separator.tsxsrc/components/ui/skeleton.tsxsrc/components/ui/sonner.tsxsrc/components/ui/spinner.tsxsrc/graphql/types.tssrc/index.csssrc/lib/apollo.tssrc/lib/constants.tssrc/lib/env.tssrc/lib/format.test.tssrc/lib/format.tssrc/lib/utils.tssrc/main.tsxsrc/pages/_layouts/app.tsxsrc/pages/_layouts/auth.tsxsrc/pages/app/categories/categories.tsxsrc/pages/app/dashboard/dashboard.tsxsrc/pages/app/profile/profile.tsxsrc/pages/app/transactions/transactions.tsxsrc/pages/auth/sign-in.tsxsrc/pages/auth/sign-up.tsxsrc/pages/error.tsxsrc/routes.test.tsxsrc/routes.tsxsrc/store/auth.tstsconfig.app.jsontsconfig.jsontsconfig.node.jsonvite.config.tsvitest.config.tsAll matched files use Prettier code style!
 ```
 
 #### `cd backend && npx prettier --check .`
