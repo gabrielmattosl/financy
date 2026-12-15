@@ -51,7 +51,7 @@ describe('Rotas — visitante (sem sessão)', () => {
     expect(screen.getByRole('heading', { name: 'Criar conta' })).toBeTruthy();
   });
 
-  it.each(['/transacoes', '/categorias', '/perfil', '/qualquer'])(
+  it.each(['/transacoes', '/categorias', '/perfil'])(
     'redireciona visitante de "%s" para "/" e exibe o login',
     (path) => {
       const router = renderRoute(path);
@@ -60,6 +60,15 @@ describe('Rotas — visitante (sem sessão)', () => {
       expect(screen.getByRole('heading', { name: 'Fazer login' })).toBeTruthy();
     },
   );
+
+  it('exibe a página 404 em "/qualquer" com botão "Ir para o login" apontando para "/"', () => {
+    const router = renderRoute('/qualquer');
+
+    expect(router.state.location.pathname).toBe('/qualquer');
+    expect(screen.getByRole('heading', { name: 'Página não encontrada' })).toBeTruthy();
+    const link = screen.getByRole('link', { name: 'Ir para o login' });
+    expect(link.getAttribute('href')).toBe('/');
+  });
 });
 
 describe('Rotas — usuário autenticado (com sessão)', () => {
@@ -85,11 +94,13 @@ describe('Rotas — usuário autenticado (com sessão)', () => {
     expect(screen.getByRole('heading', { name: 'Dashboard' })).toBeTruthy();
   });
 
-  it('redireciona rota desconhecida "/qualquer" para "/" e exibe o Dashboard', () => {
+  it('exibe a página 404 em "/qualquer" com botão "Voltar ao Dashboard" apontando para "/"', () => {
     const router = renderRoute('/qualquer');
 
-    expect(router.state.location.pathname).toBe('/');
-    expect(screen.getByRole('heading', { name: 'Dashboard' })).toBeTruthy();
+    expect(router.state.location.pathname).toBe('/qualquer');
+    expect(screen.getByRole('heading', { name: 'Página não encontrada' })).toBeTruthy();
+    const link = screen.getByRole('link', { name: 'Voltar ao Dashboard' });
+    expect(link.getAttribute('href')).toBe('/');
   });
 
   it.each<[string, string]>([
