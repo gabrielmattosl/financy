@@ -306,3 +306,182 @@ npm notice run 'prettier' --check .
 Checking formatting...
 .env.example.prettierignore.prettierrceslint.config.mjspackage-lock.jsonpackage.jsonprisma/migrations/20261209175216_init/migration.sqlprisma/migrations/migration_lock.tomlprisma/schema.prismasrc/app.tssrc/context.tssrc/env.tssrc/graphql/emit-schema.tssrc/graphql/format-error.tssrc/graphql/schema.tssrc/graphql/validation-rules.tssrc/lib/auth-guard.tssrc/lib/dates.tssrc/lib/errors.tssrc/lib/jwt.tssrc/lib/logger.tssrc/lib/password.tssrc/lib/period-validation.tssrc/lib/prisma.tssrc/lib/text-validation.tssrc/lib/validation.tssrc/modules/auth/auth.resolver.tssrc/modules/auth/auth.schemas.tssrc/modules/auth/auth.service.tssrc/modules/auth/auth.types.tssrc/modules/category/category.resolver.tssrc/modules/category/category.schemas.tssrc/modules/category/category.service.tssrc/modules/category/category.types.tssrc/modules/dashboard/dashboard.resolver.tssrc/modules/dashboard/dashboard.schemas.tssrc/modules/dashboard/dashboard.service.tssrc/modules/dashboard/dashboard.types.tssrc/modules/transaction/transaction.resolver.tssrc/modules/transaction/transaction.schemas.tssrc/modules/transaction/transaction.service.tssrc/modules/transaction/transaction.types.tssrc/server.tstests/helpers/graphql-test.tstests/helpers/test-db.tstests/integration/app.test.tstests/integration/auth-context.test.tstests/integration/auth.test.tstests/integration/category-overview.test.tstests/integration/category.test.tstests/integration/dashboard.test.tstests/integration/graphql.test.tstests/integration/prisma.test.tstests/integration/profile.test.tstests/integration/transaction-list.test.tstests/integration/transaction.test.tstests/tsconfig.jsontests/unit/auth-guard.test.tstests/unit/auth-validation.test.tstests/unit/category-validation.test.tstests/unit/context.test.tstests/unit/dashboard-validation.test.tstests/unit/dates.test.tstests/unit/env.test.tstests/unit/format-error.test.tstests/unit/jwt.test.tstests/unit/logger.test.tstests/unit/password.test.tstests/unit/smoke.test.tstests/unit/transaction-filter-validation.test.tstests/unit/transaction-service.test.tstests/unit/transaction-validation.test.tstests/unit/validation-rules.test.tstsconfig.jsonvitest.config.tsAll matched files use Prettier code style!
 ```
+
+---
+
+## Bloco 1b — Adaptação ao padrão pizza.shop
+
+### Escopo entregue
+- Alias `@/` → `src/` configurado em `frontend/tsconfig.json`, `frontend/vite.config.ts` e `frontend/vitest.config.ts`; `src/App.tsx` renomeado para `src/app.tsx` (kebab-case) e imports internos atualizados para `@/` (`src/lib/format.test.ts` preservado sem alteração).
+- Inicialização do shadcn/ui via `npx -y shadcn@latest init --template vite --base radix --preset nova --yes --css-variables` (`frontend/components.json` apontando para `src/index.css`, `@/components/ui` e `@/lib/utils`).
+- Tema do shadcn em `frontend/src/index.css` mapeado integralmente aos tokens de `docs/DESIGN.md`, com `--radius: 0.5rem` (8px em `rounded-md`, `rounded-lg` e `rounded-xl`), remoção de `@custom-variant dark` e `.dark`, e preservação de todos os tokens do Bloco 1.
+- Componentes adicionados pela CLI do shadcn em `frontend/src/components/ui/`: `button`, `input`, `label`, `card`, `sonner`, `skeleton`, `dropdown-menu`, `avatar`, `separator` e `spinner`.
+  - **Escolha para carregamento em botão:** a CLI do shadcn oferece `spinner.tsx` (usa `Loader2Icon` de `lucide-react`, alias de `loader-circle`); adotado `Spinner` + `disabled` em vez de criar prop `isLoading` manual no `Button`.
+- Fonte Inter migrada de Google Fonts para `@fontsource-variable/inter` importado em `frontend/src/index.css` (`index.html` sem links externos).
+- ESLint (`frontend/eslint.config.mjs`): adicionados `eslint-plugin-simple-import-sort` (`imports` e `exports` como erro) e `no-restricted-syntax` proibindo `innerHTML` e `outerHTML`, somados a `react/no-danger` e `no-eval`.
+- Prettier (`frontend/.prettierrc`): adicionado `prettier-plugin-tailwindcss` somente no frontend, mantendo `semi`, `singleQuote`, `trailingComma` e `printWidth` idênticos ao backend.
+- Documentação atualizada conforme ordenado pelo brief: `docs/FSD.md` 3.3, `docs/DESIGN.md` e `docs/ERROS.md` (`[spec]` e `[design]`).
+
+### Novos pacotes instalados com versão (Bloco 1b)
+**Dependencies:**
+- `@fontsource-variable/inter`: `^5.3.2`
+- `class-variance-authority`: `^0.7.1` (instalado pela CLI do shadcn)
+- `radix-ui`: `^1.8.4` (instalado pela CLI do shadcn)
+- `shadcn`: `^4.24.1` (instalado pela CLI do shadcn)
+- `sonner`: `^2.0.8`
+- `tw-animate-css`: `^1.4.0` (instalado pela CLI do shadcn)
+
+**DevDependencies:**
+- `eslint-plugin-simple-import-sort`: `^14.0.0`
+- `prettier-plugin-tailwindcss`: `^0.8.1`
+
+**Nota sobre limpeza pós-CLI:** o preset `nova` e o template `sonner` do `shadcn@4.24.1` instalaram `@fontsource-variable/geist`, `next-themes` e `cn`; os três foram removidos (`npm uninstall`) e `src/lib/utils.ts` restaurado com `clsx` + `tailwind-merge`.
+
+### Alterações feitas nos arquivos gerados em `frontend/src/components/ui/`
+- `avatar.tsx`, `card.tsx`, `dropdown-menu.tsx`, `input.tsx`, `label.tsx`, `separator.tsx`, `skeleton.tsx`: apenas troca de `import { cn } from "cn"` para `import { cn } from '@/lib/utils'`, ordenação de imports/exports (`simple-import-sort`) e formatação Prettier.
+- `button.tsx`: troca de `import { cn } from "cn"` para `import { cn } from '@/lib/utils'`; ajustes de variantes do DESIGN: `default` com `hover:bg-brand-dark`, `outline`/`secondary` com borda `border-input` e fundo branco, `destructive` sólido (`bg-destructive text-white`), adição da variante `destructive-outline` (`border-destructive bg-white text-destructive hover:bg-red-light` para "Sair da conta"), anel de foco `focus-visible:ring-2 focus-visible:ring-ring`, remoção de classes `dark:*`, ordenação de imports e formatação Prettier.
+- `sonner.tsx`: remoção de `"use client"` e `useTheme` (`next-themes`), fixando `theme="light"` (FSD 13 proíbe modo escuro), ordenação de imports e formatação Prettier.
+- `spinner.tsx`: troca de `import { cn } from "cn"` para `import { cn } from '@/lib/utils'`, `aria-label="Carregando"` (pt-BR), ordenação de imports e formatação Prettier.
+
+### Conferência do `<Button>` padrão
+- `<Button type="button">Entrar</Button>` montado em `src/app.tsx`; no CSS compilado do build (`dist/assets/index-*.css`), confirmado:
+  - `--color-brand-base: #1f6f43` → `--primary: var(--color-brand-base)` → `.bg-primary { background-color: var(--primary) }`
+  - `--radius: .5rem` (8px) → `.rounded-lg, .rounded-md, .rounded-xl { border-radius: var(--radius) }`
+  - `--ring: var(--color-brand-base)` → foco `focus-visible:ring-2 focus-visible:ring-ring`
+  - Fonte `Inter Variable` empacotada localmente (`inter-latin-wght-normal-*.woff2`).
+
+### Saída literal — prova de falha do lint (arquivo temporário removido antes do commit)
+```text
+npm notice run financy-frontend@0.0.0 lint
+npm notice run eslint .
+
+/home/gabezin/projetos/financy/frontend/src/_lint-security-check.tsx
+  3:3   error    Não use innerHTML (risco de XSS; FSD 10.1)                                                                                                                                                                                                                                                                                                                                                                                                                                                          no-restricted-syntax
+  4:3   error    Não use outerHTML (risco de XSS; FSD 10.1)                                                                                                                                                                                                                                                                                                                                                                                                                                                          no-restricted-syntax
+  5:3   warning  Compilation Skipped: The 'eval' function is not supported
+
+Eval is an anti-pattern in JavaScript, and the code executed cannot be evaluated by React Compiler.
+
+/home/gabezin/projetos/financy/frontend/src/_lint-security-check.tsx:5:3
+  3 |   el.innerHTML = '<span>xss</span>';
+  4 |   el.outerHTML = '<span>xss</span>';
+> 5 |   eval('1 + 1');
+    |   ^^^^ The 'eval' function is not supported
+  6 |
+  7 |   return <div dangerouslySetInnerHTML={{ __html: '<b>xss</b>' }} />;
+  8 | }
+
+  react-hooks/unsupported-syntax
+  5:3   error    eval can be harmful                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 no-eval
+  7:15  error    Dangerous property 'dangerouslySetInnerHTML' found                                                                                                                                                                                                                                                                                                                                                                                                                                                  react/no-danger
+
+✖ 5 problems (4 errors, 1 warning)
+```
+
+### Saídas literais das verificações — Bloco 1b
+
+#### `cd frontend && npm ci --offline && npm run lint && npm run typecheck && npm test && npm run build`
+```text
+npm warn deprecated eslint@9.39.5: This version is no longer supported. Please see https://eslint.org/version-support for other options.
+
+added 621 packages, and audited 628 packages in 6s
+
+221 packages are looking for funding
+  run `npm fund` for details
+
+found 0 vulnerabilities
+npm notice run financy-frontend@0.0.0 lint
+npm notice run eslint .
+npm notice run financy-frontend@0.0.0 typecheck
+npm notice run tsc --noEmit
+npm notice run financy-frontend@0.0.0 test
+npm notice run vitest run
+
+ RUN  v5.1.2 /home/gabezin/projetos/financy/frontend
+
+
+ ❯ src/lib/format.test.ts [queued]
+
+ Test Files 0 passed (1)
+      Tests 0 passed (0)
+   Start at 20:18:13
+   Duration 502ms
+ ✓ src/lib/format.test.ts (29 tests) 7ms
+   ✓ formatCurrency (7)
+     ✓ formata 0 centavos como "R$ 0,00" 2ms
+     ✓ formata 0 centavos como "R$ 0,00" 0ms
+     ✓ formata 1 centavos como "R$ 0,01" 0ms
+     ✓ formata 123456 centavos como "R$ 1.234,56" 0ms
+     ✓ formata 2000000000 centavos como "R$ 20.000.000,00" 0ms
+     ✓ formata -500 centavos como "−R$ 5,00" 0ms
+     ✓ formata -3000000000 centavos como "−R$ 30.000.000,00" 0ms
+   ✓ formatSignedCurrency (7)
+     ✓ formata saldo 100 centavos com sinal como "+R$ 1,00" 0ms
+     ✓ formata saldo 123456 centavos com sinal como "+R$ 1.234,56" 0ms
+     ✓ formata saldo 2000000000 centavos com sinal como "+R$ 20.000.000,00" 0ms
+     ✓ formata saldo -100 centavos com sinal como "−R$ 1,00" 0ms
+     ✓ formata saldo -3000000000 centavos com sinal como "−R$ 30.000.000,00" 0ms
+     ✓ formata saldo 0 centavos com sinal como "R$ 0,00" 0ms
+     ✓ formata saldo 0 centavos com sinal como "R$ 0,00" 0ms
+   ✓ formatTransactionAmount (5)
+     ✓ formata 1 centavos do tipo INCOME como "+R$ 0,01" 0ms
+     ✓ formata 123456 centavos do tipo INCOME como "+R$ 1.234,56" 0ms
+     ✓ formata 2000000000 centavos do tipo INCOME como "+R$ 20.000.000,00" 0ms
+     ✓ formata 500 centavos do tipo EXPENSE como "−R$ 5,00" 0ms
+     ✓ formata 123456 centavos do tipo EXPENSE como "−R$ 1.234,56" 0ms
+   ✓ formatCivilDate (4)
+     ✓ reordena a data civil "2026-12-14" para "14/12/26" sem conversão de fuso 0ms
+     ✓ reordena a data civil "2026-01-01" para "01/01/26" sem conversão de fuso 0ms
+     ✓ reordena a data civil "2000-02-29" para "29/02/00" sem conversão de fuso 0ms
+     ✓ reordena a data civil "2100-12-31" para "31/12/00" sem conversão de fuso 0ms
+   ✓ getInitials (6)
+     ✓ extrai as iniciais de "Ana" como "AN" 0ms
+     ✓ extrai as iniciais de "ana maria silva" como "AS" 0ms
+     ✓ extrai as iniciais de "  Ágata  Souza " como "ÁS" 0ms
+     ✓ extrai as iniciais de "João Silva" como "JS" 0ms
+     ✓ extrai as iniciais de "A" como "A" 0ms
+     ✓ extrai as iniciais de "   " como "" 0ms
+
+ Test Files  1 passed (1)
+      Tests  29 passed (29)
+   Start at  20:18:13
+   Duration  574ms (environment 87%, transform 6%, import 4%, tests 1%, worker 1%)
+
+npm notice run financy-frontend@0.0.0 build
+npm notice run vite build
+vite v8.4.3 building client environment for production...
+
+transforming (126) src/index.css
+✓ 126 modules transformed.
+
+rendering chunks (1)...
+
+dist/index.html                                              0.39 kB │ gzip:  0.26 kB
+dist/assets/inter-vietnamese-wght-normal-DhWuCktV.woff2     10.30 kB
+dist/assets/inter-greek-ext-wght-normal-B3KD7d9_.woff2      11.33 kB
+dist/assets/inter-cyrillic-wght-normal-2agz58b6.woff2       18.78 kB
+dist/assets/inter-greek-wght-normal-Cya7PFu9.woff2          18.90 kB
+dist/assets/inter-cyrillic-ext-wght-normal-msQlbvh4.woff2   25.98 kB
+dist/assets/inter-latin-wght-normal-B-_oQOMI.woff2          48.36 kB
+dist/assets/inter-latin-ext-wght-normal-D1UEuuI2.woff2      85.16 kB
+dist/assets/index-fD1V80H1.css                              38.73 kB │ gzip:  7.86 kB
+dist/assets/index-Bj_1yDqX.js                              256.26 kB │ gzip: 80.11 kB
+
+✓ built in 236ms
+```
+
+#### `cd frontend && npx prettier --check .`
+```text
+npm notice run financy-frontend@0.0.0 npx
+npm notice run 'prettier' --check .
+Checking formatting...
+.env.example.prettierignore.prettierrccomponents.jsoneslint.config.mjsindex.htmlpackage-lock.jsonpackage.jsonsrc/app.tsxsrc/assets/Logo.svgsrc/components/ui/avatar.tsxsrc/components/ui/button.tsxsrc/components/ui/card.tsxsrc/components/ui/dropdown-menu.tsxsrc/components/ui/input.tsxsrc/components/ui/label.tsxsrc/components/ui/separator.tsxsrc/components/ui/skeleton.tsxsrc/components/ui/sonner.tsxsrc/components/ui/spinner.tsxsrc/index.csssrc/lib/constants.tssrc/lib/env.tssrc/lib/format.test.tssrc/lib/format.tssrc/lib/utils.tssrc/main.tsxtsconfig.jsonvite.config.tsvitest.config.tsAll matched files use Prettier code style!
+```
+
+#### `cd backend && npx prettier --check .`
+```text
+npm notice run financy-backend@0.0.0 npx
+npm notice run 'prettier' --check .
+Checking formatting...
+.env.example.prettierignore.prettierrceslint.config.mjspackage-lock.jsonpackage.jsonprisma/migrations/20261209175216_init/migration.sqlprisma/migrations/migration_lock.tomlprisma/schema.prismasrc/app.tssrc/context.tssrc/env.tssrc/graphql/emit-schema.tssrc/graphql/format-error.tssrc/graphql/schema.tssrc/graphql/validation-rules.tssrc/lib/auth-guard.tssrc/lib/dates.tssrc/lib/errors.tssrc/lib/jwt.tssrc/lib/logger.tssrc/lib/password.tssrc/lib/period-validation.tssrc/lib/prisma.tssrc/lib/text-validation.tssrc/lib/validation.tssrc/modules/auth/auth.resolver.tssrc/modules/auth/auth.schemas.tssrc/modules/auth/auth.service.tssrc/modules/auth/auth.types.tssrc/modules/category/category.resolver.tssrc/modules/category/category.schemas.tssrc/modules/category/category.service.tssrc/modules/category/category.types.tssrc/modules/dashboard/dashboard.resolver.tssrc/modules/dashboard/dashboard.schemas.tssrc/modules/dashboard/dashboard.service.tssrc/modules/dashboard/dashboard.types.tssrc/modules/transaction/transaction.resolver.tssrc/modules/transaction/transaction.schemas.tssrc/modules/transaction/transaction.service.tssrc/modules/transaction/transaction.types.tssrc/server.tstests/helpers/graphql-test.tstests/helpers/test-db.tstests/integration/app.test.tstests/integration/auth-context.test.tstests/integration/auth.test.tstests/integration/category-overview.test.tstests/integration/category.test.tstests/integration/dashboard.test.tstests/integration/graphql.test.tstests/integration/prisma.test.tstests/integration/profile.test.tstests/integration/transaction-list.test.tstests/integration/transaction.test.tstests/tsconfig.jsontests/unit/auth-guard.test.tstests/unit/auth-validation.test.tstests/unit/category-validation.test.tstests/unit/context.test.tstests/unit/dashboard-validation.test.tstests/unit/dates.test.tstests/unit/env.test.tstests/unit/format-error.test.tstests/unit/jwt.test.tstests/unit/logger.test.tstests/unit/password.test.tstests/unit/smoke.test.tstests/unit/transaction-filter-validation.test.tstests/unit/transaction-service.test.tstests/unit/transaction-validation.test.tstests/unit/validation-rules.test.tstsconfig.jsonvitest.config.tsAll matched files use Prettier code style!
+```

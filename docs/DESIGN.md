@@ -24,7 +24,7 @@ colors:
   yellow: { dark: '#A16207', base: '#CA8A04', light: '#FEF9C3' }
   green: { dark: '#15803D', base: '#16A34A', light: '#DCFCE7' }
 typography:
-  fontFamily: Inter            # Google Fonts; pesos 400, 500, 600, 700
+  fontFamily: Inter            # @fontsource-variable/inter; pesos 400, 500, 600, 700
   title-page:   { fontSize: 24px, fontWeight: '700', lineHeight: 32px }   # estimado
   title-card:   { fontSize: 18px, fontWeight: '600', lineHeight: 28px }   # estimado
   body-md:      { fontSize: 14px, fontWeight: '400', lineHeight: 20px }   # estimado
@@ -56,6 +56,21 @@ App de finanças pessoais, limpo e leve, só desktop, idioma pt-BR. Fundo cinza 
 - **Cinzas**: gray-800 títulos e valores; gray-700 texto; gray-500 texto secundário e placeholder; gray-300/200 bordas e divisores; gray-100 fundo da página.
 - **Feedback**: `danger #EF4444` (erro, excluir, saída/despesa); `success #19AD70` (sucesso, entrada/receita).
 - **Famílias de cor das categorias** (7: blue, purple, pink, red, orange, yellow, green): ícone e destaque usam `base`; fundo do ícone e da tag usam `light`; texto da tag usa `dark`.
+
+### Variável do shadcn → token
+| Variável shadcn | Token DESIGN |
+|---|---|
+| `--primary` / `--ring` | `brand-base` (`#1F6F43`, hover `brand-dark`) |
+| `--primary-foreground` | `white` (`#FFFFFF`) |
+| `--destructive` | `danger` (`#EF4444`) |
+| `--background` / `--muted` / `--accent` | `gray-100` (`#F8F9FA`) |
+| `--card` / `--popover` / `--secondary` | `white` (`#FFFFFF`) |
+| `--foreground` / `--card-foreground` / `--popover-foreground` | `gray-800` (`#111827`) |
+| `--secondary-foreground` | `gray-700` (`#374151`) |
+| `--muted-foreground` | `gray-500` (`#6B7280`) |
+| `--border` | `gray-200` (`#E5E7EB`) |
+| `--input` | `gray-300` (`#D1D5DB`) |
+| `--radius` (`rounded-md`/`rounded-lg`) | `8px` (`0.5rem`) |
 
 ## Tipografia
 Inter em tudo. Valores monetários: `font-variant-numeric: tabular-nums`, formato `R$ 1.234,56`; saída com sinal `−` (U+2212), entrada com `+`. Datas `dd/mm/aa`. Tamanhos acima são estimativa (o Figma só define a família): se a conferência visual mostrar diferença, o Figma manda.
