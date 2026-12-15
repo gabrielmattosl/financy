@@ -79,13 +79,13 @@ Inter em tudo. Valores monetários: `font-variant-numeric: tabular-nums`, format
 - Header fixo no topo: logo à esquerda, links "Dashboard · Transações · Categorias" (ativo em `brand-base` e peso 600), avatar redondo com iniciais à direita (leva ao Perfil).
 - Conteúdo centralizado, largura máxima ~1120px (estimado), padding lateral 24px, espaçamento vertical entre blocos 24px.
 - Grades: dashboard com 3 cards de resumo; categorias com 3 cards de resumo e grid de cartões (3 colunas).
-- Páginas de login e cadastro: card central (~448px) sobre o fundo `gray-100`, logo acima.
+- Páginas de login e cadastro: card central (448px, padding 32px, medido no Figma) sobre o fundo `gray-100`, logo acima.
 
 ## Elevação e forma
 Sem sombra nos cartões; borda `gray-200` de 1px, raio 8px. Sombra suave só em modal e dropdown (`0 8px 24px rgba(0,0,0,0.08)`) com overlay escuro 50%. Tag, avatar e ícone redondo usam raio total.
 
 ## Componentes
-- **Input**: borda `gray-300`, raio 8px, altura ~44px, ícone lucide à esquerda, label acima (14/500). Estados: *Empty* (placeholder `gray-400`), *Active* (borda `brand-base`), *Filled* (texto `gray-800`), *Error* (borda `danger` + mensagem `danger` abaixo), *Disabled* (fundo `gray-100`, texto `gray-400`), *Select* (chevron-down).
+- **Input**: borda `gray-300`, raio 8px, altura 48px (medido no Figma), ícone lucide à esquerda em `gray-400`, label acima (14/500). Estados: *Empty* (placeholder `gray-400`), *Active* (borda `brand-base`), *Filled* (texto `gray-800`), *Error* (borda `danger` + mensagem `danger` abaixo), *Disabled* (fundo `gray-100`, texto `gray-400`), *Select* (chevron-down).
 - **Botão (Label Button)** Md e Sm: *primário* verde `brand-base` com texto branco (hover `brand-dark`); *secundário* branco/cinza com borda `gray-300`; *Disabled* com opacidade reduzida e cursor bloqueado. Variante **destrutivo-contorno** (fundo branco, borda e texto `danger`) para "Sair da conta"; o botão de confirmar exclusão nos modais usa fundo `danger` e texto branco. **Loading** = spinner à esquerda do rótulo + `disabled` (regra do projeto: toda ação assíncrona).
 - **Icon Button**: quadrado com borda, ícone lucide; variante de **excluir** em vermelho (`trash`); editar usa `square-pen`.
 - **Link**: verde, com chevron (`Ver todas >`, `Gerenciar >`).
