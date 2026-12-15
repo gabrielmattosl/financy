@@ -8,16 +8,10 @@ export const SESSION_CHECK_TIMEOUT_MS = 10_000;
 
 export type FetchMeFn = (signal: AbortSignal) => Promise<AuthUser>;
 
-export async function verifySession(fetchMe: FetchMeFn): Promise<void> {
-  const store = useAuthStore.getState();
-
-  if (!store.token) {
-    store.setCheckingAuth(false);
-    return;
-  }
-
-  store.setCheckingAuth(true);
-
+async function runWithAbortTimeout<T>(
+  task: (signal: AbortSignal) => Promise<T>,
+  timeoutMs: number,
+): Promise<T> {
   const controller = new AbortController();
   let timeoutId: ReturnType<typeof setTimeout> | undefined;
 
@@ -25,11 +19,30 @@ export async function verifySession(fetchMe: FetchMeFn): Promise<void> {
     timeoutId = setTimeout(() => {
       controller.abort();
       reject(new Error('SESSION_CHECK_TIMEOUT'));
-    }, SESSION_CHECK_TIMEOUT_MS);
+    }, timeoutMs);
   });
 
   try {
-    const user = await Promise.race([fetchMe(controller.signal), timeoutPromise]);
+    return await Promise.race([task(controller.signal), timeoutPromise]);
+  } finally {
+    if (timeoutId !== undefined) {
+      clearTimeout(timeoutId);
+    }
+  }
+}
+
+export async function verifySession(fetchMe: FetchMeFn): Promise<void> {
+  const { token, setCheckingAuth } = useAuthStore.getState();
+
+  if (!token) {
+    setCheckingAuth(false);
+    return;
+  }
+
+  setCheckingAuth(true);
+
+  try {
+    const user = await runWithAbortTimeout(fetchMe, SESSION_CHECK_TIMEOUT_MS);
     useAuthStore.getState().updateUser(user);
     useAuthStore.getState().setCheckingAuth(false);
   } catch (error) {
@@ -40,9 +53,5 @@ export async function verifySession(fetchMe: FetchMeFn): Promise<void> {
 
     toast.error(ERROR_MESSAGES.internal);
     useAuthStore.getState().setCheckingAuth(false);
-  } finally {
-    if (timeoutId !== undefined) {
-      clearTimeout(timeoutId);
-    }
   }
 }

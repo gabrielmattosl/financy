@@ -21,6 +21,15 @@ const storedSessionSchema = z.object({
   }),
 });
 
+function writeSession(storage: Storage, session: StoredSession) {
+  storage.setItem(SESSION_STORAGE_KEY, JSON.stringify(session));
+}
+
+function clearAllStorages() {
+  localStorage.removeItem(SESSION_STORAGE_KEY);
+  sessionStorage.removeItem(SESSION_STORAGE_KEY);
+}
+
 function readFromStorage(storage: Storage): StoredSession | null {
   const raw = storage.getItem(SESSION_STORAGE_KEY);
 
@@ -46,17 +55,16 @@ export function readStoredSession(): StoredSession | null {
   return readFromStorage(localStorage) ?? readFromStorage(sessionStorage);
 }
 
-function updateStoredUser(token: string, user: AuthUser) {
-  const payload = JSON.stringify({ token, user });
-
+function findActiveStorage(): Storage | null {
   if (localStorage.getItem(SESSION_STORAGE_KEY) !== null) {
-    localStorage.setItem(SESSION_STORAGE_KEY, payload);
-    return;
+    return localStorage;
   }
 
   if (sessionStorage.getItem(SESSION_STORAGE_KEY) !== null) {
-    sessionStorage.setItem(SESSION_STORAGE_KEY, payload);
+    return sessionStorage;
   }
+
+  return null;
 }
 
 export interface AuthState {
@@ -79,23 +87,23 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     const target = remember ? localStorage : sessionStorage;
     const other = remember ? sessionStorage : localStorage;
 
-    target.setItem(SESSION_STORAGE_KEY, JSON.stringify({ token, user }));
+    writeSession(target, { token, user });
     other.removeItem(SESSION_STORAGE_KEY);
     set({ token, user });
   },
   updateUser: (user) => {
     const { token } = get();
+    const activeStorage = findActiveStorage();
 
-    if (token) {
-      updateStoredUser(token, user);
+    if (token && activeStorage) {
+      writeSession(activeStorage, { token, user });
     }
 
     set({ user });
   },
   setCheckingAuth: (isChecking) => set({ isCheckingAuth: isChecking }),
   clearSession: () => {
-    localStorage.removeItem(SESSION_STORAGE_KEY);
-    sessionStorage.removeItem(SESSION_STORAGE_KEY);
+    clearAllStorages();
     set({ token: null, user: null, isCheckingAuth: false });
   },
 }));
