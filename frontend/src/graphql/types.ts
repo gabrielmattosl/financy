@@ -26,3 +26,7 @@ export interface User {
   email: string;
   createdAt: string;
 }
+
+export interface MeQueryData {
+  me: Pick<User, 'id' | 'name' | 'email'>;
+}

@@ -1,9 +1,10 @@
-import { createBrowserRouter, Navigate, type RouteObject } from 'react-router';
+import { createBrowserRouter, type RouteObject } from 'react-router';
 
 import { AuthCheckingSkeleton } from '@/components/auth-checking-skeleton';
 import { ROUTES } from '@/lib/constants';
 import { AppLayout } from '@/pages/_layouts/app';
 import { AuthLayout } from '@/pages/_layouts/auth';
+import { NotFound } from '@/pages/404';
 import { Categories } from '@/pages/app/categories/categories';
 import { Dashboard } from '@/pages/app/dashboard/dashboard';
 import { Profile } from '@/pages/app/profile/profile';
@@ -43,7 +44,7 @@ function FallbackRoute() {
     return <AuthCheckingSkeleton variant="app" />;
   }
 
-  return <Navigate to={ROUTES.home} replace />;
+  return <NotFound />;
 }
 
 export const routes: RouteObject[] = [

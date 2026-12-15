@@ -19,7 +19,7 @@ export function AuthCheckingSkeleton({ variant = 'app' }: AuthCheckingSkeletonPr
 
   return (
     <div role="status" aria-label="Verificando sessão" className="min-h-screen bg-gray-100">
-      <div className="mx-auto flex max-w-[1120px] flex-col gap-6 px-6 py-6">
+      <div className="max-w-content mx-auto flex flex-col gap-6 px-6 py-6">
         <Skeleton className="h-10 w-full bg-gray-200" />
         <Skeleton className="h-48 w-full bg-gray-200" />
       </div>

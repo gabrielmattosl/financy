@@ -28,6 +28,11 @@ export const ROUTES = {
   profile: '/perfil',
 } as const;
 
+export const ERROR_MESSAGES = {
+  unauthenticated: 'Sua sessão expirou. Entre novamente.',
+  internal: 'Não foi possível completar a ação. Tente novamente.',
+} as const;
+
 export const CATEGORY_ICONS: readonly CategoryIcon[] = [
   'BRIEFCASE_BUSINESS',
   'CAR_FRONT',
@@ -45,9 +50,7 @@ export const CATEGORY_ICONS: readonly CategoryIcon[] = [
   'MAILBOX',
   'PAW_PRINT',
   'RECEIPT_TEXT',
-] as const;
-
-export type CategoryIconKey = CategoryIcon;
+];
 
 export const CATEGORY_ICON_MAP: Record<CategoryIcon, LucideIcon> = {
   BRIEFCASE_BUSINESS: BriefcaseBusiness,
@@ -76,9 +79,7 @@ export const CATEGORY_COLORS: readonly CategoryColor[] = [
   'ORANGE',
   'YELLOW',
   'GREEN',
-] as const;
-
-export type CategoryColorKey = CategoryColor;
+];
 
 export interface CategoryColorClasses {
   readonly dark: string;
