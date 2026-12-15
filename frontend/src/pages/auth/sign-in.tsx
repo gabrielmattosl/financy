@@ -18,14 +18,14 @@ import { LOGIN_MUTATION } from '@/graphql/login';
 import type { LoginMutationData, LoginMutationVariables } from '@/graphql/types';
 import { ERROR_MESSAGES, ROUTES } from '@/lib/constants';
 import {
+  applyValidationFieldErrors,
   getGraphQLErrorCode,
-  getValidationFieldErrors,
   GRAPHQL_ERROR_CODES,
 } from '@/lib/graphql-errors';
 import { type SignInFormData, signInSchema } from '@/pages/auth/auth.schemas';
 import { useAuthStore } from '@/store/auth';
 
-const SIGN_IN_FIELDS = new Set(['email', 'password']);
+const SIGN_IN_FIELDS = new Set<'email' | 'password'>(['email', 'password']);
 
 export function SignIn() {
   const [credentialsError, setCredentialsError] = useState<string | null>(null);
@@ -74,20 +74,11 @@ export function SignIn() {
         return;
       }
 
-      if (code === GRAPHQL_ERROR_CODES.validation) {
-        const fieldErrors = getValidationFieldErrors(error);
-        let appliedAny = false;
-
-        for (const fieldError of fieldErrors) {
-          if (SIGN_IN_FIELDS.has(fieldError.field)) {
-            setError(fieldError.field as 'email' | 'password', { message: fieldError.message });
-            appliedAny = true;
-          }
-        }
-
-        if (appliedAny) {
-          return;
-        }
+      if (
+        code === GRAPHQL_ERROR_CODES.validation &&
+        applyValidationFieldErrors(error, SIGN_IN_FIELDS, setError)
+      ) {
+        return;
       }
 
       toast.error(ERROR_MESSAGES.internal);

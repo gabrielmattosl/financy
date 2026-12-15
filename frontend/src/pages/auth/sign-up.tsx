@@ -14,14 +14,14 @@ import { REGISTER_MUTATION } from '@/graphql/register';
 import type { RegisterMutationData, RegisterMutationVariables } from '@/graphql/types';
 import { ERROR_MESSAGES, ROUTES } from '@/lib/constants';
 import {
+  applyValidationFieldErrors,
   getGraphQLErrorCode,
-  getValidationFieldErrors,
   GRAPHQL_ERROR_CODES,
 } from '@/lib/graphql-errors';
 import { type SignUpFormData, signUpSchema } from '@/pages/auth/auth.schemas';
 import { useAuthStore } from '@/store/auth';
 
-const SIGN_UP_FIELDS = new Set(['name', 'email', 'password']);
+const SIGN_UP_FIELDS = new Set<'name' | 'email' | 'password'>(['name', 'email', 'password']);
 
 export function SignUp() {
   const setSession = useAuthStore((state) => state.setSession);
@@ -69,22 +69,11 @@ export function SignUp() {
         return;
       }
 
-      if (code === GRAPHQL_ERROR_CODES.validation) {
-        const fieldErrors = getValidationFieldErrors(error);
-        let appliedAny = false;
-
-        for (const fieldError of fieldErrors) {
-          if (SIGN_UP_FIELDS.has(fieldError.field)) {
-            setError(fieldError.field as 'name' | 'email' | 'password', {
-              message: fieldError.message,
-            });
-            appliedAny = true;
-          }
-        }
-
-        if (appliedAny) {
-          return;
-        }
+      if (
+        code === GRAPHQL_ERROR_CODES.validation &&
+        applyValidationFieldErrors(error, SIGN_UP_FIELDS, setError)
+      ) {
+        return;
       }
 
       toast.error(ERROR_MESSAGES.internal);

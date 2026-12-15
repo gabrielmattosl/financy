@@ -54,3 +54,28 @@ export function getValidationFieldErrors(error: unknown): ValidationFieldError[]
       typeof item.message === 'string',
   );
 }
+
+function isAllowedField<TField extends string>(
+  field: string,
+  allowedFields: ReadonlySet<TField>,
+): field is TField {
+  return (allowedFields as ReadonlySet<string>).has(field);
+}
+
+export function applyValidationFieldErrors<TField extends string>(
+  error: unknown,
+  allowedFields: ReadonlySet<TField>,
+  setFieldError: (field: TField, error: { message: string }) => void,
+): boolean {
+  const fieldErrors = getValidationFieldErrors(error);
+  let appliedAny = false;
+
+  for (const fieldError of fieldErrors) {
+    if (isAllowedField(fieldError.field, allowedFields)) {
+      setFieldError(fieldError.field, { message: fieldError.message });
+      appliedAny = true;
+    }
+  }
+
+  return appliedAny;
+}
