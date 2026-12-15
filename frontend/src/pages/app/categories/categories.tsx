@@ -1,15 +1,15 @@
 import { useQuery } from '@apollo/client/react';
-import { Plus, Tag } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { useEffect } from 'react';
 import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
 import { CATEGORIES_QUERY } from '@/graphql/categories';
 import type { CategoriesQueryData } from '@/graphql/types';
 import { MESSAGES } from '@/lib/constants';
 import { isUnauthenticatedError } from '@/lib/graphql-errors';
 
+import { CategoriesEmptyState } from './categories-empty-state';
 import { CategoriesSkeleton } from './categories-skeleton';
 import { CategoryCard } from './category-card';
 import { CategorySummaryCards } from './category-summary-cards';
@@ -61,14 +61,7 @@ export function Categories() {
                 ))}
               </section>
             ) : (
-              <Card className="items-center justify-center gap-4 border border-gray-200 px-6 py-12 text-center ring-0">
-                <Tag className="size-10 text-gray-400" aria-hidden="true" />
-                <p className="text-sm text-gray-500">Nenhuma categoria ainda.</p>
-                <Button type="button" className="h-10">
-                  <Plus className="size-4" aria-hidden="true" />
-                  Nova categoria
-                </Button>
-              </Card>
+              <CategoriesEmptyState />
             )}
           </>
         )}
