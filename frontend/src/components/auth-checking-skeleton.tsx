@@ -12,7 +12,7 @@ export function AuthCheckingSkeleton({ variant = 'app' }: AuthCheckingSkeletonPr
         aria-label="Verificando sessão"
         className="flex min-h-screen items-center justify-center bg-gray-100 px-4"
       >
-        <Skeleton className="h-64 w-full max-w-[448px] bg-gray-200" />
+        <Skeleton className="max-w-auth h-64 w-full bg-gray-200" />
       </div>
     );
   }

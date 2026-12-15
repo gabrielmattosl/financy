@@ -12,7 +12,7 @@ export function NotFound() {
   return (
     <main className="flex min-h-screen items-center justify-center bg-gray-100 px-4">
       <title>Página não encontrada | Financy</title>
-      <Card className="w-full max-w-[448px] items-center gap-4 border border-gray-200 bg-white p-8 text-center ring-0">
+      <Card className="max-w-auth w-full items-center gap-4 border border-gray-200 bg-white p-8 text-center ring-0">
         <h1 className="text-2xl font-bold text-gray-800">Página não encontrada</h1>
         <Button asChild>
           <Link to={ROUTES.home}>{actionLabel}</Link>

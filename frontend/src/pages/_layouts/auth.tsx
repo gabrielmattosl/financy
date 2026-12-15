@@ -26,7 +26,7 @@ export function AuthLayout({ children }: AuthLayoutProps) {
   return (
     <div className="flex min-h-screen flex-col items-center justify-center gap-8 bg-gray-100 px-4 py-8">
       <img src={logo} alt="Financy" className="h-8 w-auto" />
-      <Card className="w-full max-w-[448px] border border-gray-200 bg-white p-6 ring-0">
+      <Card className="max-w-auth w-full border border-gray-200 bg-white p-6 ring-0">
         {children ?? <Outlet />}
       </Card>
     </div>
