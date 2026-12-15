@@ -11,11 +11,12 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { ROUTES } from '@/lib/constants';
 
 const NAV_ITEMS = [
-  { to: '/', label: 'Dashboard' },
-  { to: '/transacoes', label: 'Transações' },
-  { to: '/categorias', label: 'Categorias' },
+  { to: ROUTES.home, label: 'Dashboard' },
+  { to: ROUTES.transactions, label: 'Transações' },
+  { to: ROUTES.categories, label: 'Categorias' },
 ] as const;
 
 export function Header() {
@@ -23,7 +24,7 @@ export function Header() {
     <header className="sticky top-0 z-10 border-b border-gray-200 bg-white">
       <div className="mx-auto flex h-16 max-w-[1120px] items-center justify-between px-6">
         <Link
-          to="/"
+          to={ROUTES.home}
           aria-label="Financy"
           className="focus-visible:ring-brand-base rounded-md focus-visible:ring-2 focus-visible:outline-none"
         >

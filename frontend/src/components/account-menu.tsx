@@ -1,6 +1,7 @@
 import { Link } from 'react-router';
 
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { ROUTES } from '@/lib/constants';
 import { getInitials } from '@/lib/format';
 import { useAuthStore } from '@/store/auth';
 
@@ -10,7 +11,7 @@ export function AccountMenu() {
 
   return (
     <Link
-      to="/perfil"
+      to={ROUTES.profile}
       aria-label="Perfil"
       className="focus-visible:ring-brand-base rounded-full focus-visible:ring-2 focus-visible:outline-none"
     >

@@ -1,4 +1,6 @@
-export type TransactionFormatType = 'INCOME' | 'EXPENSE';
+import type { TransactionType } from '@/graphql/types';
+
+export type TransactionFormatType = TransactionType;
 
 const LOCALE_PT_BR = 'pt-BR';
 const CENTS_PER_UNIT = 100;

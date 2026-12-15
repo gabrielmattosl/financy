@@ -18,7 +18,17 @@ import {
   Utensils,
 } from 'lucide-react';
 
-export const CATEGORY_ICONS = [
+import type { CategoryColor, CategoryIcon } from '@/graphql/types';
+
+export const ROUTES = {
+  home: '/',
+  signUp: '/cadastro',
+  transactions: '/transacoes',
+  categories: '/categorias',
+  profile: '/perfil',
+} as const;
+
+export const CATEGORY_ICONS: readonly CategoryIcon[] = [
   'BRIEFCASE_BUSINESS',
   'CAR_FRONT',
   'HEART_PULSE',
@@ -37,9 +47,9 @@ export const CATEGORY_ICONS = [
   'RECEIPT_TEXT',
 ] as const;
 
-export type CategoryIconKey = (typeof CATEGORY_ICONS)[number];
+export type CategoryIconKey = CategoryIcon;
 
-export const CATEGORY_ICON_MAP: Record<CategoryIconKey, LucideIcon> = {
+export const CATEGORY_ICON_MAP: Record<CategoryIcon, LucideIcon> = {
   BRIEFCASE_BUSINESS: BriefcaseBusiness,
   CAR_FRONT: CarFront,
   HEART_PULSE: HeartPulse,
@@ -58,7 +68,7 @@ export const CATEGORY_ICON_MAP: Record<CategoryIconKey, LucideIcon> = {
   RECEIPT_TEXT: ReceiptText,
 };
 
-export const CATEGORY_COLORS = [
+export const CATEGORY_COLORS: readonly CategoryColor[] = [
   'BLUE',
   'PURPLE',
   'PINK',
@@ -68,7 +78,7 @@ export const CATEGORY_COLORS = [
   'GREEN',
 ] as const;
 
-export type CategoryColorKey = (typeof CATEGORY_COLORS)[number];
+export type CategoryColorKey = CategoryColor;
 
 export interface CategoryColorClasses {
   readonly dark: string;
@@ -77,7 +87,7 @@ export interface CategoryColorClasses {
   readonly swatch: string;
 }
 
-export const CATEGORY_COLOR_MAP: Record<CategoryColorKey, CategoryColorClasses> = {
+export const CATEGORY_COLOR_MAP: Record<CategoryColor, CategoryColorClasses> = {
   BLUE: {
     dark: 'text-blue-dark',
     base: 'text-blue-base',

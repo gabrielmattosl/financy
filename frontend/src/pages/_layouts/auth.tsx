@@ -2,8 +2,9 @@ import type { ReactNode } from 'react';
 import { Navigate, Outlet } from 'react-router';
 
 import logo from '@/assets/Logo.svg';
+import { AuthCheckingSkeleton } from '@/components/auth-checking-skeleton';
 import { Card } from '@/components/ui/card';
-import { Skeleton } from '@/components/ui/skeleton';
+import { ROUTES } from '@/lib/constants';
 import { useAuthStore } from '@/store/auth';
 
 interface AuthLayoutProps {
@@ -15,19 +16,11 @@ export function AuthLayout({ children }: AuthLayoutProps) {
   const isCheckingAuth = useAuthStore((state) => state.isCheckingAuth);
 
   if (isCheckingAuth) {
-    return (
-      <div
-        role="status"
-        aria-label="Verificando sessão"
-        className="flex min-h-screen items-center justify-center bg-gray-100 px-4"
-      >
-        <Skeleton className="h-64 w-full max-w-[448px] bg-gray-200" />
-      </div>
-    );
+    return <AuthCheckingSkeleton variant="auth" />;
   }
 
   if (token) {
-    return <Navigate to="/" replace />;
+    return <Navigate to={ROUTES.home} replace />;
   }
 
   return (

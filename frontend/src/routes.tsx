@@ -1,6 +1,7 @@
 import { createBrowserRouter, Navigate, type RouteObject } from 'react-router';
 
-import { Skeleton } from '@/components/ui/skeleton';
+import { AuthCheckingSkeleton } from '@/components/auth-checking-skeleton';
+import { ROUTES } from '@/lib/constants';
 import { AppLayout } from '@/pages/_layouts/app';
 import { AuthLayout } from '@/pages/_layouts/auth';
 import { Categories } from '@/pages/app/categories/categories';
@@ -17,11 +18,7 @@ function HomeRoute() {
   const isCheckingAuth = useAuthStore((state) => state.isCheckingAuth);
 
   if (isCheckingAuth) {
-    return (
-      <div role="status" aria-label="Verificando sessão" className="min-h-screen bg-gray-100 p-6">
-        <Skeleton className="mx-auto h-48 max-w-[1120px] bg-gray-200" />
-      </div>
-    );
+    return <AuthCheckingSkeleton variant="app" />;
   }
 
   if (token) {
@@ -43,19 +40,15 @@ function FallbackRoute() {
   const isCheckingAuth = useAuthStore((state) => state.isCheckingAuth);
 
   if (isCheckingAuth) {
-    return (
-      <div role="status" aria-label="Verificando sessão" className="min-h-screen bg-gray-100 p-6">
-        <Skeleton className="mx-auto h-48 max-w-[1120px] bg-gray-200" />
-      </div>
-    );
+    return <AuthCheckingSkeleton variant="app" />;
   }
 
-  return <Navigate to="/" replace />;
+  return <Navigate to={ROUTES.home} replace />;
 }
 
 export const routes: RouteObject[] = [
   {
-    path: '/',
+    path: ROUTES.home,
     errorElement: <ErrorPage />,
     children: [
       {
@@ -66,7 +59,7 @@ export const routes: RouteObject[] = [
         element: <AuthLayout />,
         children: [
           {
-            path: 'cadastro',
+            path: ROUTES.signUp.slice(1),
             element: <SignUp />,
           },
         ],
@@ -75,15 +68,15 @@ export const routes: RouteObject[] = [
         element: <AppLayout />,
         children: [
           {
-            path: 'transacoes',
+            path: ROUTES.transactions.slice(1),
             element: <Transactions />,
           },
           {
-            path: 'categorias',
+            path: ROUTES.categories.slice(1),
             element: <Categories />,
           },
           {
-            path: 'perfil',
+            path: ROUTES.profile.slice(1),
             element: <Profile />,
           },
         ],
