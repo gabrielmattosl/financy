@@ -26,6 +26,7 @@ import {
   type TransactionTypeFilter,
   writeTransactionFilters,
 } from '@/lib/transaction-filters';
+import { useAuthStore } from '@/store/auth';
 
 import { DeleteTransactionDialog } from './delete-transaction-dialog';
 import { TransactionFiltersBar } from './transaction-filters-bar';
@@ -37,7 +38,10 @@ import { TransactionsTable } from './transactions-table';
 const SEARCH_DEBOUNCE_MS = 400;
 
 export function Transactions() {
-  const [filters, setFilters] = useState<TransactionFiltersState>(() => readTransactionFilters());
+  const userId = useAuthStore((state) => state.user?.id);
+  const [filters, setFilters] = useState<TransactionFiltersState>(() =>
+    readTransactionFilters(userId),
+  );
   const [searchInput, setSearchInput] = useState(() => filters.search);
   const [deletingTransaction, setDeletingTransaction] = useState<Transaction | null>(null);
 
@@ -83,8 +87,10 @@ export function Transactions() {
   }, [searchInput, filters.search]);
 
   useEffect(() => {
-    writeTransactionFilters(effectiveFilters);
-  }, [effectiveFilters]);
+    if (userId) {
+      writeTransactionFilters(userId, effectiveFilters);
+    }
+  }, [userId, effectiveFilters]);
 
   useEffect(() => {
     const queryError = error ?? categoriesError;

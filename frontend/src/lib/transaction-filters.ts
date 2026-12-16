@@ -53,6 +53,11 @@ const transactionFiltersSchema = z
   })
   .refine((data) => (data.month === null) === (data.year === null));
 
+const storedTransactionFiltersSchema = z.object({
+  userId: z.string().min(1),
+  filters: transactionFiltersSchema,
+});
+
 export function getYearOptions(currentYear = new Date().getFullYear()): number[] {
   const years: number[] = [];
   const start = currentYear - YEARS_BEFORE_CURRENT;
@@ -111,7 +116,14 @@ export function getClearedTransactionFilters(): TransactionFiltersState {
   };
 }
 
-export function readTransactionFilters(now = new Date()): TransactionFiltersState {
+export function readTransactionFilters(
+  userId: string | null | undefined,
+  now = new Date(),
+): TransactionFiltersState {
+  if (!userId) {
+    return getDefaultTransactionFilters(now);
+  }
+
   const raw = sessionStorage.getItem(TRANSACTION_FILTERS_STORAGE_KEY);
 
   if (!raw) {
@@ -119,10 +131,10 @@ export function readTransactionFilters(now = new Date()): TransactionFiltersStat
   }
 
   try {
-    const parsed = transactionFiltersSchema.safeParse(JSON.parse(raw));
+    const parsed = storedTransactionFiltersSchema.safeParse(JSON.parse(raw));
 
-    if (parsed.success) {
-      return parsed.data;
+    if (parsed.success && parsed.data.userId === userId) {
+      return parsed.data.filters;
     }
   } catch {
     // Valor inválido no sessionStorage cai no padrão.
@@ -131,8 +143,12 @@ export function readTransactionFilters(now = new Date()): TransactionFiltersStat
   return getDefaultTransactionFilters(now);
 }
 
-export function writeTransactionFilters(filters: TransactionFiltersState): void {
-  sessionStorage.setItem(TRANSACTION_FILTERS_STORAGE_KEY, JSON.stringify(filters));
+export function writeTransactionFilters(userId: string, filters: TransactionFiltersState): void {
+  if (!userId) {
+    return;
+  }
+
+  sessionStorage.setItem(TRANSACTION_FILTERS_STORAGE_KEY, JSON.stringify({ userId, filters }));
 }
 
 export function clearTransactionFilters(): void {
