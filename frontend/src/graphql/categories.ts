@@ -1,4 +1,4 @@
-import { gql } from '@apollo/client';
+import { type ApolloCache, gql } from '@apollo/client';
 
 export const CATEGORIES_QUERY = gql`
   query Categories {
@@ -23,4 +23,10 @@ export const CATEGORIES_QUERY = gql`
   }
 `;
 
-export const CATEGORY_REFETCH_QUERIES = [CATEGORIES_QUERY, 'Transactions', 'Dashboard'];
+export const CATEGORY_REFETCH_QUERIES = [CATEGORIES_QUERY];
+
+export function evictCategoryRelatedQueries(cache: ApolloCache): void {
+  cache.evict({ fieldName: 'transactions' });
+  cache.evict({ fieldName: 'dashboard' });
+  cache.gc();
+}

@@ -13,7 +13,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { Spinner } from '@/components/ui/spinner';
-import { CATEGORY_REFETCH_QUERIES } from '@/graphql/categories';
+import { CATEGORY_REFETCH_QUERIES, evictCategoryRelatedQueries } from '@/graphql/categories';
 import { DELETE_CATEGORY_MUTATION } from '@/graphql/delete-category';
 import type {
   Category,
@@ -40,6 +40,7 @@ export function DeleteCategoryDialog({ category, onClose }: DeleteCategoryDialog
     DeleteCategoryMutationVariables
   >(DELETE_CATEGORY_MUTATION, {
     refetchQueries: CATEGORY_REFETCH_QUERIES,
+    update: evictCategoryRelatedQueries,
   });
 
   function handleOpenChange(nextOpen: boolean) {
