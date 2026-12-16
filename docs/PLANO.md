@@ -27,3 +27,4 @@ Extras (branch `extras`, só depois do envio do desafio): Docker e docker-compos
 - Busca `contains` no SQLite ignora maiúsculas/minúsculas apenas em letras ASCII (limitação aceita no FSD 4.4; documentar no `README.md` na F10).
 - CLI `prisma@6.19.3` possui 4 avisos de vulnerabilidade apenas em devDependencies (`npm audit --omit=dev` limpo; revisão depende de Prisma 7, fora do FSD).
 - Chunk principal do `vite build` no frontend passa de 500 kB (medição de 14/12: 718 kB / 223 kB gzip, sendo `react-dom` 202 kB, `@apollo/client` 108 kB, `react-router` 94 kB, `zod` 66 kB, `sonner` 33 kB e código do app 13 kB); opções para depois do envio: separar bibliotecas em chunks próprios (cache) e `lazy` nas rotas.
+- F10: rótulos dos cartões de resumo quebram em 2 linhas entre 768 e 1023 px.

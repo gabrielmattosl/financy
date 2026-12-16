@@ -3,9 +3,9 @@
 Atualizado pelo agente ao fim de cada sessão.
 
 ## Resumo
-- Fase atual: F7 (Categorias UI) — em andamento (Bloco 1 concluído em `feat/front-categorias`; conferência no navegador: não verificado)
-- Última tarefa concluída: F7 Categorias (UI) — Bloco 1 (`feat/front-categorias`, pendente conferência no navegador)
-- Próxima tarefa: executar a conferência no navegador do Bloco 1 com o backend e iniciar o Bloco 2 da F7 (modal de categoria e exclusão) na mesma branch `feat/front-categorias`
+- Fase atual: F7 (Categorias UI) — em andamento (Bloco 1 concluído em `feat/front-categorias` com conferência feita na revisão em 15/12; Bloco 2 pendente)
+- Última tarefa concluída: F7 Categorias (UI) — Bloco 1 (`feat/front-categorias`, conferência feita na revisão em 15/12)
+- Próxima tarefa: iniciar o Bloco 2 da F7 (modal de categoria, exclusão e botão "Sair da conta" do Perfil antecipado da F9 por decisão do usuário em 15/12) na mesma branch `feat/front-categorias`
 
 ## Tarefas
 | Tarefa | Branch | PR | Estado | Observações |
@@ -31,4 +31,4 @@ Atualizado pelo agente ao fim de cada sessão.
 | F6 Brief (entrar e cadastro) | `docs/f6-brief` | #25 | concluída | Brief dos 2 blocos da F6 em `docs/fases/F6-brief.md` |
 | F6 Entrar e Cadastro | `feat/front-auth` | #26 | concluída | Blocos 1 e 2 concluídos (store persistido, verificação `me` com timeout 10 s, link de erro `UNAUTHENTICATED`, `useSignOut`, 404, ajustes da F5, telas `SignIn` e `SignUp` com RHF/Zod/Apollo, 86 testes verdes); conferência manual feita na revisão em 15/12 |
 | F7 Brief (categorias UI) | `docs/f7-brief` | #27, #28 | concluída | Brief dos 2 blocos da F7 em `docs/fases/F7-brief.md` |
-| F7 Categorias (UI) | `feat/front-categorias` | — | em andamento | Bloco 1 concluído (regra de texto no front, `formatItemCount`, renomeação `ERROR_MESSAGES` → `MESSAGES`, `CATEGORIES_QUERY`, `CategoryIcon`, `CategoryTag`, página `/categorias`, 117 testes verdes); conferência no navegador com backend: não verificado (`backend/.env` ausente); Bloco 2 pendente |
+| F7 Categorias (UI) | `feat/front-categorias` | — | em andamento | Bloco 1 concluído com conferência feita na revisão em 15/12 e ajustes aplicados (117 testes verdes); Bloco 2 pendente, com o botão "Sair da conta" do Perfil antecipado da F9 (decisão do usuário em 15/12) |

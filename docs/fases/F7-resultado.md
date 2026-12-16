@@ -38,7 +38,16 @@ Nenhum pacote novo foi instalado no Bloco 1.
   - `frontend/src/pages/app/categories/categories-empty-state.tsx` e `categories.tsx`: extraído `CategoriesEmptyState` para manter a página apenas compondo componentes.
 
 ### Conferência no navegador com o backend (Bloco 1)
-**Não verificado.** Ao tentar subir o backend (`cd backend && npm run dev`), o servidor encerrou na validação de ambiente por ausência de `JWT_SECRET` e `DATABASE_URL` (`backend/.env` não está configurado no ambiente e as regras do `AGENTS.md` proíbem ler ou editar arquivos `.env`). Os aceites de navegador do Bloco 1 (cartões de resumo batendo com a API e estado vazio em conta nova) permanecem marcados como "não verificado" no `docs/STATUS.md`.
+Conferência feita na revisão em 15/12:
+
+| Verificação | Resultado |
+|---|---|
+| Cartões x API (conta com 3 categorias e 4 transações) | 3 / 4 / "Alimentação"; itens 3, 0 e 1 |
+| Conta nova | 0 / 0 / "—" e "Nenhuma categoria ainda." |
+| Isolamento 1 (dois navegadores) | nada de A em B em /, /categorias, /perfil e no cabeçalho |
+| Isolamento 2 (troca sem recarregar) | no Bloco 2: botão "Sair da conta" antecipado da F9 |
+| Isolamento 3 (id alheio pela API) | update/delete → NOT_FOUND; categoria de A intacta |
+| Isolamento 4 (URL) | nenhuma rota com id |
 
 ### Saídas literais das verificações (Bloco 1)
 
