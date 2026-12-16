@@ -114,3 +114,48 @@ export interface DeleteCategoryMutationData {
 export interface DeleteCategoryMutationVariables {
   id: string;
 }
+
+export type TransactionCategory = Pick<Category, 'id' | 'title' | 'icon' | 'color'>;
+
+export interface Transaction {
+  id: string;
+  description: string;
+  amountCents: number;
+  type: TransactionType;
+  date: string;
+  category: TransactionCategory | null;
+}
+
+export interface TransactionPage {
+  items: Transaction[];
+  total: number;
+  page: number;
+  pageSize: number;
+  totalPages: number;
+}
+
+export interface TransactionFilter {
+  search?: string;
+  type?: TransactionType;
+  categoryId?: string;
+  uncategorized?: boolean;
+  month?: number;
+  year?: number;
+}
+
+export interface TransactionsQueryData {
+  transactions: TransactionPage;
+}
+
+export interface TransactionsQueryVariables {
+  filter?: TransactionFilter;
+  page?: number;
+}
+
+export interface DeleteTransactionMutationData {
+  deleteTransaction: boolean;
+}
+
+export interface DeleteTransactionMutationVariables {
+  id: string;
+}

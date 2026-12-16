@@ -332,7 +332,7 @@ Erros GraphQL com `extensions.code`:
 | Título da categoria | 1 a 40 caracteres após normalização (NFC, trim, espaços colapsados); único sem diferenciar maiúsculas nem acentos; ver regra de texto abaixo |
 | Descrição da categoria | opcional, até 120 caracteres após normalização (vazia vira `null`); ver regra de texto abaixo |
 | Ícone e cor | só valores das listas fixas |
-| Descrição da transação | 1 a 100 caracteres |
+| Descrição da transação | 1 a 100 caracteres, com a regra de texto da descrição (passos 1 a 6 abaixo) |
 | Valor | inteiro em centavos, 1 a 2.000.000.000 |
 | Data | `YYYY-MM-DD` real, entre 2000-01-01 e 2100-12-31; **datas futuras permitidas** [S] |
 | Tipo | `INCOME` ou `EXPENSE` |
@@ -373,7 +373,10 @@ Regra de texto (título e descrição da categoria), aplicada nesta ordem:
 | Período incompleto | "Informe mês e ano juntos." |
 | Filtro `uncategorized` + `categoryId` | "Não combine "Sem categoria" com uma categoria específica." |
 | Sem categorias ao criar transação | "Crie uma categoria primeiro." (com link) |
-| Sucesso | "Transação salva.", "Categoria salva.", "Perfil atualizado." |
+| Categoria não escolhida na transação | "Escolha uma categoria." |
+| Lista de transações vazia (sem filtros) | "Nenhuma transação encontrada." |
+| Lista de transações vazia (com filtros) | "Nada encontrado para esses filtros." |
+| Sucesso | "Transação salva.", "Transação excluída.", "Categoria salva.", "Perfil atualizado." |
 | Título: borda | "O título deve começar e terminar com letra ou número." |
 | Título: caractere | "Use apenas letras, números, espaços, pontos e hífens." |
 | Título: longo | "O título deve ter no máximo 40 caracteres." |
@@ -455,9 +458,9 @@ Título "Criar conta", subtítulo "Comece a controlar suas finanças ainda hoje"
 
 ### 8.5 Transações (`/transacoes`)
 - Cabeçalho: título "Transações", subtítulo "Gerencie todas as transações financeiras", botão **+ Nova transação**.
-- **Filtros:** *Buscar* (ícone search, placeholder "Buscar por descrição", aplica após 400 ms sem digitar); *Tipo* (Todos, Entrada, Saída); *Categoria* (Todas, Sem categoria, cada categoria); *Período* (dois selects, mês e ano; abre no **mês atual**; o ano lista do ano atual menos 10 até o ano atual mais 1, e a opção "Todos os períodos" no select de mês limpa os dois; transações fora dessa faixa aparecem em "Todos os períodos"); botão **Limpar filtros** (volta tudo para "Todos", inclusive o período). Mudar qualquer filtro volta à página 1.
+- **Filtros:** *Buscar* (ícone search, placeholder "Buscar por descrição", aplica após 400 ms sem digitar); *Tipo* (Todos, Entrada, Saída); *Categoria* (Todas, Sem categoria, cada categoria); *Período* (dois selects, mês e ano; abre no **mês atual**; o ano lista do ano atual menos 10 até o ano atual mais 1, e a opção "Todos os períodos" no select de mês limpa os dois; transações fora dessa faixa aparecem em "Todos os períodos"); botão **Limpar filtros** (volta tudo para "Todos", inclusive o período). Mudar qualquer filtro volta à página 1. Filtros e página guardados no `sessionStorage` da aba (`financy.transactionFilters`), apagados com a sessão; a URL não leva parâmetros (decisão do usuário em 16/12).
 - **Tabela:** Descrição (ícone da categoria, ou `tag` cinza se não tiver, + texto), Data, Categoria (tag ou "Sem categoria" cinza), Tipo (Entrada verde / Saída vermelha com ícone), Valor (`+`/`−`, cor), Ações (lixeira vermelha e editar).
-- **Rodapé:** "a a b | N resultados" (ex.: "1 a 10 | 27 resultados") e paginação `‹ 1 2 3 ›` com a página ativa em verde; botões desativados nos extremos; com muitas páginas, mostrar janela com reticências. Com `total = 0` o rodapé e a paginação não aparecem (vale o estado vazio).
+- **Rodapé:** "a a b | N resultados" (ex.: "1 a 10 | 27 resultados"; singular: "1 a 1 | 1 resultado") e paginação `‹ 1 2 3 ›` com a página ativa em verde; botões desativados nos extremos; com muitas páginas, mostrar janela com reticências. Com `total = 0` o rodapé e a paginação não aparecem (vale o estado vazio).
 - **Excluir:** abre confirmação "Excluir transação?" — "Esta ação não pode ser desfeita." — botões **Cancelar** e **Excluir**. Se a página ficar vazia, voltar à anterior. Toast "Transação excluída."
 - Vazios: sem nenhuma transação, "Nenhuma transação encontrada." + botão; com filtros ativos e sem resultado, "Nada encontrado para esses filtros." + **Limpar filtros**.
 

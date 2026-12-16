@@ -37,6 +37,9 @@ export const MESSAGES = {
   notFound: 'Registro não encontrado.',
   categorySaved: 'Categoria salva.',
   categoryDeleted: 'Categoria excluída.',
+  transactionDeleted: 'Transação excluída.',
+  noTransactions: 'Nenhuma transação encontrada.',
+  noFilteredTransactions: 'Nada encontrado para esses filtros.',
   comingSoon: 'Em breve.',
 } as const;
 

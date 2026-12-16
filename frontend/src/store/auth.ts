@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { create } from 'zustand';
 
 import type { User } from '@/graphql/types';
+import { clearTransactionFilters } from '@/lib/transaction-filters';
 
 export type AuthUser = Pick<User, 'id' | 'name' | 'email'>;
 
@@ -28,6 +29,7 @@ function writeSession(storage: Storage, session: StoredSession) {
 function clearAllStorages() {
   localStorage.removeItem(SESSION_STORAGE_KEY);
   sessionStorage.removeItem(SESSION_STORAGE_KEY);
+  clearTransactionFilters();
 }
 
 function readFromStorage(storage: Storage): StoredSession | null {
