@@ -18,7 +18,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
 import { Textarea } from '@/components/ui/textarea';
-import { CATEGORIES_QUERY } from '@/graphql/categories';
+import { CATEGORY_REFETCH_QUERIES } from '@/graphql/categories';
 import { CREATE_CATEGORY_MUTATION } from '@/graphql/create-category';
 import type {
   Category,
@@ -28,15 +28,7 @@ import type {
   UpdateCategoryMutationVariables,
 } from '@/graphql/types';
 import { UPDATE_CATEGORY_MUTATION } from '@/graphql/update-category';
-import {
-  CATEGORY_COLOR_LABELS,
-  CATEGORY_COLOR_MAP,
-  CATEGORY_COLORS,
-  CATEGORY_ICON_LABELS,
-  CATEGORY_ICON_MAP,
-  CATEGORY_ICONS,
-  MESSAGES,
-} from '@/lib/constants';
+import { CATEGORY_COLORS, CATEGORY_ICONS, MESSAGES } from '@/lib/constants';
 import {
   applyValidationFieldErrors,
   getGraphQLErrorCode,
@@ -53,6 +45,8 @@ import {
 } from '@/lib/text-validation';
 import { cn } from '@/lib/utils';
 
+import { CategoryAppearancePickers } from './category-appearance-pickers';
+
 type CategoryFormInput = z.input<typeof categoryFormSchema>;
 
 const DEFAULT_CATEGORY_ICON = CATEGORY_ICONS[0];
@@ -63,7 +57,6 @@ const ALLOWED_CATEGORY_FIELDS = new Set<keyof CategoryFormInput>([
   'icon',
   'color',
 ]);
-const CATEGORY_REFETCH_QUERIES = [CATEGORIES_QUERY, 'Transactions', 'Dashboard'];
 
 interface CategoryDialogProps {
   open: boolean;
@@ -202,7 +195,7 @@ export function CategoryDialog({ open, category, onClose }: CategoryDialogProps)
         onEscapeKeyDown={preventCloseWhileSaving}
         onPointerDownOutside={preventCloseWhileSaving}
         onInteractOutside={preventCloseWhileSaving}
-        className="sm:max-w-auth max-h-[calc(100vh-2rem)] overflow-y-auto rounded-lg border border-gray-200 bg-white p-6 shadow-[0_8px_24px_rgba(0,0,0,0.08)] ring-0"
+        className="sm:max-w-auth shadow-overlay max-h-[calc(100vh-2rem)] overflow-y-auto rounded-lg border border-gray-200 bg-white p-6 ring-0"
       >
         <div className="flex items-start justify-between gap-4">
           <DialogHeader className="gap-1 text-left">
@@ -288,61 +281,13 @@ export function CategoryDialog({ open, category, onClose }: CategoryDialogProps)
             )}
           </div>
 
-          <div className="space-y-2">
-            <Label className="text-gray-700">Ícone</Label>
-            <div className="grid grid-cols-4 gap-2 sm:grid-cols-8">
-              {CATEGORY_ICONS.map((icon) => {
-                const Icon = CATEGORY_ICON_MAP[icon];
-                const isSelected = selectedIcon === icon;
-
-                return (
-                  <button
-                    key={icon}
-                    type="button"
-                    disabled={isSaving}
-                    aria-label={CATEGORY_ICON_LABELS[icon]}
-                    aria-pressed={isSelected}
-                    onClick={() => setValue('icon', icon, { shouldValidate: true })}
-                    className={cn(
-                      'focus-visible:ring-brand-base flex h-10 w-full items-center justify-center rounded-lg border transition-colors focus-visible:ring-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50',
-                      isSelected
-                        ? 'border-brand-base bg-gray-100 text-gray-800'
-                        : 'border-gray-200 bg-white text-gray-500 hover:border-gray-300 hover:text-gray-700',
-                    )}
-                  >
-                    <Icon className="size-4" aria-hidden="true" />
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          <div className="space-y-2">
-            <Label className="text-gray-700">Cor</Label>
-            <div className="grid grid-cols-7 gap-2">
-              {CATEGORY_COLORS.map((color) => {
-                const colorClasses = CATEGORY_COLOR_MAP[color];
-                const isSelected = selectedColor === color;
-
-                return (
-                  <button
-                    key={color}
-                    type="button"
-                    disabled={isSaving}
-                    aria-label={CATEGORY_COLOR_LABELS[color]}
-                    aria-pressed={isSelected}
-                    onClick={() => setValue('color', color, { shouldValidate: true })}
-                    className={cn(
-                      'focus-visible:ring-brand-base flex h-8 w-full items-center justify-center rounded-lg border p-1 transition-colors focus-visible:ring-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50',
-                      isSelected ? 'border-brand-base' : 'border-gray-200 hover:border-gray-300',
-                    )}
-                  >
-                    <span className={cn('h-full w-full rounded-sm', colorClasses.swatch)} />
-                  </button>
-                );
-              })}
-            </div>
-          </div>
+          <CategoryAppearancePickers
+            selectedIcon={selectedIcon}
+            selectedColor={selectedColor}
+            disabled={isSaving}
+            onSelectIcon={(icon) => setValue('icon', icon, { shouldValidate: true })}
+            onSelectColor={(color) => setValue('color', color, { shouldValidate: true })}
+          />
 
           <Button type="submit" disabled={isSaving} className="w-full">
             {isSaving && <Spinner />}

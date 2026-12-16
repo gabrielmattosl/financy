@@ -13,7 +13,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { Spinner } from '@/components/ui/spinner';
-import { CATEGORIES_QUERY } from '@/graphql/categories';
+import { CATEGORY_REFETCH_QUERIES } from '@/graphql/categories';
 import { DELETE_CATEGORY_MUTATION } from '@/graphql/delete-category';
 import type {
   Category,
@@ -28,8 +28,6 @@ import {
 } from '@/lib/graphql-errors';
 
 import { formatDeleteCategoryMessage } from './delete-category-message';
-
-const CATEGORY_REFETCH_QUERIES = [CATEGORIES_QUERY, 'Transactions', 'Dashboard'];
 
 interface DeleteCategoryDialogProps {
   category: Category | null;
@@ -82,7 +80,7 @@ export function DeleteCategoryDialog({ category, onClose }: DeleteCategoryDialog
 
   return (
     <AlertDialog open={category !== null} onOpenChange={handleOpenChange}>
-      <AlertDialogContent className="sm:max-w-auth rounded-lg border border-gray-200 bg-white p-6 shadow-[0_8px_24px_rgba(0,0,0,0.08)] ring-0">
+      <AlertDialogContent className="sm:max-w-auth shadow-overlay rounded-lg border border-gray-200 bg-white p-6 ring-0">
         <AlertDialogHeader>
           <AlertDialogTitle className="text-lg font-semibold text-gray-800">
             Excluir categoria?

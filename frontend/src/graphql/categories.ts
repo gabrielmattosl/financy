@@ -22,3 +22,5 @@ export const CATEGORIES_QUERY = gql`
     }
   }
 `;
+
+export const CATEGORY_REFETCH_QUERIES = [CATEGORIES_QUERY, 'Transactions', 'Dashboard'];
