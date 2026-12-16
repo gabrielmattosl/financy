@@ -1229,3 +1229,345 @@ npm notice run 'prettier' --check .
 Checking formatting...
 All matched files use Prettier code style!
 ```
+
+
+---
+
+## Revisão do Bloco 2 — Correções e conferência no navegador
+
+### O que foi corrigido
+1. **Isolamento no cache de voltar/avançar (bfcache) (`frontend/src/lib/session-sync.ts`, `frontend/src/main.tsx`):** criada `registerSessionSync()`, chamada uma vez ao iniciar o app em `main.tsx`, que recarrega a página no evento `pageshow` quando `event.persisted === true`.
+2. **Sincronização de sessão entre abas (`frontend/src/lib/session-sync.ts`):** na mesma função `registerSessionSync()`, recarrega a página no evento `storage` quando `event.key === SESSION_STORAGE_KEY`.
+3. **Limpeza de toasts ao sair (`frontend/src/lib/use-sign-out.ts`):** adicionada chamada `toast.dismiss()` em `useSignOut` para que nenhum aviso da conta anterior permaneça na tela após a troca de conta.
+4. **Atualização do cache do Apollo sem avisos no console (`frontend/src/graphql/categories.ts`, `category-dialog.tsx`, `delete-category-dialog.tsx`, `docs/FSD.md` 8.0):** `CATEGORY_REFETCH_QUERIES` restrito a `[CATEGORIES_QUERY]` e adicionada `evictCategoryRelatedQueries(cache)` no `update` das 3 mutações (`cache.evict({ fieldName: 'transactions' })`, `cache.evict({ fieldName: 'dashboard' })` e `cache.gc()`). Regra atualizada na seção 8.0 do `docs/FSD.md`.
+5. **Frase de exclusão com 1 transação no FSD (`docs/FSD.md` 8.6):** acrescentada a frase de `N = 1` de `delete-category-message.ts` à seção 8.6 do FSD e conferida com `grep` no código e no FSD.
+6. **Regras novas no `AGENTS.md`:** adicionadas as regras aprovadas pelo usuário no "Checklist de estilo" (toda mensagem nova entra no FSD no mesmo commit e é conferida com `grep`) e no passo 1 de "Fim de toda sessão" (conferência no navegador usando o servidor MCP `navegador-teste` com `isolatedContext` diferentes por conta).
+
+### Ciclo TDD (revisão do Bloco 2)
+- **Vermelho (`7f36784`):** criados 4 testes em `frontend/src/lib/session-sync.test.ts` (`pageshow` com `persisted: true/false` e `storage` com `SESSION_STORAGE_KEY` e outra chave, com stub de `window.location.reload`) e ampliado `frontend/src/pages/app/profile/profile.test.tsx` para exigir `toast.dismiss()` ao clicar em "Sair da conta". Resultado: 2 suítes falharam (`session-sync.test.ts` sem módulo e `profile.test.tsx` com `toast.dismiss` chamado 0 vezes); os 120 testes que já passavam eram todos pré-existentes (não tocados): `format.test.ts` (33), `text-validation.test.ts` (27), `auth.schemas.test.ts` (21), `auth.test.ts` (13), `routes.test.tsx` (13), `session.test.ts` (6), `delete-category-message.test.ts` (3), `nav-link.test.tsx` (2) e `apollo.test.ts` (2).
+- **Verde (`ca497c4`):** implementação de `session-sync.ts`, chamada em `main.tsx`, `toast.dismiss()` em `use-sign-out.ts` e `evictCategoryRelatedQueries` em `categories.ts`, `category-dialog.tsx` e `delete-category-dialog.tsx`. Todos os 125 testes passaram sem alterar nenhum teste do commit vermelho.
+- **Refatorar:** não houve necessidade de refatoração adicional após revisão do checklist de estilo (código mínimo, puro e sem duplicação).
+
+#### Saída literal do Vitest no commit vermelho (`7f36784`)
+```text
+npm notice run financy-frontend@0.0.0 test
+npm notice run vitest run
+
+ RUN  v5.1.2 /home/gabezin/projetos/financy/frontend
+
+
+ Test Files 0 passed (11)
+      Tests 0 passed (0)
+   Start at 18:03:47
+   Duration 905ms
+
+ ❯ src/components/nav-link.test.tsx [queued]
+ ❯ src/lib/apollo.test.ts [queued]
+ ❯ src/lib/format.test.ts [queued]
+ ❯ src/lib/session-sync.test.ts [queued]
+ ❯ src/lib/session.test.ts [queued]
+ ❯ src/lib/text-validation.test.ts [queued]
+ ❯ src/pages/app/categories/delete-category-message.test.ts [queued]
+ ❯ src/pages/app/profile/profile.test.tsx [queued]
+ ❯ src/pages/auth/auth.schemas.test.ts [queued]
+ ❯ src/routes.test.tsx [queued]
+ ❯ src/store/auth.test.ts [queued]
+
+ Test Files 0 passed (11)
+      Tests 0 passed (0)
+   Start at 18:03:47
+   Duration 1.11s
+ ❯ src/lib/session-sync.test.ts (0 test)
+ ✓ src/pages/app/categories/delete-category-message.test.ts (3 tests) 5ms
+ ✓ src/lib/format.test.ts (33 tests) 8ms
+
+
+ ❯ src/components/nav-link.test.tsx [queued]
+ ❯ src/lib/apollo.test.ts [queued]
+ ❯ src/lib/session.test.ts [queued]
+ ❯ src/lib/text-validation.test.ts [queued]
+ ❯ src/pages/app/profile/profile.test.tsx [queued]
+ ❯ src/pages/auth/auth.schemas.test.ts 0/21
+ ❯ src/routes.test.tsx [queued]
+ ❯ src/store/auth.test.ts [queued]
+
+ Test Files 1 failed | 2 passed (11)
+      Tests 36 passed (57)
+   Start at 18:03:47
+   Duration 1.21s
+ ✓ src/store/auth.test.ts (13 tests) 19ms
+ ✓ src/pages/auth/auth.schemas.test.ts (21 tests) 26ms
+
+
+ ❯ src/components/nav-link.test.tsx 0/2
+ ❯ src/lib/apollo.test.ts [queued]
+ ❯ src/lib/session.test.ts [queued]
+ ❯ src/lib/text-validation.test.ts [queued]
+ ❯ src/pages/app/profile/profile.test.tsx [queued]
+ ❯ src/routes.test.tsx [queued]
+
+ Test Files 1 failed | 4 passed (11)
+      Tests 70 passed (72)
+   Start at 18:03:47
+   Duration 1.31s
+ ✓ src/lib/text-validation.test.ts (27 tests) 13ms
+ ✓ src/lib/session.test.ts (6 tests) 10ms
+ ✓ src/components/nav-link.test.tsx (2 tests) 95ms
+
+
+
+ ❯ src/lib/apollo.test.ts 0/2
+ ❯ src/pages/app/profile/profile.test.tsx [queued]
+ ❯ src/routes.test.tsx [queued]
+
+ Test Files 1 failed | 7 passed (11)
+      Tests 105 passed (107)
+   Start at 18:03:47
+   Duration 1.61s
+ ✓ src/lib/apollo.test.ts (2 tests) 5ms
+
+
+
+ ❯ src/pages/app/profile/profile.test.tsx 0/1
+ ❯ src/routes.test.tsx [queued]
+
+ Test Files 1 failed | 8 passed (11)
+      Tests 107 passed (108)
+   Start at 18:03:47
+   Duration 1.91s
+
+
+
+ ❯ src/pages/app/profile/profile.test.tsx 1/1
+ ❯ src/routes.test.tsx 0/13
+
+ Test Files 1 failed | 8 passed (11)
+      Tests 1 failed | 107 passed (121)
+   Start at 18:03:47
+   Duration 2.01s
+ ❯ src/pages/app/profile/profile.test.tsx (1 test | 1 failed) 117ms
+   ❯ Profile — Sair da conta (1)
+     × limpa a sessão, dispensa toasts e leva ao login ao clicar em "Sair da conta" 116ms
+
+ ❯ src/routes.test.tsx 2/13
+
+ Test Files 2 failed | 8 passed (11)
+      Tests 1 failed | 109 passed (121)
+   Start at 18:03:47
+   Duration 2.11s
+ ✓ src/routes.test.tsx (13 tests) 214ms
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lib/session-sync.test.ts [ src/lib/session-sync.test.ts ]
+Error: Failed to resolve import "@/lib/session-sync" from "src/lib/session-sync.test.ts". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /home/gabezin/projetos/financy/frontend/src/lib/session-sync.test.ts:3:36
+  1  |  import { afterEach, describe, expect, it, vi } from "vitest";
+  2  |  import { registerSessionSync } from "@/lib/session-sync";
+     |                                       ^
+  3  |  import { SESSION_STORAGE_KEY } from "@/store/auth";
+  4  |  function stubLocationReload() {
+ ❯ TransformPluginContext._formatLog node_modules/vite/dist/node/chunks/node.js:8835:39
+ ❯ TransformPluginContext.error node_modules/vite/dist/node/chunks/node.js:8832:14
+ ❯ resolveId node_modules/vite/dist/node/chunks/node.js:27797:18
+ ❯ node_modules/vite/dist/node/chunks/node.js:27896:23
+ ❯ TransformPluginContext.transform node_modules/vite/dist/node/chunks/node.js:27869:4
+ ❯ EnvironmentPluginContainer.transform node_modules/vite/dist/node/chunks/node.js:8601:14
+ ❯ loadAndTransform node_modules/vite/dist/node/chunks/node.js:19099:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/pages/app/profile/profile.test.tsx > Profile — Sair da conta > limpa a sessão, dispensa toasts e leva ao login ao clicar em "Sair da conta"
+AssertionError: expected "Mock" to be called 1 times, but got 0 times
+ ❯ src/pages/app/profile/profile.test.tsx:61:24
+     59|
+     60|     expect(screen.getByRole('heading', { name: 'Fazer login' })).toBeT…
+     61|     expect(dismissSpy).toHaveBeenCalledTimes(1);
+       |                        ^
+     62|     expect(useAuthStore.getState().token).toBeNull();
+     63|     expect(useAuthStore.getState().user).toBeNull();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed | 9 passed (11)
+      Tests  1 failed | 120 passed (121)
+   Start at  18:03:47
+   Duration  2.19s (environment 70%, import 20%, transform 5%, tests 4%, setup 1%)
+```
+
+### Conferência no navegador com `navegador-teste` (Bloco 2 e Isolamento entre contas)
+Executada com `npm --prefix backend run dev` (porta `4000`) e `npm --prefix frontend run dev` (porta `5173`) via servidor MCP `navegador-teste`, usando contextos isolados (`conta-a`, `conta-b` e `conta-multi`).
+
+| Verificação | Resultado |
+|---|---|
+| Criar categoria (padrão maleta + azul, toast, grade, resumo e console limpo) | Passou — criada "Água" ("Conta de água"), padrão Maleta + Azul, total 1, sem aviso "Unknown query named Transactions/Dashboard" |
+| Editar categoria (campos preenchidos, atualização e toast) | Passou — modal aberto preenchido, alterada descrição/ícone/cor, toast "Categoria salva." e grade atualizada |
+| Título duplicado ("Agua" contra "Água") | Passou — erro "Você já tem uma categoria com esse título." exibido no campo título (`invalid="true"`) |
+| Contador vermelho aos 40 caracteres | Passou — contador `40/40` com `text-danger` (`rgb(239, 68, 68)`) e alerta "O título deve ter no máximo 40 caracteres." |
+| Fechar por X / Esc / clique fora | Passou — todos os 3 fecham o modal e descartam/limpam o formulário ao reabrir (`0/40`) |
+| Exclusão com N transações | Passou — "Água" com 2 transações mostrou frase com N = 2, excluiu com toast, e `transactions(filter: { uncategorized: true })` retornou `total: 2` com `category: null` |
+| Botões desativados durante as ações | Passou — `Salvar` e `X` desativados com spinner ao salvar; lixeira desativada com modal aberto; `Cancelar` e `Excluir categoria` desativados com spinner ao excluir |
+| Isolamento 1 (dois `isolatedContext`: `conta-a` e `conta-b`) | Passou — `AA` vs `BB` em `/`, `/categorias` e `/perfil`; categorias/totais de A não aparecem em B mesmo após recarregar |
+| Isolamento 2 (troca na mesma aba + voltar 3x + duas abas com "Lembrar-me") | Passou — A recarregou (F5) e saiu, B entrou na mesma aba (`sessionStorage` só de B), voltou 3x sem exibir nada de A nem toasts; em `conta-multi` com 2 abas e "Lembrar-me", sair numa levou a outra automaticamente ao login |
+| Isolamento 3 (API com id alheio) | Passou — `updateCategory` e `deleteCategory` com token de B sobre id de "Energia" (A) retornaram `NOT_FOUND`; categoria de A intacta |
+| Isolamento 4 (URL sem id de registro) | Passou — rotas `/`, `/cadastro`, `/categorias`, `/perfil` e `/transacoes` não carregam id na URL |
+
+### Saídas literais das verificações finais (revisão do Bloco 2)
+
+#### `npm --prefix frontend run lint`
+```text
+npm notice run financy-frontend@0.0.0 lint
+npm notice run eslint .
+```
+
+#### `npm --prefix frontend run typecheck`
+```text
+npm notice run financy-frontend@0.0.0 typecheck
+npm notice run tsc -p tsconfig.app.json --noEmit && tsc -p tsconfig.node.json --noEmit
+```
+
+#### `CI=true npm --prefix frontend test`
+```text
+npm notice run financy-frontend@0.0.0 test
+npm notice run vitest run
+
+ RUN  v5.1.2 /home/gabezin/projetos/financy/frontend
+
+ ✓ src/pages/app/categories/delete-category-message.test.ts (3 tests) 4ms
+ ✓ src/lib/format.test.ts (33 tests) 9ms
+ ✓ src/pages/auth/auth.schemas.test.ts (21 tests) 12ms
+ ✓ src/lib/session-sync.test.ts (4 tests) 8ms
+ ✓ src/store/auth.test.ts (13 tests) 12ms
+ ✓ src/lib/session.test.ts (6 tests) 15ms
+ ✓ src/lib/text-validation.test.ts (27 tests) 12ms
+ ✓ src/components/nav-link.test.tsx (2 tests) 86ms
+ ✓ src/lib/apollo.test.ts (2 tests) 5ms
+ ✓ src/pages/app/profile/profile.test.tsx (1 test) 105ms
+ ✓ src/routes.test.tsx (13 tests) 187ms
+
+ Test Files  11 passed (11)
+      Tests  125 passed (125)
+   Start at  18:11:56
+   Duration  1.71s (environment 69%, import 24%, tests 4%, transform 2%, setup 1%)
+```
+
+#### `npm --prefix frontend run build`
+```text
+npm notice run financy-frontend@0.0.0 build
+npm notice run vite build
+vite v8.4.3 building client environment for production...
+transforming (272) node_modules/react-router/dist/production/lib/router/navigati
+transforming (610) node_modules/graphql/jsutils/Path.mjs
+transforming (1653) node_modules/lucide-react/dist/esm/icons/leaf.mjs
+transforming (1654) node_modules/lucide-react/dist/esm/icons/circle-letter-k.mjs
+✓ 3119 modules transformed.
+rendering chunks (1)...
+computing gzip size...
+dist/index.html                                              0.39 kB │ gzip:   0.26 kB
+dist/assets/Logo-DqlRxsVm.svg                                6.19 kB │ gzip:   2.33 kB
+dist/assets/inter-vietnamese-wght-normal-DhWuCktV.woff2     10.30 kB
+dist/assets/inter-greek-ext-wght-normal-B3KD7d9_.woff2      11.33 kB
+dist/assets/inter-cyrillic-wght-normal-2agz58b6.woff2       18.78 kB
+dist/assets/inter-greek-wght-normal-Cya7PFu9.woff2          18.90 kB
+dist/assets/inter-cyrillic-ext-wght-normal-msQlbvh4.woff2   25.98 kB
+dist/assets/inter-latin-wght-normal-B-_oQOMI.woff2          48.36 kB
+dist/assets/inter-latin-ext-wght-normal-D1UEuuI2.woff2      85.16 kB
+dist/assets/index-MwkeJ_zB.css                              55.39 kB │ gzip:  10.37 kB
+dist/assets/index-iM1TlyKW.js                              871.30 kB │ gzip: 268.09 kB
+
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 738ms
+```
+
+#### `cd frontend && npx prettier --check .`
+```text
+npm notice run financy-frontend@0.0.0 npx
+npm notice run 'prettier' --check .
+Checking formatting...
+All matched files use Prettier code style!
+```
+
+#### `npm --prefix backend run lint`
+```text
+npm notice run financy-backend@0.0.0 lint
+npm notice run eslint .
+```
+
+#### `npm --prefix backend run typecheck`
+```text
+npm notice run financy-backend@0.0.0 typecheck
+npm notice run tsc --noEmit && tsc -p tests/tsconfig.json --noEmit
+```
+
+#### `CI=true npm --prefix backend test`
+```text
+npm notice run financy-backend@0.0.0 test
+npm notice run cross-env NODE_ENV=test vitest run
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/gabezin/projetos/financy/backend
+
+ ✓ tests/unit/password.test.ts (4 tests) 540ms
+ ✓ tests/integration/graphql.test.ts (8 tests) 206ms
+ ✓ tests/unit/category-validation.test.ts (45 tests) 21ms
+ ✓ tests/integration/app.test.ts (7 tests) 78ms
+ ✓ tests/unit/validation-rules.test.ts (7 tests) 23ms
+ ✓ tests/unit/transaction-validation.test.ts (41 tests) 24ms
+ ✓ tests/unit/auth-validation.test.ts (20 tests) 17ms
+ ✓ tests/unit/env.test.ts (11 tests) 15ms
+ ✓ tests/integration/auth-context.test.ts (9 tests) 1693ms
+ ✓ tests/unit/dates.test.ts (28 tests) 20ms
+ ✓ tests/integration/profile.test.ts (10 tests) 1853ms
+ ✓ tests/unit/format-error.test.ts (10 tests) 12ms
+ ✓ tests/integration/category.test.ts (24 tests) 1954ms
+ ✓ tests/unit/context.test.ts (19 tests) 20ms
+ ✓ tests/unit/jwt.test.ts (7 tests) 14ms
+ ✓ tests/integration/category-overview.test.ts (12 tests) 1993ms
+ ✓ tests/unit/dashboard-validation.test.ts (12 tests) 15ms
+ ✓ tests/unit/logger.test.ts (2 tests) 8ms
+ ✓ tests/unit/smoke.test.ts (1 test) 3ms
+ ✓ tests/unit/transaction-filter-validation.test.ts (17 tests) 11ms
+ ✓ tests/unit/auth-guard.test.ts (4 tests) 7ms
+ ✓ tests/integration/auth.test.ts (14 tests) 2198ms
+ ✓ tests/unit/transaction-service.test.ts (2 tests) 6ms
+ ✓ tests/integration/dashboard.test.ts (14 tests) 2697ms
+ ✓ tests/integration/transaction-list.test.ts (15 tests) 2786ms
+ ✓ tests/integration/transaction.test.ts (21 tests) 3288ms
+ ✓ tests/integration/prisma.test.ts (5 tests) 4481ms
+   ✓ prisma schema e migração inicial (5)
+     ✓ cria e lê um usuário em um banco SQLite temporário isolado 1178ms
+     ✓ recusa categoria com o mesmo titleKey para o mesmo usuário 1366ms
+     ✓ deixa categoryId nulo na transação ao excluir a categoria 757ms
+     ✓ permite o mesmo titleKey para usuários diferentes 594ms
+     ✓ recusa categoria de usuário inexistente com P2003 584ms
+
+ Test Files  27 passed (27)
+      Tests  369 passed (369)
+   Start at  18:11:58
+   Duration  4.69s (tests 72%, import 26%, transform 2%)
+```
+
+#### `npm --prefix backend run build`
+```text
+npm notice run financy-backend@0.0.0 build
+npm notice run tsc -p tsconfig.json
+```
+
+#### `cd backend && npx prettier --check .`
+```text
+npm notice run financy-backend@0.0.0 npx
+npm notice run 'prettier' --check .
+Checking formatting...
+All matched files use Prettier code style!
+```
