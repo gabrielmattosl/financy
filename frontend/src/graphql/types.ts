@@ -70,14 +70,13 @@ export interface Category {
   icon: CategoryIcon;
   color: CategoryColor;
   transactionCount: number;
-  balanceCents: number;
 }
 
 export interface CategoriesOverview {
   categories: Category[];
   totalCategories: number;
   totalTransactions: number;
-  mostUsed: Category | null;
+  mostUsed: Pick<Category, 'id' | 'title' | 'icon' | 'color'> | null;
 }
 
 export interface CategoriesQueryData {

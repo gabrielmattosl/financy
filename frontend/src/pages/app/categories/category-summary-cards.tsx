@@ -1,13 +1,13 @@
 import { ArrowUpDown, type LucideIcon, PiggyBank, Tag } from 'lucide-react';
 
 import { Card } from '@/components/ui/card';
-import type { Category } from '@/graphql/types';
+import type { CategoriesOverview } from '@/graphql/types';
 import { cn } from '@/lib/utils';
 
 interface CategorySummaryCardsProps {
   totalCategories: number;
   totalTransactions: number;
-  mostUsed: Pick<Category, 'id' | 'title' | 'icon' | 'color'> | null;
+  mostUsed: CategoriesOverview['mostUsed'];
 }
 
 interface SummaryStatCardProps {

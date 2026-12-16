@@ -10,7 +10,6 @@ export const CATEGORIES_QUERY = gql`
         icon
         color
         transactionCount
-        balanceCents
       }
       totalCategories
       totalTransactions
