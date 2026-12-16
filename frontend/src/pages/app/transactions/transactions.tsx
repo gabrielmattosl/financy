@@ -17,11 +17,10 @@ import { MESSAGES } from '@/lib/constants';
 import { isUnauthenticatedError } from '@/lib/graphql-errors';
 import {
   buildTransactionFilterVariable,
-  FILTER_ALL_VALUE,
-  FILTER_UNCATEGORIZED_VALUE,
   getClearedTransactionFilters,
   hasActiveTransactionFilters,
   readTransactionFilters,
+  resolveValidCategoryFilter,
   type TransactionCategoryFilter,
   type TransactionFiltersState,
   type TransactionTypeFilter,
@@ -52,16 +51,8 @@ export function Transactions() {
       return filters;
     }
 
-    if (filters.category === FILTER_ALL_VALUE || filters.category === FILTER_UNCATEGORIZED_VALUE) {
-      return filters;
-    }
-
-    const exists = categories.some((category) => category.id === filters.category);
-    if (exists) {
-      return filters;
-    }
-
-    return { ...filters, category: FILTER_ALL_VALUE, page: 1 };
+    const validCategoryIds = new Set(categories.map((category) => category.id));
+    return resolveValidCategoryFilter(filters, validCategoryIds);
   }, [categoriesData, categories, filters]);
 
   const filterVariable = useMemo(

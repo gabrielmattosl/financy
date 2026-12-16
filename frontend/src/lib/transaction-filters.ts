@@ -5,8 +5,8 @@ import type { TransactionFilter, TransactionType } from '@/graphql/types';
 export const TRANSACTION_FILTERS_STORAGE_KEY = 'financy.transactionFilters';
 export const FILTER_ALL_VALUE = 'ALL';
 export const FILTER_UNCATEGORIZED_VALUE = 'UNCATEGORIZED';
+export const MAX_SEARCH_LENGTH = 100;
 
-const MAX_SEARCH_LENGTH = 100;
 const MIN_MONTH = 1;
 const MAX_MONTH = 12;
 const MIN_YEAR = 2000;
@@ -65,15 +65,39 @@ export function getYearOptions(currentYear = new Date().getFullYear()): number[]
   return years;
 }
 
+export function getCurrentPeriod(now = new Date()): { month: number; year: number } {
+  return {
+    month: now.getMonth() + 1,
+    year: now.getFullYear(),
+  };
+}
+
 export function getDefaultTransactionFilters(now = new Date()): TransactionFiltersState {
+  const { month, year } = getCurrentPeriod(now);
+
   return {
     search: '',
     type: FILTER_ALL_VALUE,
     category: FILTER_ALL_VALUE,
-    month: now.getMonth() + 1,
-    year: now.getFullYear(),
+    month,
+    year,
     page: 1,
   };
+}
+
+export function resolveValidCategoryFilter(
+  filters: TransactionFiltersState,
+  validCategoryIds: ReadonlySet<string>,
+): TransactionFiltersState {
+  if (
+    filters.category === FILTER_ALL_VALUE ||
+    filters.category === FILTER_UNCATEGORIZED_VALUE ||
+    validCategoryIds.has(filters.category)
+  ) {
+    return filters;
+  }
+
+  return { ...filters, category: FILTER_ALL_VALUE, page: 1 };
 }
 
 export function getClearedTransactionFilters(): TransactionFiltersState {

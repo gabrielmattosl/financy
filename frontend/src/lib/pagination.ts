@@ -1,6 +1,7 @@
-export type PaginationItem = number | '…';
+export const PAGINATION_ELLIPSIS = '…' as const;
 
-const ELLIPSIS: PaginationItem = '…';
+export type PaginationItem = number | typeof PAGINATION_ELLIPSIS;
+
 const MAX_VISIBLE_ITEMS = 7;
 const EDGE_THRESHOLD = 4;
 
@@ -26,12 +27,20 @@ export function getPaginationItems(page: number, totalPages: number): Pagination
   const current = Math.min(Math.max(1, page), totalPages);
 
   if (current <= EDGE_THRESHOLD) {
-    return [...buildRange(1, EDGE_THRESHOLD + 1), ELLIPSIS, totalPages];
+    return [...buildRange(1, EDGE_THRESHOLD + 1), PAGINATION_ELLIPSIS, totalPages];
   }
 
   if (current >= totalPages - (EDGE_THRESHOLD - 1)) {
-    return [1, ELLIPSIS, ...buildRange(totalPages - EDGE_THRESHOLD, totalPages)];
+    return [1, PAGINATION_ELLIPSIS, ...buildRange(totalPages - EDGE_THRESHOLD, totalPages)];
   }
 
-  return [1, ELLIPSIS, current - 1, current, current + 1, ELLIPSIS, totalPages];
+  return [
+    1,
+    PAGINATION_ELLIPSIS,
+    current - 1,
+    current,
+    current + 1,
+    PAGINATION_ELLIPSIS,
+    totalPages,
+  ];
 }

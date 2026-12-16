@@ -15,14 +15,14 @@ import type { Category } from '@/graphql/types';
 import {
   FILTER_ALL_VALUE,
   FILTER_UNCATEGORIZED_VALUE,
+  getCurrentPeriod,
   getYearOptions,
+  MAX_SEARCH_LENGTH,
   MONTH_OPTIONS,
   type TransactionCategoryFilter,
   type TransactionFiltersState,
   type TransactionTypeFilter,
 } from '@/lib/transaction-filters';
-
-const MAX_SEARCH_LENGTH = 100;
 
 interface TransactionFiltersBarProps {
   filters: TransactionFiltersState;
@@ -47,9 +47,7 @@ export function TransactionFiltersBar({
   onPeriodChange,
   onClearFilters,
 }: TransactionFiltersBarProps) {
-  const now = new Date();
-  const currentMonth = now.getMonth() + 1;
-  const currentYear = now.getFullYear();
+  const { month: currentMonth, year: currentYear } = getCurrentPeriod();
   const yearOptions = getYearOptions(currentYear);
 
   function handleMonthChange(value: string) {

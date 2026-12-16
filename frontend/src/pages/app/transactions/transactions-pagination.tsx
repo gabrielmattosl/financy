@@ -2,7 +2,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { formatResultsRange } from '@/lib/format';
-import { getPaginationItems } from '@/lib/pagination';
+import { getPaginationItems, PAGINATION_ELLIPSIS } from '@/lib/pagination';
 
 interface TransactionsPaginationProps {
   page: number;
@@ -43,14 +43,14 @@ export function TransactionsPagination({
         </Button>
 
         {items.map((item, index) => {
-          if (item === '…') {
+          if (item === PAGINATION_ELLIPSIS) {
             return (
               <span
                 key={`ellipsis-${index}`}
                 className="flex size-8 items-center justify-center text-sm text-gray-500 select-none"
                 aria-hidden="true"
               >
-                …
+                {PAGINATION_ELLIPSIS}
               </span>
             );
           }
