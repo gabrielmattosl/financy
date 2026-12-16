@@ -3,9 +3,9 @@
 Atualizado pelo agente ao fim de cada sessão.
 
 ## Resumo
-- Fase atual: F7 (Categorias UI) — pronta para PR (Blocos 1 e 2 corrigidos e conferidos no navegador em `feat/front-categorias`, incluindo botão "Sair da conta" antecipado da F9 e todos os cenários de isolamento)
-- Última tarefa concluída: F7 Categorias (UI) — Bloco 2 corrigido e conferido (`feat/front-categorias`, pronta para PR)
-- Próxima tarefa: abrir PR da F7 (`feat/front-categorias` → `main`) e aguardar merge antes de iniciar o brief da F8
+- Fase atual: F8 (Transações UI) — em andamento (`feat/front-transacoes`; Bloco 1 concluído e conferido no navegador, falta Bloco 2)
+- Última tarefa concluída: F8 Transações (UI) — Bloco 1 (lista, filtros, paginação, exclusão e isolamento conferidos no `navegador-teste`)
+- Próxima tarefa: F8 Transações (UI) — Bloco 2 (modal de transação na mesma branch `feat/front-transacoes`)
 
 ## Tarefas
 | Tarefa | Branch | PR | Estado | Observações |
@@ -31,4 +31,6 @@ Atualizado pelo agente ao fim de cada sessão.
 | F6 Brief (entrar e cadastro) | `docs/f6-brief` | #25 | concluída | Brief dos 2 blocos da F6 em `docs/fases/F6-brief.md` |
 | F6 Entrar e Cadastro | `feat/front-auth` | #26 | concluída | Blocos 1 e 2 concluídos (store persistido, verificação `me` com timeout 10 s, link de erro `UNAUTHENTICATED`, `useSignOut`, 404, ajustes da F5, telas `SignIn` e `SignUp` com RHF/Zod/Apollo, 86 testes verdes); conferência manual feita na revisão em 15/12 |
 | F7 Brief (categorias UI) | `docs/f7-brief` | #27, #28 | concluída | Brief dos 2 blocos da F7 em `docs/fases/F7-brief.md` |
-| F7 Categorias (UI) | `feat/front-categorias` | — | pronta para PR | Blocos 1 e 2 corrigidos e conferidos no navegador com `navegador-teste` (isolamento bfcache/abas via `session-sync.ts`, `toast.dismiss()` no logout, `cache.evict`/`cache.gc` nas mutações, FSD 8.0/8.6 e `AGENTS.md` atualizados; 125 testes no front e 369 no back verdes) |
+| F7 Categorias (UI) | `feat/front-categorias` | #29 | concluída | Blocos 1 e 2 conferidos no `navegador-teste`, isolamento bfcache/abas (`session-sync.ts`), FSD 8.0/8.6 e `AGENTS.md` atualizados |
+| F8 Brief (transações UI) | `docs/f8-brief` | #30 | concluída | Brief dos 2 blocos da F8 em `docs/fases/F8-brief.md` |
+| F8 Transações (UI) | `feat/front-transacoes` | — | em andamento | Bloco 1 concluído e conferido no `navegador-teste` (lista, filtros persistidos no `sessionStorage`, paginação, exclusão e isolamento; 161 testes no front e 369 no back verdes); falta Bloco 2 (modal) |
