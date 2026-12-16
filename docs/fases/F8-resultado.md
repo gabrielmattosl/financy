@@ -80,6 +80,117 @@ TypeError: formatResultsRange is not a function
 | Isolamento 2: mesma aba — A filtra, sai por `"Sair da conta"`, B entra e volta 3x | OK | `financy.transactionFilters` virou `null` no logout; B abriu `/transacoes` no padrão (`Todos`/`Todas`/`Dezembro/2026`); voltar 3x manteve apenas `BB` |
 | Isolamento 3: API com token de B (`deleteTransaction` e `transactions(filter)`) | OK | `deleteTransaction` com id de A retornou `NOT_FOUND` (transação de A intacta); `transactions(filter: { categoryId: <cat de A> })` retornou `items: [], total: 0` |
 | Isolamento 4: URL limpa em `/transacoes` | OK | URL permaneceu `http://localhost:5173/transacoes` sem parâmetros nem ids ao filtrar, paginar e excluir |
+| Revisão — Isolamento 2 abas no mesmo `isolatedContext` (`revisao-f8-b1`) | OK | A entrou com `"Lembrar-me"`, buscou `"aluguel apto 302"` na aba 2, saiu na aba 1; aba 2 foi ao login mantendo o `sessionStorage` de A (`userId` de A), B entrou na aba 2 e `/transacoes` abriu com busca vazia e filtros no padrão (`Todos`/`Todas`/`Dezembro/2026`), sobrescrevendo o `sessionStorage` com o `userId` de B |
+| Revisão — F5 mantém os filtros (mesma conta) | OK | Conta B buscou `"mercado central"` em `/transacoes`, recarregou (F5) e a busca permaneceu `"mercado central"` com `userId` de B no `sessionStorage` |
+| Revisão — Isolamento 2 (mesma aba) | OK | Conta B filtrou `"mercado central"` e saiu por `"Sair da conta"` (`financy.transactionFilters` virou `null`); Conta A entrou na mesma aba e `/transacoes` abriu com busca vazia e filtros no padrão |
+
+### Correção da revisão — Bloco 1 (filtros vinculados ao `userId`)
+- `832939d` — `test(transacoes): vincular filtros persistidos ao userId` (vermelho)
+- `0db4662` — `fix(transacoes): vincular filtros persistidos ao userId` (verde)
+
+#### Saída literal do commit vermelho (`832939d`)
+Testes que já passaram no vermelho: 11 testes pré-existentes em `src/lib/transaction-filters.test.ts` (`clearTransactionFilters` — 1 teste que só valida remoção da chave; `hasActiveTransactionFilters` — 7 testes; `buildTransactionFilterVariable` — 3 testes), cujas funções não foram alteradas. Todos os 10 testes de `readTransactionFilters`/`writeTransactionFilters` falharam.
+
+```text
+npm notice run financy-frontend@0.0.0 npx
+npm notice run 'vitest' run src/lib/transaction-filters.test.ts
+
+ RUN  v5.1.2 /home/gabezin/projetos/financy/frontend
+
+ ❯ src/lib/transaction-filters.test.ts (21 tests | 10 failed) 23ms
+   ❯ transaction-filters — leitura e gravação no sessionStorage (11)
+     × devolve o padrão (mês e ano atuais, página 1, resto Todos) quando não há nada guardado 5ms
+     × grava com o usuário A e lê com o usuário A preservando os filtros de A 2ms
+     × grava com o usuário A e lê com o usuário B devolvendo o padrão 1ms
+     × devolve o padrão quando o formato guardado é o antigo sem userId 6ms
+     × devolve o padrão quando o valor guardado é inválido (página negativa) 1ms
+     × devolve o padrão quando o valor guardado é inválido (texto inválido) 0ms
+     × devolve o padrão quando o valor guardado é inválido (mês fora da faixa) 0ms
+     × devolve o padrão quando o valor guardado é inválido (período incompleto (só mês)) 0ms
+     × devolve o padrão quando o valor guardado é inválido (tipo inválido) 0ms
+     × devolve o padrão quando o valor guardado é inválido (userId vazio) 1ms
+     ✓ clearTransactionFilters apaga a chave do sessionStorage 1ms
+   ✓ hasActiveTransactionFilters (7)
+     ✓ considera o período padrão (mês atual) como filtro ativo 0ms
+     ✓ retorna false quando todos os filtros estão limpos (inclusive período) 0ms
+     ✓ retorna true quando há filtro ativo (busca preenchida) 0ms
+     ✓ retorna true quando há filtro ativo (tipo filtrado) 0ms
+     ✓ retorna true quando há filtro ativo (categoria filtrada) 0ms
+     ✓ retorna true quando há filtro ativo (sem categoria) 0ms
+     ✓ retorna true quando há filtro ativo (período específico) 0ms
+   ✓ buildTransactionFilterVariable (3)
+     ✓ envia uncategorized: true sem categoryId quando categoria é UNCATEGORIZED 1ms
+     ✓ envia categoryId sem uncategorized quando categoria específica é selecionada 0ms
+     ✓ retorna undefined quando nenhum filtro está ativo 0ms
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯ Failed Tests 10 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lib/transaction-filters.test.ts > transaction-filters — leitura e gravação no sessionStorage > devolve o padrão (mês e ano atuais, página 1, resto Todos) quando não há nada guardado
+TypeError: now.getMonth is not a function
+ ❯ getCurrentPeriod src/lib/transaction-filters.ts:70:16
+     68| export function getCurrentPeriod(now = new Date()): { month: number; y…
+     69|   return {
+     70|     month: now.getMonth() + 1,
+       |                ^
+     71|     year: now.getFullYear(),
+     72|   };
+ ❯ getDefaultTransactionFilters src/lib/transaction-filters.ts:76:27
+ ❯ readTransactionFilters src/lib/transaction-filters.ts:118:12
+ ❯ src/lib/transaction-filters.test.ts:29:12
+
+ FAIL  src/lib/transaction-filters.test.ts > transaction-filters — leitura e gravação no sessionStorage > grava com o usuário A e lê com o usuário A preservando os filtros de A
+TypeError: now.getMonth is not a function
+ ❯ getCurrentPeriod src/lib/transaction-filters.ts:70:16
+ ❯ getDefaultTransactionFilters src/lib/transaction-filters.ts:76:27
+ ❯ readTransactionFilters src/lib/transaction-filters.ts:131:10
+ ❯ src/lib/transaction-filters.test.ts:51:12
+
+ FAIL  src/lib/transaction-filters.test.ts > transaction-filters — leitura e gravação no sessionStorage > grava com o usuário A e lê com o usuário B devolvendo o padrão
+TypeError: now.getMonth is not a function
+ ❯ getCurrentPeriod src/lib/transaction-filters.ts:70:16
+ ❯ getDefaultTransactionFilters src/lib/transaction-filters.ts:76:27
+ ❯ readTransactionFilters src/lib/transaction-filters.ts:131:10
+ ❯ src/lib/transaction-filters.test.ts:66:12
+
+ FAIL  src/lib/transaction-filters.test.ts > transaction-filters — leitura e gravação no sessionStorage > devolve o padrão quando o formato guardado é o antigo sem userId
+AssertionError: expected { search: 'aluguel apto 302', …(5) } to deeply equal { search: '', type: 'ALL', …(4) }
+
+- Expected
++ Received
+
+  {
+-   "category": "ALL",
+-   "month": 12,
+-   "page": 1,
+-   "search": "",
+-   "type": "ALL",
++   "category": "cat-moradia",
++   "month": 11,
++   "page": 2,
++   "search": "aluguel apto 302",
++   "type": "EXPENSE",
+    "year": 2026,
+  }
+
+ ❯ src/lib/transaction-filters.test.ts:85:58
+
+ FAIL  src/lib/transaction-filters.test.ts > transaction-filters — leitura e gravação no sessionStorage > devolve o padrão quando o valor guardado é inválido (página negativa)
+ FAIL  src/lib/transaction-filters.test.ts > transaction-filters — leitura e gravação no sessionStorage > devolve o padrão quando o valor guardado é inválido (texto inválido)
+ FAIL  src/lib/transaction-filters.test.ts > transaction-filters — leitura e gravação no sessionStorage > devolve o padrão quando o valor guardado é inválido (mês fora da faixa)
+ FAIL  src/lib/transaction-filters.test.ts > transaction-filters — leitura e gravação no sessionStorage > devolve o padrão quando o valor guardado é inválido (período incompleto (só mês))
+ FAIL  src/lib/transaction-filters.test.ts > transaction-filters — leitura e gravação no sessionStorage > devolve o padrão quando o valor guardado é inválido (tipo inválido)
+ FAIL  src/lib/transaction-filters.test.ts > transaction-filters — leitura e gravação no sessionStorage > devolve o padrão quando o valor guardado é inválido (userId vazio)
+TypeError: now.getMonth is not a function
+ ❯ getCurrentPeriod src/lib/transaction-filters.ts:70:16
+ ❯ getDefaultTransactionFilters src/lib/transaction-filters.ts:76:27
+ ❯ readTransactionFilters src/lib/transaction-filters.ts:131:10
+ ❯ src/lib/transaction-filters.test.ts:128:12
+
+ Test Files  1 failed (1)
+      Tests  10 failed | 11 passed (21)
+   Start at  19:42:05
+   Duration  816ms (environment 80%, import 11%, transform 5%, tests 3%, worker 1%, setup 1%)
+```
 
 ### Verificações finais (saídas literais)
 
@@ -122,9 +233,9 @@ npm notice run vitest run
  RUN  v5.1.2 /home/gabezin/projetos/financy/frontend
 
  Test Files  13 passed (13)
-      Tests  161 passed (161)
-   Start at  19:20:20
-   Duration  2.15s (environment 69%, import 22%, tests 5%, transform 3%, setup 1%, worker 1%)
+      Tests  164 passed (164)
+   Start at  19:46:01
+   Duration  2.18s (environment 66%, import 25%, tests 5%, transform 3%, setup 1%)
 
 npm notice run financy-frontend@0.0.0 build
 npm notice run vite build
@@ -140,9 +251,8 @@ dist/assets/inter-cyrillic-ext-wght-normal-msQlbvh4.woff2   25.98 kB
 dist/assets/inter-latin-wght-normal-B-_oQOMI.woff2          48.36 kB
 dist/assets/inter-latin-ext-wght-normal-D1UEuuI2.woff2      85.16 kB
 dist/assets/index-LiCAqBA0.css                              60.55 kB │ gzip:  11.17 kB
-dist/assets/index-BzvNvj1_.js                              916.09 kB │ gzip: 279.28 kB
-✓ built in 990ms
-
+dist/assets/index-M9cTFlh7.js                              916.23 kB │ gzip: 279.37 kB
+✓ built in 722ms
 npm notice run financy-frontend@0.0.0 npx
 npm notice run 'prettier' --check src/**/*.{ts,tsx}
 Checking formatting...

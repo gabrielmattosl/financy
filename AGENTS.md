@@ -55,6 +55,7 @@ Checklist de estilo (conferir antes de commitar):
 - Nunca ler, editar nem commitar arquivos `.env`. Só o `.env.example` é versionado.
 - Nenhum SQL por concatenação ou interpolação; somente o Prisma Client (SQL bruto só com parâmetros).
 - Todo service recebe `userId` do contexto e filtra por ele; o dono nunca vem do cliente.
+- Todo dado guardado no navegador além da sessão (filtros, preferências) leva o `userId` do dono e é ignorado se outra pessoa estiver logada; testar com 2 abas da mesma conta (sair numa, outra pessoa entrar na outra).
 - Senha só com hash; nunca em resposta, log ou teste. Token nunca no banco nem no log.
 - Proibido `dangerouslySetInnerHTML`, `eval` e `innerHTML` no front.
 - Todo botão de ação fica desativado com indicador de carregamento enquanto a ação roda.
