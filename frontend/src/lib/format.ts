@@ -73,3 +73,11 @@ export function getInitials(name: string): string {
   const last = words[words.length - 1] ?? '';
   return `${first.charAt(0)}${last.charAt(0)}`.toLocaleUpperCase(LOCALE_PT_BR);
 }
+
+export function formatItemCount(count: number): string {
+  if (count === 1) {
+    return '1 item';
+  }
+
+  return `${count} itens`;
+}

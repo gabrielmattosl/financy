@@ -10,7 +10,7 @@ Regras fixas para qualquer agente de código neste repositório. Caminhos sempre
 5. Declarar em uma frase qual tarefa vai fazer e em qual branch. Aguardar confirmação do usuário antes de criar qualquer coisa (branch, arquivo ou commit).
 
 ## Fim de toda sessão
-1. Rodar `lint`, `typecheck`, `test` e `build` dos projetos tocados e colar a saída em `docs/fases/<tarefa>-resultado.md`. Saídas de comando nos resultados são coladas literalmente, nunca resumidas. Aceite que não puder ser executado (ex.: conferência manual) fica marcado como "não verificado" no STATUS e no resultado, e a tarefa não é marcada como pronta.
+1. Rodar `lint`, `typecheck`, `test` e `build` dos projetos tocados e colar a saída em `docs/fases/<tarefa>-resultado.md`. Saídas de comando nos resultados são coladas literalmente, nunca resumidas. Aceite que não puder ser executado (ex.: conferência manual) fica marcado como "não verificado" no STATUS e no resultado, e a tarefa não é marcada como pronta. Conferência no navegador: usar o servidor MCP `navegador-teste` (Chromium isolado), não o navegador embutido; duas contas = duas páginas com `isolatedContext` diferentes.
 2. Atualizar `docs/STATUS.md` (branch, estado, próximo passo).
 3. Registrar erros e soluções em `docs/ERROS.md` (rótulos `[spec]` se o FSD estiver errado ou ambíguo, `[design]` se o DESIGN faltar algo), sempre preenchendo a coluna "Prevenção"; erro de processo também vira regra neste arquivo. Todo prompt de ajuste no formato Esperado/Obtido gera linha no `docs/ERROS.md`, mesmo que o prompt não peça, e toda seção "Registrar" do prompt é gravada inteira (`ERROS.md` para erro corrigido ou aceito; "Dívidas técnicas" do `PLANO.md` para o que fica para depois).
 4. Rodar a etapa Refatorar do ciclo TDD e conferir o checklist de estilo.
@@ -36,6 +36,7 @@ Checklist de estilo (conferir antes de commitar):
 - Comentário explica o porquê, nunca o quê; sem código morto nem console.log esquecido.
 - Sem dependência circular entre módulos, mesmo só de tipos.
 - Simples primeiro: não criar camada ou abstração sem necessidade.
+- Toda mensagem nova mostrada ao usuário (erro, aviso, confirmação) entra no FSD no mesmo commit; antes de commitar, conferir com grep que ela aparece no código e no FSD.
 
 ## Git
 - Nunca commitar na `main`. Cada tarefa tem sua branch a partir da `main`: `feat/…`, `fix/…`, `test/…`, `docs/…`, `chore/…`, `refactor/…`.

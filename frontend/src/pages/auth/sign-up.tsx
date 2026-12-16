@@ -12,7 +12,7 @@ import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import { REGISTER_MUTATION } from '@/graphql/register';
 import type { RegisterMutationData, RegisterMutationVariables } from '@/graphql/types';
-import { ERROR_MESSAGES, ROUTES } from '@/lib/constants';
+import { MESSAGES, ROUTES } from '@/lib/constants';
 import {
   applyValidationFieldErrors,
   getGraphQLErrorCode,
@@ -56,7 +56,7 @@ export function SignUp() {
       });
 
       if (!response?.register) {
-        toast.error(ERROR_MESSAGES.internal);
+        toast.error(MESSAGES.internal);
         return;
       }
 
@@ -65,7 +65,7 @@ export function SignUp() {
       const code = getGraphQLErrorCode(error);
 
       if (code === GRAPHQL_ERROR_CODES.emailTaken) {
-        setError('email', { message: ERROR_MESSAGES.emailTaken });
+        setError('email', { message: MESSAGES.emailTaken });
         return;
       }
 
@@ -76,7 +76,7 @@ export function SignUp() {
         return;
       }
 
-      toast.error(ERROR_MESSAGES.internal);
+      toast.error(MESSAGES.internal);
     }
   }
 

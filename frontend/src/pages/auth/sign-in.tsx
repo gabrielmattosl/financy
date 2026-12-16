@@ -16,7 +16,7 @@ import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
 import { LOGIN_MUTATION } from '@/graphql/login';
 import type { LoginMutationData, LoginMutationVariables } from '@/graphql/types';
-import { ERROR_MESSAGES, ROUTES } from '@/lib/constants';
+import { MESSAGES, ROUTES } from '@/lib/constants';
 import {
   applyValidationFieldErrors,
   getGraphQLErrorCode,
@@ -61,7 +61,7 @@ export function SignIn() {
       });
 
       if (!response?.login) {
-        toast.error(ERROR_MESSAGES.internal);
+        toast.error(MESSAGES.internal);
         return;
       }
 
@@ -70,7 +70,7 @@ export function SignIn() {
       const code = getGraphQLErrorCode(error);
 
       if (code === GRAPHQL_ERROR_CODES.invalidCredentials) {
-        setCredentialsError(ERROR_MESSAGES.invalidCredentials);
+        setCredentialsError(MESSAGES.invalidCredentials);
         return;
       }
 
@@ -81,7 +81,7 @@ export function SignIn() {
         return;
       }
 
-      toast.error(ERROR_MESSAGES.internal);
+      toast.error(MESSAGES.internal);
     }
   }
 
@@ -141,7 +141,7 @@ export function SignIn() {
 
           <button
             type="button"
-            onClick={() => toast.info(ERROR_MESSAGES.comingSoon)}
+            onClick={() => toast.info(MESSAGES.comingSoon)}
             className="text-brand-base hover:text-brand-dark focus-visible:ring-brand-base rounded-sm text-sm font-medium focus-visible:ring-2 focus-visible:outline-none"
           >
             Recuperar senha

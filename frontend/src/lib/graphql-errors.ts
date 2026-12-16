@@ -4,6 +4,8 @@ export const GRAPHQL_ERROR_CODES = {
   unauthenticated: 'UNAUTHENTICATED',
   invalidCredentials: 'INVALID_CREDENTIALS',
   emailTaken: 'EMAIL_TAKEN',
+  categoryDuplicate: 'CATEGORY_DUPLICATE',
+  notFound: 'NOT_FOUND',
   validation: 'VALIDATION',
 } as const;
 

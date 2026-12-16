@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   formatCivilDate,
   formatCurrency,
+  formatItemCount,
   formatSignedCurrency,
   formatTransactionAmount,
   getInitials,
@@ -73,5 +74,16 @@ describe('getInitials', () => {
     ['   ', ''],
   ])('extrai as iniciais de "%s" como "%s"', (name, expected) => {
     expect(getInitials(name)).toBe(expected);
+  });
+});
+
+describe('formatItemCount', () => {
+  it.each<[number, string]>([
+    [0, '0 itens'],
+    [1, '1 item'],
+    [2, '2 itens'],
+    [15, '15 itens'],
+  ])('formata %i como "%s"', (count, expected) => {
+    expect(formatItemCount(count)).toBe(expected);
   });
 });

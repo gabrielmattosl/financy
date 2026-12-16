@@ -28,15 +28,19 @@ export const ROUTES = {
   profile: '/perfil',
 } as const;
 
-export const ERROR_MESSAGES = {
+export const MESSAGES = {
   unauthenticated: 'Sua sessão expirou. Entre novamente.',
   internal: 'Não foi possível completar a ação. Tente novamente.',
   invalidCredentials: 'E-mail ou senha inválidos.',
   emailTaken: 'Este e-mail já está cadastrado.',
+  categoryDuplicate: 'Você já tem uma categoria com esse título.',
+  notFound: 'Registro não encontrado.',
+  categorySaved: 'Categoria salva.',
+  categoryDeleted: 'Categoria excluída.',
   comingSoon: 'Em breve.',
 } as const;
 
-export const CATEGORY_ICONS: readonly CategoryIcon[] = [
+export const CATEGORY_ICONS: readonly [CategoryIcon, ...CategoryIcon[]] = [
   'BRIEFCASE_BUSINESS',
   'CAR_FRONT',
   'HEART_PULSE',
@@ -74,7 +78,36 @@ export const CATEGORY_ICON_MAP: Record<CategoryIcon, LucideIcon> = {
   RECEIPT_TEXT: ReceiptText,
 };
 
-export const CATEGORY_COLORS: readonly CategoryColor[] = [
+export const CATEGORY_ICON_LABELS: Record<CategoryIcon, string> = {
+  BRIEFCASE_BUSINESS: 'Maleta',
+  CAR_FRONT: 'Carro',
+  HEART_PULSE: 'Saúde',
+  PIGGY_BANK: 'Cofrinho',
+  SHOPPING_CART: 'Carrinho de compras',
+  TICKET: 'Ingresso',
+  TOOL_CASE: 'Ferramentas',
+  UTENSILS: 'Talheres',
+  BAGGAGE_CLAIM: 'Bagagem',
+  BOOK_OPEN: 'Livro',
+  DUMBBELL: 'Haltere',
+  GIFT: 'Presente',
+  HOUSE: 'Casa',
+  MAILBOX: 'Caixa de correio',
+  PAW_PRINT: 'Pet',
+  RECEIPT_TEXT: 'Recibo',
+};
+
+export const CATEGORY_COLOR_LABELS: Record<CategoryColor, string> = {
+  BLUE: 'Azul',
+  PURPLE: 'Roxo',
+  PINK: 'Rosa',
+  RED: 'Vermelho',
+  ORANGE: 'Laranja',
+  YELLOW: 'Amarelo',
+  GREEN: 'Verde',
+};
+
+export const CATEGORY_COLORS: readonly [CategoryColor, ...CategoryColor[]] = [
   'BLUE',
   'PURPLE',
   'PINK',

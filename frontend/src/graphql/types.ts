@@ -62,3 +62,55 @@ export interface RegisterMutationData {
 export interface RegisterMutationVariables {
   input: RegisterInput;
 }
+
+export interface Category {
+  id: string;
+  title: string;
+  description: string | null;
+  icon: CategoryIcon;
+  color: CategoryColor;
+  transactionCount: number;
+}
+
+export interface CategoriesOverview {
+  categories: Category[];
+  totalCategories: number;
+  totalTransactions: number;
+  mostUsed: Pick<Category, 'id' | 'title' | 'icon' | 'color'> | null;
+}
+
+export interface CategoriesQueryData {
+  categories: CategoriesOverview;
+}
+
+export interface CategoryInput {
+  title: string;
+  description: string | null;
+  icon: CategoryIcon;
+  color: CategoryColor;
+}
+
+export interface CreateCategoryMutationData {
+  createCategory: Category;
+}
+
+export interface CreateCategoryMutationVariables {
+  input: CategoryInput;
+}
+
+export interface UpdateCategoryMutationData {
+  updateCategory: Category;
+}
+
+export interface UpdateCategoryMutationVariables {
+  id: string;
+  input: CategoryInput;
+}
+
+export interface DeleteCategoryMutationData {
+  deleteCategory: boolean;
+}
+
+export interface DeleteCategoryMutationVariables {
+  id: string;
+}

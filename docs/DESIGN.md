@@ -99,7 +99,7 @@ Sem sombra nos cartões; borda `gray-200` de 1px, raio 8px. Sombra suave só em 
 - **Card de resumo**: ícone no topo (wallet, circle-arrow-up, circle-arrow-down; na tela Categorias: tag, arrow-up-down e piggy-bank, estimados), rótulo `gray-500`, valor grande `gray-800`.
 - **Tabela**: cabeçalho `gray-500` em caixa baixa ou 12–14px, linhas separadas por borda `gray-200`, ações à direita.
 - **Modal (Dialog)**: centralizado, título + subtítulo, botão fechar `x`, rodapé com botão "Salvar" de largura total. Alternância Despesa/Receita em controle segmentado.
-- **Seletor de ícone** (16 opções) e **seletor de cor** (7 cores): grade de botões quadrados; selecionado com borda `brand-base`.
+- **Seletor de ícone** (16 opções) e **seletor de cor** (7 cores): grade de botões quadrados; selecionado com borda `brand-base`. No modal de categoria, o placeholder do título é `"Ex.: Alimentação, Saúde, Transporte"` (decisão do usuário, mais exemplos que o Figma) e o padrão ao criar é ícone maleta (`briefcase-business`) e cor azul (`blue`).
 
 ## Estados que o Figma não traz (definidos aqui)
 - **Carregando**: skeleton `gray-200` nos cards, tabela e grid; botão com spinner + `disabled`.

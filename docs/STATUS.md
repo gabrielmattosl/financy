@@ -3,9 +3,9 @@
 Atualizado pelo agente ao fim de cada sessão.
 
 ## Resumo
-- Fase atual: F6 (Entrar e Cadastro) — pronta para PR (Blocos 1 e 2 concluídos em `feat/front-auth`)
-- Última tarefa concluída: F6 Entrar e Cadastro — Bloco 2 (`feat/front-auth`)
-- Próxima tarefa: abrir o PR da F6 (`feat/front-auth` → `main`) e depois iniciar F7 (Categorias UI)
+- Fase atual: F7 (Categorias UI) — pronta para PR (Blocos 1 e 2 corrigidos e conferidos no navegador em `feat/front-categorias`, incluindo botão "Sair da conta" antecipado da F9 e todos os cenários de isolamento)
+- Última tarefa concluída: F7 Categorias (UI) — Bloco 2 corrigido e conferido (`feat/front-categorias`, pronta para PR)
+- Próxima tarefa: abrir PR da F7 (`feat/front-categorias` → `main`) e aguardar merge antes de iniciar o brief da F8
 
 ## Tarefas
 | Tarefa | Branch | PR | Estado | Observações |
@@ -29,4 +29,6 @@ Atualizado pelo agente ao fim de cada sessão.
 | F5 Brief (front base) | `docs/f5-brief` | #21, #22 | concluída | Brief da F5 em `docs/fases/F5-brief.md` (revisado no padrão pizza.shop no PR #22) e `frontend/src/assets/Logo.svg` |
 | F5 Front base | `feat/front-base` | #24 | concluída | Blocos 1, 1b e 2 concluídos (`tsconfig` app/node, Apollo, Zustand mínimo, rotas, layouts, cabeçalho, `NavLink`, `AccountMenu`, `ErrorPage` e 44 testes verdes) |
 | F6 Brief (entrar e cadastro) | `docs/f6-brief` | #25 | concluída | Brief dos 2 blocos da F6 em `docs/fases/F6-brief.md` |
-| F6 Entrar e Cadastro | `feat/front-auth` | — | pronta para PR | Blocos 1 e 2 concluídos (store persistido, verificação `me` com timeout 10 s, link de erro `UNAUTHENTICATED`, `useSignOut`, 404, ajustes da F5, telas `SignIn` e `SignUp` com RHF/Zod/Apollo, 86 testes verdes); conferência manual feita na revisão em 15/12; aguardando PR |
+| F6 Entrar e Cadastro | `feat/front-auth` | #26 | concluída | Blocos 1 e 2 concluídos (store persistido, verificação `me` com timeout 10 s, link de erro `UNAUTHENTICATED`, `useSignOut`, 404, ajustes da F5, telas `SignIn` e `SignUp` com RHF/Zod/Apollo, 86 testes verdes); conferência manual feita na revisão em 15/12 |
+| F7 Brief (categorias UI) | `docs/f7-brief` | #27, #28 | concluída | Brief dos 2 blocos da F7 em `docs/fases/F7-brief.md` |
+| F7 Categorias (UI) | `feat/front-categorias` | — | pronta para PR | Blocos 1 e 2 corrigidos e conferidos no navegador com `navegador-teste` (isolamento bfcache/abas via `session-sync.ts`, `toast.dismiss()` no logout, `cache.evict`/`cache.gc` nas mutações, FSD 8.0/8.6 e `AGENTS.md` atualizados; 125 testes no front e 369 no back verdes) |
