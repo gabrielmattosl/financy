@@ -4,6 +4,7 @@ import {
   formatCivilDate,
   formatCurrency,
   formatItemCount,
+  formatResultsRange,
   formatSignedCurrency,
   formatTransactionAmount,
   getInitials,
@@ -85,5 +86,19 @@ describe('formatItemCount', () => {
     [15, '15 itens'],
   ])('formata %i como "%s"', (count, expected) => {
     expect(formatItemCount(count)).toBe(expected);
+  });
+});
+
+describe('formatResultsRange', () => {
+  it.each<[number, number, number, string]>([
+    [1, 10, 1, '1 a 1 | 1 resultado'],
+    [1, 10, 10, '1 a 10 | 10 resultados'],
+    [1, 10, 27, '1 a 10 | 27 resultados'],
+    [2, 10, 27, '11 a 20 | 27 resultados'],
+    [3, 10, 27, '21 a 27 | 27 resultados'],
+    [1, 10, 0, ''],
+    [4, 10, 27, ''],
+  ])('formata página %i (tamanho %i, total %i) como "%s"', (page, pageSize, total, expected) => {
+    expect(formatResultsRange(page, pageSize, total)).toBe(expected);
   });
 });

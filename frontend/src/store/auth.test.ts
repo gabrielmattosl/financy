@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
+import { TRANSACTION_FILTERS_STORAGE_KEY } from '@/lib/transaction-filters';
 import { type AuthUser, readStoredSession, SESSION_STORAGE_KEY, useAuthStore } from '@/store/auth';
 
 const MOCK_USER: AuthUser = {
@@ -75,7 +76,7 @@ describe('useAuthStore — persistência da sessão', () => {
     );
   });
 
-  it('clearSession limpa os dois storages e zera o estado', () => {
+  it('clearSession limpa os dois storages, apaga filtros de transações e zera o estado', () => {
     localStorage.setItem(
       SESSION_STORAGE_KEY,
       JSON.stringify({ token: 'token-local', user: MOCK_USER }),
@@ -84,12 +85,26 @@ describe('useAuthStore — persistência da sessão', () => {
       SESSION_STORAGE_KEY,
       JSON.stringify({ token: 'token-session', user: OTHER_USER }),
     );
+    sessionStorage.setItem(
+      TRANSACTION_FILTERS_STORAGE_KEY,
+      JSON.stringify({
+        search: 'aluguel',
+        type: 'EXPENSE',
+        category: 'cat-1',
+        month: 11,
+        year: 2026,
+        page: 2,
+      }),
+    );
     useAuthStore.setState({ token: 'token-local', user: MOCK_USER, isCheckingAuth: true });
+
+    expect(sessionStorage.getItem(TRANSACTION_FILTERS_STORAGE_KEY)).not.toBeNull();
 
     useAuthStore.getState().clearSession();
 
     expect(localStorage.getItem(SESSION_STORAGE_KEY)).toBeNull();
     expect(sessionStorage.getItem(SESSION_STORAGE_KEY)).toBeNull();
+    expect(sessionStorage.getItem(TRANSACTION_FILTERS_STORAGE_KEY)).toBeNull();
     expect(useAuthStore.getState().token).toBeNull();
     expect(useAuthStore.getState().user).toBeNull();
     expect(useAuthStore.getState().isCheckingAuth).toBe(false);
