@@ -2,7 +2,8 @@ import { ApolloClient, ApolloLink, InMemoryCache } from '@apollo/client';
 import { ApolloProvider } from '@apollo/client/react';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider } from 'react-router';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { toast } from 'sonner';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { routes } from '@/routes';
 import { type AuthUser, useAuthStore } from '@/store/auth';
@@ -25,12 +26,15 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  vi.restoreAllMocks();
   cleanup();
   resetSession();
 });
 
 describe('Profile — Sair da conta', () => {
-  it('limpa a sessão e leva ao login ao clicar em "Sair da conta"', async () => {
+  it('limpa a sessão, dispensa toasts e leva ao login ao clicar em "Sair da conta"', async () => {
+    const dismissSpy = vi.spyOn(toast, 'dismiss');
+
     useAuthStore.getState().setSession(MOCK_TOKEN, MOCK_USER, true);
     useAuthStore.setState({ isCheckingAuth: false });
 
@@ -54,6 +58,7 @@ describe('Profile — Sair da conta', () => {
     });
 
     expect(screen.getByRole('heading', { name: 'Fazer login' })).toBeTruthy();
+    expect(dismissSpy).toHaveBeenCalledTimes(1);
     expect(useAuthStore.getState().token).toBeNull();
     expect(useAuthStore.getState().user).toBeNull();
     expect(window.localStorage.length).toBe(0);
