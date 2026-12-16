@@ -82,3 +82,35 @@ export interface CategoriesOverview {
 export interface CategoriesQueryData {
   categories: CategoriesOverview;
 }
+
+export interface CategoryInput {
+  title: string;
+  description: string | null;
+  icon: CategoryIcon;
+  color: CategoryColor;
+}
+
+export interface CreateCategoryMutationData {
+  createCategory: Category;
+}
+
+export interface CreateCategoryMutationVariables {
+  input: CategoryInput;
+}
+
+export interface UpdateCategoryMutationData {
+  updateCategory: Category;
+}
+
+export interface UpdateCategoryMutationVariables {
+  id: string;
+  input: CategoryInput;
+}
+
+export interface DeleteCategoryMutationData {
+  deleteCategory: boolean;
+}
+
+export interface DeleteCategoryMutationVariables {
+  id: string;
+}

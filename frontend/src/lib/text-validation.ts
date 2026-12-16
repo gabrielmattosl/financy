@@ -71,11 +71,15 @@ function normalizeNullableText(value: string | null | undefined): string | null 
   return normalized.length === 0 ? null : normalized;
 }
 
-export function buildTextSchema(config: TextSchemaConfig & { required: true }): z.ZodType<string>;
+export function buildTextSchema(
+  config: TextSchemaConfig & { required: true },
+): z.ZodType<string, string>;
 export function buildTextSchema(
   config: TextSchemaConfig & { required: false },
-): z.ZodType<string | null>;
-export function buildTextSchema(config: TextSchemaConfig): z.ZodType<string | null> {
+): z.ZodType<string | null, string | null | undefined>;
+export function buildTextSchema(
+  config: TextSchemaConfig,
+): z.ZodType<string | null, string | null | undefined> {
   const baseSchema = config.required ? z.string() : z.string().nullish();
 
   return baseSchema.transform(normalizeNullableText).superRefine((normalized, ctx) => {
@@ -94,17 +98,17 @@ export function buildDescriptionTextSchema(options: {
   required: true;
   maxLength: number;
   longMessage: string;
-}): z.ZodType<string>;
+}): z.ZodType<string, string>;
 export function buildDescriptionTextSchema(options: {
   required: false;
   maxLength: number;
   longMessage: string;
-}): z.ZodType<string | null>;
+}): z.ZodType<string | null, string | null | undefined>;
 export function buildDescriptionTextSchema(options: {
   required: boolean;
   maxLength: number;
   longMessage: string;
-}): z.ZodType<string | null> {
+}): z.ZodType<string | null, string | null | undefined> {
   const config = {
     maxLength: options.maxLength,
     borderRegex: DESCRIPTION_BORDER_REGEX,

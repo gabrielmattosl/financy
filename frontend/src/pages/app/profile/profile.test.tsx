@@ -31,11 +31,7 @@ afterEach(() => {
 
 describe('Profile — Sair da conta', () => {
   it('limpa a sessão e leva ao login ao clicar em "Sair da conta"', async () => {
-    useAuthStore.getState().setSession({
-      token: MOCK_TOKEN,
-      user: MOCK_USER,
-      rememberMe: true,
-    });
+    useAuthStore.getState().setSession(MOCK_TOKEN, MOCK_USER, true);
     useAuthStore.setState({ isCheckingAuth: false });
 
     const client = new ApolloClient({
