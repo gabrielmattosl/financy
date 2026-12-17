@@ -210,8 +210,8 @@ Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
 
  Test Files  27 passed (27)
       Tests  369 passed (369)
-   Start at  19:20:08
-   Duration  5.85s (tests 70%, import 28%, transform 2%)
+   Start at  20:13:09
+   Duration  5.49s (tests 72%, import 26%, transform 2%)
 
 npm notice run financy-backend@0.0.0 build
 npm notice run tsc -p tsconfig.json
@@ -232,16 +232,16 @@ npm notice run vitest run
 
  RUN  v5.1.2 /home/gabezin/projetos/financy/frontend
 
- Test Files  13 passed (13)
-      Tests  164 passed (164)
-   Start at  19:46:01
-   Duration  2.18s (environment 66%, import 25%, tests 5%, transform 3%, setup 1%)
+ Test Files  16 passed (16)
+      Tests  215 passed (215)
+   Start at  20:13:21
+   Duration  2.28s (environment 69%, import 23%, tests 4%, transform 2%, setup 1%, worker 1%)
 
 npm notice run financy-frontend@0.0.0 build
 npm notice run vite build
 vite v8.4.3 building client environment for production...
-✓ 3132 modules transformed.
-dist/index.html                                              0.39 kB │ gzip:   0.26 kB
+✓ 3139 modules transformed.
+dist/index.html                                              0.39 kB │ gzip:   0.27 kB
 dist/assets/Logo-DqlRxsVm.svg                                6.19 kB │ gzip:   2.33 kB
 dist/assets/inter-vietnamese-wght-normal-DhWuCktV.woff2     10.30 kB
 dist/assets/inter-greek-ext-wght-normal-B3KD7d9_.woff2      11.33 kB
@@ -250,11 +250,71 @@ dist/assets/inter-greek-wght-normal-Cya7PFu9.woff2          18.90 kB
 dist/assets/inter-cyrillic-ext-wght-normal-msQlbvh4.woff2   25.98 kB
 dist/assets/inter-latin-wght-normal-B-_oQOMI.woff2          48.36 kB
 dist/assets/inter-latin-ext-wght-normal-D1UEuuI2.woff2      85.16 kB
-dist/assets/index-LiCAqBA0.css                              60.55 kB │ gzip:  11.17 kB
-dist/assets/index-M9cTFlh7.js                              916.23 kB │ gzip: 279.37 kB
-✓ built in 722ms
+dist/assets/index-DnNJIk6O.css                              60.83 kB │ gzip:  11.21 kB
+dist/assets/index-BFzEYxQG.js                              924.76 kB │ gzip: 281.17 kB
+✓ built in 883ms
 npm notice run financy-frontend@0.0.0 npx
 npm notice run 'prettier' --check src/**/*.{ts,tsx}
 Checking formatting...
 All matched files use Prettier code style!
 ```
+
+## Bloco 2 — Modal de transação (criar e editar)
+
+### Commits do ciclo TDD
+1. `7b212c2` — `test(transacoes): testes de máscara de valor, data civil e schema do modal` (vermelho)
+2. `178bcd3` — `feat(transacoes): modal de criar e editar transação` (verde)
+3. `add5451` — `refactor(transacoes): extrair TransactionTypeToggle e tornar callbacks obrigatórios` (refatorar)
+
+### O que foi refatorado (`add5451`)
+- Extraído o componente `TransactionTypeToggle` (`frontend/src/pages/app/transactions/transaction-type-toggle.tsx`) com lista tipada `TYPE_OPTIONS`, eliminando JSX duplicado dos botões Despesa/Receita em `transaction-dialog.tsx`.
+- Tornadas obrigatórias as props `onEdit` em `transactions-table.tsx` e `onCreateClick` em `transactions-empty-state.tsx`, removendo condicionais que só existiam antes do Bloco 2.
+- Substituído o literal `10` pela constante nomeada `DECIMAL_BASE` em `frontend/src/lib/amount-input.ts`.
+- Nenhum teste foi alterado na etapa verde nem na etapa refatorar.
+
+### Saída literal do commit vermelho (`7b212c2`)
+Testes que já passaram no vermelho: nenhum (0 passed; todas as 3 suítes novas falharam por módulos ausentes).
+
+```text
+npm notice run financy-frontend@0.0.0 npx
+npm notice run 'vitest' run src/lib/amount-input.test.ts src/lib/dates.test.ts src/lib/transaction-validation.test.ts
+
+ RUN  v5.1.2 /home/gabezin/projetos/financy/frontend
+
+ ❯ src/lib/transaction-validation.test.ts (0 test)
+ ❯ src/lib/dates.test.ts (0 test)
+ ❯ src/lib/amount-input.test.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯ Failed Suites 3 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lib/amount-input.test.ts [ src/lib/amount-input.test.ts ]
+Error: Failed to resolve import "./amount-input" from "src/lib/amount-input.test.ts". Does the file exist?
+
+ FAIL  src/lib/dates.test.ts [ src/lib/dates.test.ts ]
+Error: Failed to resolve import "./dates" from "src/lib/dates.test.ts". Does the file exist?
+
+ FAIL  src/lib/transaction-validation.test.ts [ src/lib/transaction-validation.test.ts ]
+Error: Failed to resolve import "./transaction-validation" from "src/lib/transaction-validation.test.ts". Does the file exist?
+
+ Test Files  3 failed (3)
+      Tests  no tests
+   Start at  20:00:20
+   Duration  659ms (environment 98%, import 1%, worker 1%, transform 1%)
+```
+
+### Conferência no navegador (`navegador-teste`, backend e front em `npm run dev`)
+
+| Cenário | Resultado | Observação |
+|---|---|---|
+| Criar Despesa e Receita | OK | `Almoço no restaurante` (`Saída`, `−R$ 45,90`) e `Salário dezembro` (`Entrada`, `+R$ 5.000,00`) salvas com toast `"Transação salva."`; em `/categorias`, `TOTAL DE TRANSAÇÕES` subiu para `2` e `Alimentação`/`Salário` para `1 item` cada |
+| Editar transação | OK | Modal abriu como `"Editar transação"` preenchido (`Almoço no restaurante`, `16/12/26`, `45,90`, `Alimentação`); alterado para `Almoço executivo` e `52,50`, salvo com toast `"Transação salva."` |
+| Editar transação sem categoria | OK | `Compra órfã` abriu com Categoria `"Selecione"`; clicar em Salvar mostrou `"Escolha uma categoria."` (`invalid="true"`, `role="alert"`); ao selecionar `Alimentação`, salvou e atualizou a linha |
+| Máscara do valor (digitar, colar, apagar, teto) | OK | `1`→`0,01`, `2`→`0,12`, `3`→`1,23`; colar `"R$ 50,00"`→`50,00`; colar `"abc"`→`0,00`; apagar→`0,00`; `"20.000.000,00"` + `1` manteve `20.000.000,00` |
+| Data padrão hoje | OK | Campo Data abriu preenchido com `2026-12-16` (data local do navegador, `min=2000-01-01`, `max=2100-12-31`) |
+| Sem categorias | OK | Select desabilitado e link `"Crie uma categoria primeiro."` fechou o modal e navegou para `/categorias` |
+| Botões desativados durante a ação | OK | Durante `CreateTransaction`, botões `Salvar` (com spinner) e `Fechar modal` ficaram `disabled` até a conclusão |
+| Fechar por X, Esc e clique fora limpa | OK | Em todos os 3 modos, o modal fechou e ao reabrir voltou limpo (`0/100`, `0,00`, Despesa) |
+| Isolamento 3 com `updateTransaction` (API com token de B) | OK | `updateTransaction` com id da transação de A (`Compra órfã`) usando token de B retornou `NOT_FOUND` (`"Registro não encontrado."`); transação de A permaneceu intacta (`Compra órfã`, `1990`, `EXPENSE`, `Alimentação`) |
+
+### Pacotes instalados no Bloco 2
+- Nenhum.
