@@ -1,5 +1,6 @@
 const LOCALE_PT_BR = 'pt-BR';
 const CENTS_PER_UNIT = 100;
+const DECIMAL_BASE = 10;
 const NON_DIGIT_REGEX = /\D/g;
 
 export const MIN_AMOUNT_CENTS = 1;
@@ -18,7 +19,7 @@ export function parseAmountInput(text: string): number {
 
   let cents = 0;
   for (const char of digits) {
-    const next = cents * 10 + Number(char);
+    const next = cents * DECIMAL_BASE + Number(char);
     if (next > MAX_AMOUNT_CENTS) {
       break;
     }

@@ -6,7 +6,7 @@ import { MESSAGES } from '@/lib/constants';
 
 interface TransactionsEmptyStateProps {
   hasActiveFilters: boolean;
-  onCreateClick?: () => void;
+  onCreateClick: () => void;
   onClearFilters: () => void;
 }
 

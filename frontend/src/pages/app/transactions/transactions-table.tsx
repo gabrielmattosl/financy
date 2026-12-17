@@ -17,7 +17,7 @@ const AMOUNT_COLOR_BY_TYPE: Record<TransactionType, string> = {
 interface TransactionsTableProps {
   transactions: Transaction[];
   deletingTransactionId: string | null;
-  onEdit?: (transaction: Transaction) => void;
+  onEdit: (transaction: Transaction) => void;
   onDelete: (transaction: Transaction) => void;
 }
 
@@ -116,7 +116,7 @@ export function TransactionsTable({
                       type="button"
                       variant="outline"
                       size="icon"
-                      onClick={onEdit ? () => onEdit(transaction) : undefined}
+                      onClick={() => onEdit(transaction)}
                       aria-label={`Editar transação ${transaction.description}`}
                     >
                       <SquarePen className="size-4 text-gray-700" aria-hidden="true" />

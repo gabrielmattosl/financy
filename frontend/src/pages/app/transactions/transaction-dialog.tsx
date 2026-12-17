@@ -1,6 +1,6 @@
 import { useMutation } from '@apollo/client/react';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { CircleArrowDown, CircleArrowUp, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import { useEffect } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { Link } from 'react-router';
@@ -56,6 +56,8 @@ import {
   transactionFormSchema,
 } from '@/lib/transaction-validation';
 import { cn } from '@/lib/utils';
+
+import { TransactionTypeToggle } from './transaction-type-toggle';
 
 type TransactionFormInput = z.input<typeof transactionFormSchema>;
 
@@ -238,55 +240,11 @@ export function TransactionDialog({
         </div>
 
         <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-          <div
-            role="group"
-            aria-label="Tipo da transação"
-            className="grid grid-cols-2 gap-2 rounded-lg border border-gray-200 p-2"
-          >
-            <button
-              type="button"
-              disabled={isSaving}
-              aria-pressed={selectedType === 'EXPENSE'}
-              onClick={() => setValue('type', 'EXPENSE', { shouldValidate: true })}
-              className={cn(
-                'focus-visible:ring-brand-base flex h-11 cursor-pointer items-center justify-center gap-2 rounded-lg border text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50',
-                selectedType === 'EXPENSE'
-                  ? 'border-danger bg-gray-100 text-gray-800'
-                  : 'border-transparent bg-transparent text-gray-500 hover:text-gray-700',
-              )}
-            >
-              <CircleArrowDown
-                className={cn(
-                  'size-4',
-                  selectedType === 'EXPENSE' ? 'text-danger' : 'text-gray-400',
-                )}
-                aria-hidden="true"
-              />
-              Despesa
-            </button>
-
-            <button
-              type="button"
-              disabled={isSaving}
-              aria-pressed={selectedType === 'INCOME'}
-              onClick={() => setValue('type', 'INCOME', { shouldValidate: true })}
-              className={cn(
-                'focus-visible:ring-brand-base flex h-11 cursor-pointer items-center justify-center gap-2 rounded-lg border text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50',
-                selectedType === 'INCOME'
-                  ? 'border-success bg-gray-100 text-gray-800'
-                  : 'border-transparent bg-transparent text-gray-500 hover:text-gray-700',
-              )}
-            >
-              <CircleArrowUp
-                className={cn(
-                  'size-4',
-                  selectedType === 'INCOME' ? 'text-success' : 'text-gray-400',
-                )}
-                aria-hidden="true"
-              />
-              Receita
-            </button>
-          </div>
+          <TransactionTypeToggle
+            value={selectedType}
+            disabled={isSaving}
+            onChange={(type) => setValue('type', type, { shouldValidate: true })}
+          />
 
           <div className="space-y-1.5">
             <div className="flex items-center justify-between gap-2">
