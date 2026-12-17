@@ -29,6 +29,7 @@ import {
 import { useAuthStore } from '@/store/auth';
 
 import { DeleteTransactionDialog } from './delete-transaction-dialog';
+import { TransactionDialog } from './transaction-dialog';
 import { TransactionFiltersBar } from './transaction-filters-bar';
 import { TransactionsEmptyState } from './transactions-empty-state';
 import { TransactionsPagination } from './transactions-pagination';
@@ -43,6 +44,8 @@ export function Transactions() {
     readTransactionFilters(userId),
   );
   const [searchInput, setSearchInput] = useState(() => filters.search);
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [editingTransaction, setEditingTransaction] = useState<Transaction | null>(null);
   const [deletingTransaction, setDeletingTransaction] = useState<Transaction | null>(null);
 
   const { data: categoriesData, error: categoriesError } =
@@ -123,6 +126,21 @@ export function Transactions() {
     setFilters((current) => ({ ...current, page }));
   }, []);
 
+  const handleOpenCreateDialog = useCallback(() => {
+    setEditingTransaction(null);
+    setIsDialogOpen(true);
+  }, []);
+
+  const handleOpenEditDialog = useCallback((transaction: Transaction) => {
+    setEditingTransaction(transaction);
+    setIsDialogOpen(true);
+  }, []);
+
+  const handleCloseDialog = useCallback(() => {
+    setIsDialogOpen(false);
+    setEditingTransaction(null);
+  }, []);
+
   const handleTransactionDeleted = useCallback(() => {
     if (pageData && pageData.items.length === 1 && effectiveFilters.page > 1) {
       setFilters((current) => ({ ...current, page: current.page - 1 }));
@@ -138,7 +156,11 @@ export function Transactions() {
             <h1 className="text-2xl font-bold text-gray-800">Transações</h1>
             <p className="text-sm text-gray-500">Gerencie todas as transações financeiras</p>
           </div>
-          <Button type="button" className="h-10 self-start sm:self-auto">
+          <Button
+            type="button"
+            className="h-10 self-start sm:self-auto"
+            onClick={handleOpenCreateDialog}
+          >
             <Plus className="size-4" aria-hidden="true" />
             Nova transação
           </Button>
@@ -164,6 +186,7 @@ export function Transactions() {
               <TransactionsTable
                 transactions={pageData.items}
                 deletingTransactionId={deletingTransaction?.id ?? null}
+                onEdit={handleOpenEditDialog}
                 onDelete={setDeletingTransaction}
               />
               <TransactionsPagination
@@ -177,10 +200,18 @@ export function Transactions() {
           ) : (
             <TransactionsEmptyState
               hasActiveFilters={hasActiveFilters}
+              onCreateClick={handleOpenCreateDialog}
               onClearFilters={handleClearFilters}
             />
           ))}
       </div>
+
+      <TransactionDialog
+        open={isDialogOpen}
+        transaction={editingTransaction}
+        categories={categories}
+        onClose={handleCloseDialog}
+      />
 
       <DeleteTransactionDialog
         transaction={deletingTransaction}

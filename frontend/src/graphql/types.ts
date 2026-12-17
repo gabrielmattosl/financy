@@ -152,6 +152,31 @@ export interface TransactionsQueryVariables {
   page?: number;
 }
 
+export interface TransactionInput {
+  description: string;
+  amountCents: number;
+  type: TransactionType;
+  date: string;
+  categoryId: string;
+}
+
+export interface CreateTransactionMutationData {
+  createTransaction: Transaction;
+}
+
+export interface CreateTransactionMutationVariables {
+  input: TransactionInput;
+}
+
+export interface UpdateTransactionMutationData {
+  updateTransaction: Transaction;
+}
+
+export interface UpdateTransactionMutationVariables {
+  id: string;
+  input: TransactionInput;
+}
+
 export interface DeleteTransactionMutationData {
   deleteTransaction: boolean;
 }
