@@ -81,3 +81,19 @@ export function formatItemCount(count: number): string {
 
   return `${count} itens`;
 }
+
+export function formatResultsRange(page: number, pageSize: number, total: number): string {
+  if (total <= 0 || page < 1 || pageSize < 1) {
+    return '';
+  }
+
+  const start = (page - 1) * pageSize + 1;
+  if (start > total) {
+    return '';
+  }
+
+  const end = Math.min(page * pageSize, total);
+  const label = total === 1 ? 'resultado' : 'resultados';
+
+  return `${start} a ${end} | ${total} ${label}`;
+}
