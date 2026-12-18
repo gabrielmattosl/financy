@@ -26,10 +26,7 @@ import {
 } from '@/components/ui/select';
 import { Spinner } from '@/components/ui/spinner';
 import { CREATE_TRANSACTION_MUTATION } from '@/graphql/create-transaction';
-import {
-  evictTransactionRelatedQueries,
-  TRANSACTION_REFETCH_QUERIES,
-} from '@/graphql/transactions';
+import { evictTransactionRelatedQueries } from '@/graphql/transactions';
 import type {
   Category,
   CreateTransactionMutationData,
@@ -110,7 +107,7 @@ export function TransactionDialog({
     CreateTransactionMutationData,
     CreateTransactionMutationVariables
   >(CREATE_TRANSACTION_MUTATION, {
-    refetchQueries: TRANSACTION_REFETCH_QUERIES,
+    refetchQueries: 'active',
     update: evictTransactionRelatedQueries,
   });
 
@@ -118,7 +115,7 @@ export function TransactionDialog({
     UpdateTransactionMutationData,
     UpdateTransactionMutationVariables
   >(UPDATE_TRANSACTION_MUTATION, {
-    refetchQueries: TRANSACTION_REFETCH_QUERIES,
+    refetchQueries: 'active',
     update: evictTransactionRelatedQueries,
   });
 

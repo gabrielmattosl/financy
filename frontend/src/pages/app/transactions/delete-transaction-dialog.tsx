@@ -14,10 +14,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Spinner } from '@/components/ui/spinner';
 import { DELETE_TRANSACTION_MUTATION } from '@/graphql/delete-transaction';
-import {
-  evictTransactionRelatedQueries,
-  TRANSACTION_REFETCH_QUERIES,
-} from '@/graphql/transactions';
+import { evictTransactionRelatedQueries } from '@/graphql/transactions';
 import type {
   DeleteTransactionMutationData,
   DeleteTransactionMutationVariables,
@@ -45,7 +42,7 @@ export function DeleteTransactionDialog({
     DeleteTransactionMutationData,
     DeleteTransactionMutationVariables
   >(DELETE_TRANSACTION_MUTATION, {
-    refetchQueries: TRANSACTION_REFETCH_QUERIES,
+    refetchQueries: 'active',
     update: evictTransactionRelatedQueries,
   });
 

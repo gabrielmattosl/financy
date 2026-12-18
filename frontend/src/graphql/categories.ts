@@ -23,10 +23,8 @@ export const CATEGORIES_QUERY = gql`
   }
 `;
 
-export const CATEGORY_REFETCH_QUERIES = [CATEGORIES_QUERY];
-
 export function evictCategoryRelatedQueries(cache: ApolloCache): void {
-  cache.evict({ fieldName: 'transactions' });
-  cache.evict({ fieldName: 'dashboard' });
+  cache.evict({ fieldName: 'transactions', broadcast: false });
+  cache.evict({ fieldName: 'dashboard', broadcast: false });
   cache.gc();
 }

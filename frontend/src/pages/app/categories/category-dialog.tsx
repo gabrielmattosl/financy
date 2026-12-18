@@ -18,7 +18,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
 import { Textarea } from '@/components/ui/textarea';
-import { CATEGORY_REFETCH_QUERIES, evictCategoryRelatedQueries } from '@/graphql/categories';
+import { evictCategoryRelatedQueries } from '@/graphql/categories';
 import { CREATE_CATEGORY_MUTATION } from '@/graphql/create-category';
 import type {
   Category,
@@ -89,7 +89,7 @@ export function CategoryDialog({ open, category, onClose }: CategoryDialogProps)
     CreateCategoryMutationData,
     CreateCategoryMutationVariables
   >(CREATE_CATEGORY_MUTATION, {
-    refetchQueries: CATEGORY_REFETCH_QUERIES,
+    refetchQueries: 'active',
     update: evictCategoryRelatedQueries,
   });
 
@@ -97,7 +97,7 @@ export function CategoryDialog({ open, category, onClose }: CategoryDialogProps)
     UpdateCategoryMutationData,
     UpdateCategoryMutationVariables
   >(UPDATE_CATEGORY_MUTATION, {
-    refetchQueries: CATEGORY_REFETCH_QUERIES,
+    refetchQueries: 'active',
     update: evictCategoryRelatedQueries,
   });
 
