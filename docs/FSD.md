@@ -380,6 +380,7 @@ Regra de texto (título e descrição da categoria), aplicada nesta ordem:
 | Dashboard sem categorias cadastradas | "Nenhuma categoria ainda." |
 | Dashboard com categorias sem transações | "Nenhuma categoria com transações ainda." |
 | Sucesso | "Transação salva.", "Transação excluída.", "Categoria salva.", "Perfil atualizado." |
+| Sem alteração no perfil | Botão desativado, sem mensagem. |
 | Título: borda | "O título deve começar e terminar com letra ou número." |
 | Título: caractere | "Use apenas letras, números, espaços, pontos e hífens." |
 | Título: longo | "O título deve ter no máximo 40 caracteres." |

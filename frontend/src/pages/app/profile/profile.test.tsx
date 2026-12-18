@@ -149,12 +149,12 @@ describe('Profile — Formulário e atualização de nome', () => {
   it('evita duplo envio, atualiza store/cabeçalho, mostra toast e desativa o botão após salvar', async () => {
     const toastSuccessSpy = vi.spyOn(toast, 'success');
     const requestSpy = vi.fn();
-    let resolveRequest: (() => void) | null = null;
+    const resolvers: Array<() => void> = [];
 
     const link = new ApolloLink((operation) => {
       requestSpy(operation.operationName, operation.variables);
       return new Observable((observer) => {
-        resolveRequest = () => {
+        resolvers.push(() => {
           observer.next({
             data: {
               updateProfile: {
@@ -166,7 +166,7 @@ describe('Profile — Formulário e atualização de nome', () => {
             },
           });
           observer.complete();
-        };
+        });
       });
     });
 
@@ -187,7 +187,7 @@ describe('Profile — Formulário e atualização de nome', () => {
     expect(requestSpy).toHaveBeenCalledTimes(1);
     expect(requestSpy).toHaveBeenCalledWith('UpdateProfile', { name: 'Ana Oliveira' });
 
-    resolveRequest?.();
+    resolvers[0]?.();
 
     await waitFor(() => {
       expect(toastSuccessSpy).toHaveBeenCalledWith('Perfil atualizado.');

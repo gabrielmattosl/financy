@@ -63,6 +63,14 @@ export interface RegisterMutationVariables {
   input: RegisterInput;
 }
 
+export interface UpdateProfileMutationData {
+  updateProfile: Pick<User, 'id' | 'name' | 'email'>;
+}
+
+export interface UpdateProfileMutationVariables {
+  name: string;
+}
+
 export interface Category {
   id: string;
   title: string;
