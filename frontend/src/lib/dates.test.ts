@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { isValidCivilDate, todayCivilDate } from './dates';
+import { currentMonthYear, isValidCivilDate, todayCivilDate } from './dates';
 
 describe('todayCivilDate', () => {
   it.each<[Date, string]>([
@@ -9,6 +9,16 @@ describe('todayCivilDate', () => {
     [new Date(2026, 4, 9, 12, 0), '2026-05-09'],
   ])('retorna a data local no formato YYYY-MM-DD (%s → %s)', (now, expected) => {
     expect(todayCivilDate(now)).toBe(expected);
+  });
+});
+
+describe('currentMonthYear', () => {
+  it.each<[Date, { month: number; year: number }]>([
+    [new Date(2026, 11, 31, 23, 50), { month: 12, year: 2026 }],
+    [new Date(2027, 0, 1, 0, 5), { month: 1, year: 2027 }],
+    [new Date(2026, 5, 15, 12, 0), { month: 6, year: 2026 }],
+  ])('retorna mês (1-12) e ano locais (%s → %o)', (now, expected) => {
+    expect(currentMonthYear(now)).toEqual(expected);
   });
 });
 
