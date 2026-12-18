@@ -6,7 +6,6 @@ import { useForm, useWatch } from 'react-hook-form';
 import { toast } from 'sonner';
 
 import { FormField } from '@/components/form-field';
-import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
@@ -15,7 +14,6 @@ import type { UpdateProfileMutationData, UpdateProfileMutationVariables } from '
 import { UPDATE_PROFILE_MUTATION } from '@/graphql/update-profile';
 import { NAME_MAX_LENGTH } from '@/lib/auth-validation';
 import { MESSAGES } from '@/lib/constants';
-import { getInitials } from '@/lib/format';
 import {
   applyValidationFieldErrors,
   getGraphQLErrorCode,
@@ -25,6 +23,7 @@ import {
 import { useSignOut } from '@/lib/use-sign-out';
 import { useAuthStore } from '@/store/auth';
 
+import { ProfileHeader } from './profile-header';
 import { hasNameChanged, type ProfileFormData, profileFormSchema } from './profile-helpers';
 
 const PROFILE_FIELDS = new Set<'name'>(['name']);
@@ -66,6 +65,23 @@ export function Profile() {
   const typedName = useWatch({ control, name: 'name' }) ?? '';
   const isSaveDisabled = !hasNameChanged(currentName, typedName) || isSubmitting || isSigningOut;
 
+  function handleUpdateProfileError(error: unknown) {
+    if (isUnauthenticatedError(error)) {
+      return;
+    }
+
+    const code = getGraphQLErrorCode(error);
+
+    if (
+      code === GRAPHQL_ERROR_CODES.validation &&
+      applyValidationFieldErrors(error, PROFILE_FIELDS, setError)
+    ) {
+      return;
+    }
+
+    toast.error(MESSAGES.internal);
+  }
+
   async function onSubmit(data: ProfileFormData) {
     if (isSavingRef.current || !hasNameChanged(currentName, data.name)) {
       return;
@@ -87,20 +103,7 @@ export function Profile() {
       reset({ name: response.updateProfile.name });
       toast.success(MESSAGES.profileUpdated);
     } catch (error) {
-      if (isUnauthenticatedError(error)) {
-        return;
-      }
-
-      const code = getGraphQLErrorCode(error);
-
-      if (
-        code === GRAPHQL_ERROR_CODES.validation &&
-        applyValidationFieldErrors(error, PROFILE_FIELDS, setError)
-      ) {
-        return;
-      }
-
-      toast.error(MESSAGES.internal);
+      handleUpdateProfileError(error);
     } finally {
       isSavingRef.current = false;
     }
@@ -132,18 +135,7 @@ export function Profile() {
         <h1 className="sr-only">Perfil</h1>
         <Card className="border-gray-200 bg-white shadow-none">
           <CardContent className="flex flex-col gap-6 p-8">
-            <div className="flex flex-col items-center gap-3 text-center">
-              <Avatar className="size-16">
-                <AvatarFallback className="bg-gray-200 text-xl font-semibold text-gray-800">
-                  {getInitials(currentName)}
-                </AvatarFallback>
-              </Avatar>
-
-              <div className="space-y-0.5">
-                <h2 className="text-lg font-semibold text-gray-800">{currentName}</h2>
-                <p className="text-sm text-gray-500">{currentEmail}</p>
-              </div>
-            </div>
+            <ProfileHeader name={currentName} email={currentEmail} />
 
             <Separator className="bg-gray-200" />
 
