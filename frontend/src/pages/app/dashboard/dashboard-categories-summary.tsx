@@ -1,4 +1,4 @@
-import { ChevronRight, Tag } from 'lucide-react';
+import { Tag } from 'lucide-react';
 import { Link } from 'react-router';
 
 import { CategoryTag } from '@/components/category-tag';
@@ -13,6 +13,7 @@ import {
   getBalanceTone,
   getDashboardCategoriesEmptyMessage,
 } from './dashboard-helpers';
+import { DashboardSectionHeader } from './dashboard-section-header';
 
 const BALANCE_TONE_CLASS: Record<BalanceTone, string> = {
   positive: 'text-success',
@@ -34,16 +35,11 @@ export function DashboardCategoriesSummary({
 
   return (
     <Card className="gap-0 overflow-hidden border border-gray-200 p-0 ring-0">
-      <div className="flex items-center justify-between border-b border-gray-200 px-6 py-4">
-        <h2 className="text-xs font-medium tracking-wider text-gray-500 uppercase">Categorias</h2>
-        <Link
-          to={ROUTES.categories}
-          className="text-brand-base hover:text-brand-dark focus-visible:ring-brand-base inline-flex items-center gap-1 rounded text-sm font-medium focus-visible:ring-2 focus-visible:outline-none"
-        >
-          Gerenciar
-          <ChevronRight className="size-4" aria-hidden="true" />
-        </Link>
-      </div>
+      <DashboardSectionHeader
+        title="Categorias"
+        actionLabel="Gerenciar"
+        actionTo={ROUTES.categories}
+      />
 
       {hasCategoriesWithTransactions ? (
         <ul className="divide-y divide-gray-200">

@@ -47,6 +47,14 @@ export function Dashboard() {
   const categories = categoriesData?.categories.categories ?? [];
   const totalCategories = categoriesData?.categories.totalCategories ?? 0;
 
+  function handleOpenCreateDialog() {
+    setIsDialogOpen(true);
+  }
+
+  function handleCloseDialog() {
+    setIsDialogOpen(false);
+  }
+
   return (
     <>
       <title>Dashboard | Financy</title>
@@ -67,7 +75,7 @@ export function Dashboard() {
               <div className="lg:col-span-2">
                 <DashboardRecentTransactions
                   transactions={summary.recent}
-                  onCreateTransaction={() => setIsDialogOpen(true)}
+                  onCreateTransaction={handleOpenCreateDialog}
                 />
               </div>
               <DashboardCategoriesSummary
@@ -83,7 +91,7 @@ export function Dashboard() {
         open={isDialogOpen}
         transaction={null}
         categories={categories}
-        onClose={() => setIsDialogOpen(false)}
+        onClose={handleCloseDialog}
       />
     </>
   );

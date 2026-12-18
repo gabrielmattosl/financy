@@ -1,12 +1,4 @@
-import {
-  ChevronRight,
-  CircleArrowDown,
-  CircleArrowUp,
-  type LucideIcon,
-  Plus,
-  ReceiptText,
-} from 'lucide-react';
-import { Link } from 'react-router';
+import { CircleArrowDown, CircleArrowUp, type LucideIcon, Plus, ReceiptText } from 'lucide-react';
 
 import { CategoryIcon } from '@/components/category-icon';
 import { CategoryTag } from '@/components/category-tag';
@@ -17,6 +9,8 @@ import type { Transaction, TransactionType } from '@/graphql/types';
 import { MESSAGES, ROUTES } from '@/lib/constants';
 import { formatCivilDate, formatTransactionAmount } from '@/lib/format';
 import { cn } from '@/lib/utils';
+
+import { DashboardSectionHeader } from './dashboard-section-header';
 
 interface AmountVisualStyle {
   readonly colorClass: string;
@@ -47,18 +41,11 @@ export function DashboardRecentTransactions({
 
   return (
     <Card className="gap-0 overflow-hidden border border-gray-200 p-0 ring-0">
-      <div className="flex items-center justify-between border-b border-gray-200 px-6 py-4">
-        <h2 className="text-xs font-medium tracking-wider text-gray-500 uppercase">
-          Transações recentes
-        </h2>
-        <Link
-          to={ROUTES.transactions}
-          className="text-brand-base hover:text-brand-dark focus-visible:ring-brand-base inline-flex items-center gap-1 rounded text-sm font-medium focus-visible:ring-2 focus-visible:outline-none"
-        >
-          Ver todas
-          <ChevronRight className="size-4" aria-hidden="true" />
-        </Link>
-      </div>
+      <DashboardSectionHeader
+        title="Transações recentes"
+        actionLabel="Ver todas"
+        actionTo={ROUTES.transactions}
+      />
 
       {hasTransactions ? (
         <>
