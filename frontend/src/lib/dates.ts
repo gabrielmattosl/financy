@@ -13,6 +13,18 @@ function padTwoDigits(value: number): string {
   return String(value).padStart(2, '0');
 }
 
+export interface MonthYear {
+  readonly month: number;
+  readonly year: number;
+}
+
+export function currentMonthYear(now = new Date()): MonthYear {
+  return {
+    month: now.getMonth() + 1,
+    year: now.getFullYear(),
+  };
+}
+
 export function todayCivilDate(now = new Date()): string {
   const year = now.getFullYear();
   const month = padTwoDigits(now.getMonth() + 1);

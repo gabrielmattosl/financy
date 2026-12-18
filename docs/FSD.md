@@ -376,6 +376,9 @@ Regra de texto (título e descrição da categoria), aplicada nesta ordem:
 | Categoria não escolhida na transação | "Escolha uma categoria." |
 | Lista de transações vazia (sem filtros) | "Nenhuma transação encontrada." |
 | Lista de transações vazia (com filtros) | "Nada encontrado para esses filtros." |
+| Dashboard sem transações recentes | "Nenhuma transação ainda." |
+| Dashboard sem categorias cadastradas | "Nenhuma categoria ainda." |
+| Dashboard com categorias sem transações | "Nenhuma categoria com transações ainda." |
 | Sucesso | "Transação salva.", "Transação excluída.", "Categoria salva.", "Perfil atualizado." |
 | Título: borda | "O título deve começar e terminar com letra ou número." |
 | Título: caractere | "Use apenas letras, números, espaços, pontos e hífens." |
@@ -454,7 +457,7 @@ Título "Criar conta", subtítulo "Comece a controlar suas finanças ainda hoje"
 - Três cartões: **Saldo total** (wallet), **Receitas do mês** (circle-arrow-up), **Despesas do mês** (circle-arrow-down). O mês é o do relógio do navegador.
 - **Transações recentes**: 5 itens com ícone da categoria, descrição, data `dd/mm/aa`, tag da categoria (ou "Sem categoria"), valor com sinal e ícone de tipo. Link "Ver todas >" (`/transacoes`) e rodapé "+ Nova transação" (abre o modal).
 - **Categorias**: título com link "Gerenciar >" (`/categorias`); linhas com tag, "N itens" e **saldo** (`+R$` verde, `−R$` vermelho, `R$ 0,00` cinza).
-- Vazios: "Nenhuma transação ainda." (com botão "+ Nova transação") e "Nenhuma categoria ainda." (com link para criar). Após criar/editar/excluir transação ou categoria, os dados são recarregados.
+- Vazios: "Nenhuma transação ainda." (com botão "+ Nova transação"); em Categorias, "Nenhuma categoria ainda." (com link **Criar categoria** para `/categorias`) quando não há nenhuma categoria cadastrada, ou "Nenhuma categoria com transações ainda." (sem link) quando existem categorias mas nenhuma tem transação. Após criar/editar/excluir transação ou categoria, os dados são recarregados.
 
 ### 8.5 Transações (`/transacoes`)
 - Cabeçalho: título "Transações", subtítulo "Gerencie todas as transações financeiras", botão **+ Nova transação**.

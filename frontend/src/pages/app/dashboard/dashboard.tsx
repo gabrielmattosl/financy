@@ -1,8 +1,90 @@
+import { useQuery } from '@apollo/client/react';
+import { useEffect, useMemo, useState } from 'react';
+import { toast } from 'sonner';
+
+import { TransactionDialog } from '@/components/transaction-dialog';
+import { CATEGORIES_QUERY } from '@/graphql/categories';
+import { DASHBOARD_QUERY } from '@/graphql/dashboard';
+import type {
+  CategoriesQueryData,
+  DashboardQueryData,
+  DashboardQueryVariables,
+} from '@/graphql/types';
+import { MESSAGES } from '@/lib/constants';
+import { currentMonthYear } from '@/lib/dates';
+import { isUnauthenticatedError } from '@/lib/graphql-errors';
+
+import { DashboardCategoriesSummary } from './dashboard-categories-summary';
+import { DashboardRecentTransactions } from './dashboard-recent-transactions';
+import { DashboardSkeleton } from './dashboard-skeleton';
+import { DashboardSummaryCards } from './dashboard-summary-cards';
+
 export function Dashboard() {
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const period = useMemo(() => currentMonthYear(), []);
+
+  const { data, loading, error } = useQuery<DashboardQueryData, DashboardQueryVariables>(
+    DASHBOARD_QUERY,
+    {
+      variables: {
+        month: period.month,
+        year: period.year,
+      },
+    },
+  );
+
+  const { data: categoriesData, error: categoriesError } =
+    useQuery<CategoriesQueryData>(CATEGORIES_QUERY);
+
+  useEffect(() => {
+    const queryError = error ?? categoriesError;
+    if (queryError && !isUnauthenticatedError(queryError)) {
+      toast.error(MESSAGES.internal);
+    }
+  }, [error, categoriesError]);
+
+  const summary = data?.dashboard;
+  const categories = categoriesData?.categories.categories ?? [];
+  const totalCategories = categoriesData?.categories.totalCategories ?? 0;
+
   return (
     <>
       <title>Dashboard | Financy</title>
-      <h1 className="text-2xl font-bold text-gray-800">Dashboard</h1>
+      <div className="space-y-6">
+        <h1 className="sr-only">Dashboard</h1>
+
+        {loading && !summary && <DashboardSkeleton />}
+
+        {summary && (
+          <>
+            <DashboardSummaryCards
+              balanceCents={summary.balanceCents}
+              monthIncomeCents={summary.monthIncomeCents}
+              monthExpenseCents={summary.monthExpenseCents}
+            />
+
+            <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
+              <div className="lg:col-span-2">
+                <DashboardRecentTransactions
+                  transactions={summary.recent}
+                  onCreateTransaction={() => setIsDialogOpen(true)}
+                />
+              </div>
+              <DashboardCategoriesSummary
+                categories={summary.categories}
+                totalCategories={totalCategories}
+              />
+            </div>
+          </>
+        )}
+      </div>
+
+      <TransactionDialog
+        open={isDialogOpen}
+        transaction={null}
+        categories={categories}
+        onClose={() => setIsDialogOpen(false)}
+      />
     </>
   );
 }

@@ -184,3 +184,29 @@ export interface DeleteTransactionMutationData {
 export interface DeleteTransactionMutationVariables {
   id: string;
 }
+
+export interface DashboardCategorySummary {
+  id: string;
+  title: string;
+  icon: CategoryIcon;
+  color: CategoryColor;
+  transactionCount: number;
+  balanceCents: number;
+}
+
+export interface DashboardSummary {
+  balanceCents: number;
+  monthIncomeCents: number;
+  monthExpenseCents: number;
+  recent: Transaction[];
+  categories: DashboardCategorySummary[];
+}
+
+export interface DashboardQueryData {
+  dashboard: DashboardSummary;
+}
+
+export interface DashboardQueryVariables {
+  month: number;
+  year: number;
+}
