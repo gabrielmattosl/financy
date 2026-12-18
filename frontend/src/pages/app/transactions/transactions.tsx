@@ -3,6 +3,7 @@ import { Plus } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
+import { TransactionDialog } from '@/components/transaction-dialog';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { CATEGORIES_QUERY } from '@/graphql/categories';
@@ -29,7 +30,6 @@ import {
 import { useAuthStore } from '@/store/auth';
 
 import { DeleteTransactionDialog } from './delete-transaction-dialog';
-import { TransactionDialog } from './transaction-dialog';
 import { TransactionFiltersBar } from './transaction-filters-bar';
 import { TransactionsEmptyState } from './transactions-empty-state';
 import { TransactionsPagination } from './transactions-pagination';
