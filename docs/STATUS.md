@@ -3,9 +3,9 @@
 Atualizado pelo agente ao fim de cada sessão.
 
 ## Resumo
-- Fase atual: F9 (Dashboard e Perfil) — em andamento (`feat/front-dashboard-perfil`; Bloco 1 — Dashboard concluído e conferido no `navegador-teste`; falta Bloco 2 — Perfil)
-- Última tarefa concluída: F9 Bloco 1 — Dashboard (modal movido para `src/components/`, `refetchQueries: 'active'` + `cache.evict`, tela Dashboard em ciclo TDD e conferência no `navegador-teste`)
-- Próxima tarefa: F9 Bloco 2 — Perfil (`/perfil`) na mesma branch `feat/front-dashboard-perfil`
+- Fase atual: F9 (Dashboard e Perfil) — pronta para PR (`feat/front-dashboard-perfil`; Blocos 1 e 2 concluídos e conferidos no `navegador-teste`)
+- Última tarefa concluída: F9 Bloco 2 — Perfil (validações separadas por domínio em `lib/`, tela Perfil em ciclo TDD, conferência no `navegador-teste` e isolamento entre contas verificados)
+- Próxima tarefa: abrir PR da F9 (`feat/front-dashboard-perfil` → `main`) e, após merge, iniciar F10 (Revisão final)
 
 ## Tarefas
 | Tarefa | Branch | PR | Estado | Observações |
@@ -35,4 +35,4 @@ Atualizado pelo agente ao fim de cada sessão.
 | F8 Brief (transações UI) | `docs/f8-brief` | #30 | concluída | Brief dos 2 blocos da F8 em `docs/fases/F8-brief.md` |
 | F8 Transações (UI) | `feat/front-transacoes` | #31 | concluída | Blocos 1 e 2 concluídos e conferidos no `navegador-teste` (lista, filtros persistidos vinculados ao `userId`, paginação, exclusão, modal criar/editar e isolamento; 215 testes no front e 369 no back verdes) |
 | F9 Brief (dashboard e perfil) | `docs/f9-brief` | #32 | concluída | Brief dos 2 blocos da F9 em `docs/fases/F9-brief.md` |
-| F9 Dashboard e Perfil | `feat/front-dashboard-perfil` | — | em andamento | Bloco 1 (Dashboard) concluído e conferido no `navegador-teste` (226 testes verdes no front); falta Bloco 2 (Perfil) |
+| F9 Dashboard e Perfil | `feat/front-dashboard-perfil` | — | pronta para PR | Blocos 1 (Dashboard) e 2 (Perfil) concluídos e conferidos no `navegador-teste` com isolamento entre contas; 238 testes no front e 369 no back verdes |
