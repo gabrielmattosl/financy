@@ -33,8 +33,11 @@ export function Dashboard() {
     },
   );
 
-  const { data: categoriesData, error: categoriesError } =
-    useQuery<CategoriesQueryData>(CATEGORIES_QUERY);
+  const {
+    data: categoriesData,
+    loading: categoriesLoading,
+    error: categoriesError,
+  } = useQuery<CategoriesQueryData>(CATEGORIES_QUERY);
 
   useEffect(() => {
     const queryError = error ?? categoriesError;
@@ -44,8 +47,11 @@ export function Dashboard() {
   }, [error, categoriesError]);
 
   const summary = data?.dashboard;
-  const categories = categoriesData?.categories.categories ?? [];
-  const totalCategories = categoriesData?.categories.totalCategories ?? 0;
+  const categoriesOverview = categoriesData?.categories;
+  const hasData = Boolean(summary && categoriesOverview);
+  const isInitialLoading = (loading || categoriesLoading) && !hasData;
+  const categories = categoriesOverview?.categories ?? [];
+  const totalCategories = categoriesOverview?.totalCategories ?? 0;
 
   function handleOpenCreateDialog() {
     setIsDialogOpen(true);
@@ -61,9 +67,9 @@ export function Dashboard() {
       <div className="space-y-6">
         <h1 className="sr-only">Dashboard</h1>
 
-        {loading && !summary && <DashboardSkeleton />}
+        {isInitialLoading && <DashboardSkeleton />}
 
-        {summary && (
+        {summary && categoriesOverview && (
           <>
             <DashboardSummaryCards
               balanceCents={summary.balanceCents}
