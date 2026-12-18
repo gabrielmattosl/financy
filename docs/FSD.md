@@ -136,7 +136,7 @@ backend/
 frontend/src/
 ├─ main.tsx, app.tsx, routes.tsx, index.css
 ├─ assets/          Logo.svg
-├─ lib/             apollo.ts, env.ts, format.ts, constants.ts, utils.ts (cn)
+├─ lib/             apollo.ts, env.ts, format.ts, constants.ts, utils.ts (cn), text-validation.ts (compartilhado) e <domínio>-validation.ts (regras de formulário)
 ├─ graphql/         types.ts (tipos à mão) e um arquivo por operação (F6+)
 ├─ store/           auth.ts (Zustand)
 ├─ components/      ui/ (shadcn), header.tsx, nav-link.tsx, account-menu.tsx e componentes usados por 2+ páginas
@@ -146,7 +146,7 @@ frontend/src/
    ├─ app/          dashboard/, transactions/, categories/, profile/ (cada pasta com a página e os componentes e modais só dela)
    └─ error.tsx     error boundary da rota ("Algo deu errado. Recarregue a página.")
 ```
-Páginas só compõem componentes e chamam o Apollo; regras de formatação ficam em `lib/format.ts`. Nomes em camelCase/PascalCase consistentes (ex.: `CategoryTag`, `TransactionTypeBadge`, `StatCard`).
+Páginas só compõem componentes e chamam o Apollo; regras de formatação ficam em `lib/format.ts` e regras de formulário em `lib/<domínio>-validation.ts` (um arquivo por domínio; `lib/text-validation.ts` guarda apenas os montadores compartilhados). Nomes em camelCase/PascalCase consistentes (ex.: `CategoryTag`, `TransactionTypeBadge`, `StatCard`).
 
 ### 3.4 Fluxo de uma requisição
 Navegador → Apollo Client (`Authorization: Bearer`) → `POST /graphql` → helmet/cors/limite de corpo → `context` (JWT → `userId`) → resolver → Zod → service (filtra por `userId`) → Prisma → resposta. Erros passam por `format-error` (mascara 5xx).

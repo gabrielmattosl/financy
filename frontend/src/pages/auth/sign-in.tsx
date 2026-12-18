@@ -16,13 +16,13 @@ import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
 import { LOGIN_MUTATION } from '@/graphql/login';
 import type { LoginMutationData, LoginMutationVariables } from '@/graphql/types';
+import { type SignInFormData, signInSchema } from '@/lib/auth-validation';
 import { MESSAGES, ROUTES } from '@/lib/constants';
 import {
   applyValidationFieldErrors,
   getGraphQLErrorCode,
   GRAPHQL_ERROR_CODES,
 } from '@/lib/graphql-errors';
-import { type SignInFormData, signInSchema } from '@/pages/auth/auth.schemas';
 import { useAuthStore } from '@/store/auth';
 
 const SIGN_IN_FIELDS = new Set<'email' | 'password'>(['email', 'password']);

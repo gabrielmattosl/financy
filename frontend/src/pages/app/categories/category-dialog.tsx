@@ -28,13 +28,6 @@ import type {
   UpdateCategoryMutationVariables,
 } from '@/graphql/types';
 import { UPDATE_CATEGORY_MUTATION } from '@/graphql/update-category';
-import { CATEGORY_COLORS, CATEGORY_ICONS, MESSAGES } from '@/lib/constants';
-import {
-  applyValidationFieldErrors,
-  getGraphQLErrorCode,
-  GRAPHQL_ERROR_CODES,
-  isUnauthenticatedError,
-} from '@/lib/graphql-errors';
 import {
   CATEGORY_DESCRIPTION_MAX_LENGTH,
   CATEGORY_TITLE_MAX_LENGTH,
@@ -42,7 +35,14 @@ import {
   categoryFormSchema,
   DESCRIPTION_LONG_MESSAGE,
   TITLE_LONG_MESSAGE,
-} from '@/lib/text-validation';
+} from '@/lib/category-validation';
+import { CATEGORY_COLORS, CATEGORY_ICONS, MESSAGES } from '@/lib/constants';
+import {
+  applyValidationFieldErrors,
+  getGraphQLErrorCode,
+  GRAPHQL_ERROR_CODES,
+  isUnauthenticatedError,
+} from '@/lib/graphql-errors';
 import { cn } from '@/lib/utils';
 
 import { CategoryAppearancePickers } from './category-appearance-pickers';

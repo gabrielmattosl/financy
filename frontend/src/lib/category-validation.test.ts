@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { categoryFormSchema } from './text-validation';
+import { categoryFormSchema } from './category-validation';
 
 const VALID_BASE_INPUT = {
   title: 'Alimentação',

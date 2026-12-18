@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 const NAME_MIN_LENGTH = 2;
-const NAME_MAX_LENGTH = 80;
+export const NAME_MAX_LENGTH = 80;
 const EMAIL_MAX_LENGTH = 254;
 const PASSWORD_MIN_LENGTH = 8;
 const PASSWORD_MAX_LENGTH = 72;
@@ -42,7 +42,7 @@ function buildPasswordSchema(requireMinLength: boolean): z.ZodString {
   });
 }
 
-const nameSchema = z
+export const nameSchema = z
   .string()
   .transform((val) => val.trim())
   .superRefine((val, ctx) => {

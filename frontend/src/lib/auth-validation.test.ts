@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { signInSchema, signUpSchema } from '@/pages/auth/auth.schemas';
+import { signInSchema, signUpSchema } from '@/lib/auth-validation';
 
 const VALID_SIGN_UP = {
   name: 'Ana Silva',
