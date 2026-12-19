@@ -6,6 +6,7 @@ const LOCALE_PT_BR = 'pt-BR';
 const CENTS_PER_UNIT = 100;
 const MINUS_SIGN = '-';
 const PLUS_SIGN = '+';
+const SIGN_SEPARATOR = ' ';
 const SHORT_YEAR_LENGTH = 2;
 const SINGLE_WORD_INITIALS_LENGTH = 2;
 
@@ -23,11 +24,15 @@ function formatAbsoluteCurrency(cents: number): string {
   return BRL_FORMATTER.format(Math.abs(cents) / CENTS_PER_UNIT);
 }
 
+function prefixCurrencySign(sign: string, formatted: string): string {
+  return `${sign}${SIGN_SEPARATOR}${formatted}`;
+}
+
 export function formatCurrency(cents: number): string {
   const formatted = formatAbsoluteCurrency(cents);
 
   if (cents < 0) {
-    return `${MINUS_SIGN} ${formatted}`;
+    return prefixCurrencySign(MINUS_SIGN, formatted);
   }
 
   return formatted;
@@ -37,19 +42,18 @@ export function formatSignedCurrency(cents: number): string {
   const formatted = formatAbsoluteCurrency(cents);
 
   if (cents > 0) {
-    return `${PLUS_SIGN} ${formatted}`;
+    return prefixCurrencySign(PLUS_SIGN, formatted);
   }
 
   if (cents < 0) {
-    return `${MINUS_SIGN} ${formatted}`;
+    return prefixCurrencySign(MINUS_SIGN, formatted);
   }
 
   return formatted;
 }
 
 export function formatTransactionAmount(cents: number, type: TransactionFormatType): string {
-  const sign = TRANSACTION_SIGN_BY_TYPE[type];
-  return `${sign} ${formatAbsoluteCurrency(cents)}`;
+  return prefixCurrencySign(TRANSACTION_SIGN_BY_TYPE[type], formatAbsoluteCurrency(cents));
 }
 
 export function formatCivilDate(date: string): string {
