@@ -101,15 +101,17 @@ export function Transactions() {
     }
   }, [userId, effectiveFilters]);
 
+  const queryError = error ?? categoriesError;
+  const hasLoadError = Boolean(queryError && !isUnauthenticatedError(queryError));
+
   useEffect(() => {
-    const queryError = error ?? categoriesError;
-    if (queryError && !isUnauthenticatedError(queryError)) {
+    if (hasLoadError) {
       toast.error(MESSAGES.internal);
     }
-  }, [error, categoriesError]);
+  }, [hasLoadError, queryError]);
 
   const pageData = data?.transactions;
-  const hasQueryError = !loading && !pageData && Boolean(error);
+  const hasQueryError = !loading && !pageData && Boolean(error && !isUnauthenticatedError(error));
   const hasActiveFilters = hasActiveTransactionFilters(effectiveFilters);
 
   const handleRetry = useCallback(async () => {

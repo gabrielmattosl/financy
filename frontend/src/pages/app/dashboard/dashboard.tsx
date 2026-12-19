@@ -43,18 +43,20 @@ export function Dashboard() {
     refetch: refetchCategories,
   } = useQuery<CategoriesQueryData>(CATEGORIES_QUERY);
 
+  const queryError = error ?? categoriesError;
+  const hasLoadError = Boolean(queryError && !isUnauthenticatedError(queryError));
+
   useEffect(() => {
-    const queryError = error ?? categoriesError;
-    if (queryError && !isUnauthenticatedError(queryError)) {
+    if (hasLoadError) {
       toast.error(MESSAGES.internal);
     }
-  }, [error, categoriesError]);
+  }, [hasLoadError, queryError]);
 
   const summary = data?.dashboard;
   const categoriesOverview = categoriesData?.categories;
   const hasData = Boolean(summary && categoriesOverview);
   const isInitialLoading = (loading || categoriesLoading) && !hasData;
-  const hasQueryError = !isInitialLoading && !hasData && Boolean(error || categoriesError);
+  const hasQueryError = !isInitialLoading && !hasData && hasLoadError;
   const categories = categoriesOverview?.categories ?? [];
   const totalCategories = categoriesOverview?.totalCategories ?? 0;
 

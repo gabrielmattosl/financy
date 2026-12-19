@@ -23,14 +23,16 @@ export function Categories() {
   const [editingCategory, setEditingCategory] = useState<Category | null>(null);
   const [deletingCategory, setDeletingCategory] = useState<Category | null>(null);
 
+  const hasLoadError = Boolean(error && !isUnauthenticatedError(error));
+
   useEffect(() => {
-    if (error && !isUnauthenticatedError(error)) {
+    if (hasLoadError) {
       toast.error(MESSAGES.internal);
     }
-  }, [error]);
+  }, [hasLoadError, error]);
 
   const overview = data?.categories;
-  const hasQueryError = !loading && !overview && Boolean(error);
+  const hasQueryError = !loading && !overview && hasLoadError;
   const hasCategories = (overview?.categories.length ?? 0) > 0;
 
   async function handleRetry() {
