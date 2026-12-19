@@ -1,0 +1,55 @@
+# Brief F10 — Revisão final
+
+Referência: `docs/FSD.md` seções 2.4, 5, 8.0, 10, 11.2 (F10), 12; `docs/DESIGN.md`; `docs/PLANO.md` ("Dívidas técnicas"); `AGENTS.md`. Enunciado do desafio: os 22 itens do checklist estão no FSD 12.1. Branch única `chore/revisao-final` (atualizar o nome no `PLANO.md`, que dizia `docs/revisao-final`, porque a fase também altera código), em **3 blocos na ordem abaixo**. Ciclo TDD (`test` → `fix`/`feat` → `refactor`) só onde houver lógica nova; `prettier --write` antes de cada commit. Ao fim de cada bloco: verificações verdes dos dois projetos, commit, `docs/fases/F10-resultado.md` atualizado. O PR só é aberto pelo usuário depois do Bloco 3.
+
+## Regras comuns
+- Regras do AGENTS.md e as "Regras comuns" do F5-brief valem integralmente. **Nenhum pacote novo.** Nada fora do FSD (seção 13); não reabrir itens cortados (FSD 11.4: sugestões de categoria, `seed`, `graphql-codegen`).
+- **Toda mensagem nova** entra no FSD no mesmo commit, conferida com grep. As mensagens desta fase estão definidas abaixo; não inventar outras.
+- Conferência no navegador com o `navegador-teste` (AGENTS.md, "Fim de toda sessão", passo 1), back e front com `npm run dev`.
+- Um comando por chamada, com a pasta no campo de diretório da ferramenta (AGENTS.md, "Comandos").
+
+## Bloco 1 — Dívidas, documentação × código e esquema
+Fazer:
+- **Estado de erro comum** (dívida do PLANO): componente `src/components/query-error-state.tsx` (`QueryErrorState`, ícone `circle-alert` cinza, texto central, botão **Tentar novamente** que chama o `refetch` recebido por prop, `disabled` + `Spinner` enquanto refaz). Usar no Dashboard, em Transações e em Categorias quando a consulta principal falha e não há dados em tela (hoje só aparece o toast e a área fica em branco). O toast de `INTERNAL` continua. Mensagem: "Não foi possível carregar os dados." (FSD 6.2 e 8.0, linha "Erro").
+- **Rótulos dos cartões de resumo** (dívida do PLANO): entre 768 e 1023 px os rótulos quebram em 2 linhas; ajustar o grid/tamanho para caberem em 1 linha nessa faixa (Dashboard e Categorias), sem mudar o resultado a partir de 1024 px. Conferir em 768, 900 e 1023 px.
+- **Documentação × código** (o avaliador compara os dois): remover do FSD e do `AGENTS.md` o que foi cortado e não existe — script `codegen` (FSD 2.4, 5 intro, 5.7, tabela 2.1 "Tipos do front", F5 da 11.2 e `AGENTS.md` "Comandos"), script `seed` (FSD 2.4); escrever no lugar "tipos do front escritos à mão em `src/graphql/types.ts` (FSD 11.4)". Conferir com grep que `codegen` e `seed` só aparecem no FSD 11.4 (registro do corte) e no 8.9 se for o caso.
+- **Descrições no esquema GraphQL**: `description` em cada query e mutation (TypeGraphQL, nos decorators `@Query`/`@Mutation`) com uma frase em pt-BR do que faz e se exige sessão (ex.: `transactions`: "Lista as transações da pessoa logada, 10 por página, com filtros opcionais. Exige sessão."). Só nas operações, não em todos os campos. Rodar `npm run schema:emit` e versionar o `schema.graphql`.
+- **Comentário de origem no Figma** (lição da correção do Encurtador): uma linha no topo de cada componente de `src/components/` (exceto `ui/`, que é gerado pelo shadcn) dizendo de onde ele vem, ex.: `// Figma: Style Guide › Input` ou `// Figma: Dashboard › card de resumo`; componente sem equivalente no Figma: `// Sem equivalente no Figma: estado definido no DESIGN.md (Estados que o Figma não traz)`.
+- **Tipos do front:** comentário no topo de `src/graphql/types.ts`: "Espelha `backend/schema.graphql`. Tipos escritos à mão: o graphql-codegen foi cortado por prazo (FSD 11.4)."
+- **Botões de ação** (lição da correção do Encurtador, único ponto que tirou nota em requisitos funcionais): tabela no resultado com TODO `<Button>` fora de `components/ui/` (arquivo → botão → desativa durante a ação? sim / não / não se aplica, ex.: abrir modal). Qualquer "não" em botão que dispara mutação ou consulta é corrigido neste bloco.
+- **Revisão de segurança** (FSD 10.1, 12 regras): tabela no resultado com regra → onde está no código → evidência (teste que cobre ou `grep`). Só corrigir se alguma regra não for atendida; nesse caso, parar e descrever no resultado antes de alterar.
+
+Aceite:
+- Teste de `QueryErrorState` (renderiza a mensagem; clicar em **Tentar novamente** chama `refetch` uma vez; botão desativado enquanto refaz).
+- Conferência no navegador (tabela no resultado): backend parado → as 3 telas mostram o estado de erro + toast; backend de volta → **Tentar novamente** carrega os dados; rótulos dos cartões em 1 linha em 768, 900 e 1023 px; Sandbox em `http://localhost:4000/graphql` mostra as descrições das operações.
+- `git diff --exit-code backend/schema.graphql` depois do `schema:emit`.
+
+## Bloco 2 — Ajustes visuais (lista da revisão)
+A conferência contra o Figma é feita pela revisão (o PNG do Figma fica fora do repo): as 6 páginas e os 2 modais, com textos exatos (títulos, subtítulos, labels, placeholders, botões), elementos e ordem, ícones, cores e medidas a partir de 1024 px. A revisão também lista as adições além do Figma e do enunciado (estado de tela, variação de texto decidida, funcionalidade extra); o usuário decide o que fica. Depois do Bloco 1, o usuário entrega um prompt com a lista de diferenças por tela (Esperado/Obtido/Correção) e a tabela de adições aprovada. Fazer só o que a lista pedir, em commits `fix(front)` por tela, com conferência no navegador de cada item. Se a lista vier vazia, o bloco é pulado e registrado no resultado.
+
+## Bloco 3 — README, checklist e fechamento
+Fazer:
+- **`README.md`** (substituir o esqueleto; pt-BR; seções nesta ordem):
+  1. **Financy**: o que é (2 frases), stack (back e front, versões principais do `package.json`), links para `docs/DESIGN.md` (Style Guide, tokens e componentes) e `docs/FSD.md` (especificação). Nota: "`docs/fases/`, `docs/ERROS.md`, `docs/PLANO.md` e `docs/STATUS.md` são o histórico do desenvolvimento; nomes de arquivos e constantes citados neles podem ter mudado depois. O código atual é a referência." Criar também `docs/fases/README.md` com essa frase.
+  1b. **Requisitos → código**: tabela com os 22 itens do checklist do portal (BE1–BE10, FE1–FE12) e T1–T4 (FSD 12.1): requisito → operação GraphQL → resolver/service (caminho) → teste que prova (arquivo e nome do `describe`/`it`) → tela (rota e componente). Ex.: "Deletar transação" → `deleteTransaction` → `backend/src/modules/transaction/transaction.resolver.ts` / `transaction.service.ts` → `tests/integration/...` "…" → `/transacoes`, `delete-transaction-dialog.tsx`.
+  2. **Pré-requisitos**: Node da versão do `.nvmrc`, npm.
+  3. **Como rodar** (menos de 10 comandos, FSD 12.2): backend `cp .env.example .env` → `npm ci` → `npm run db:deploy` → `npm run dev`; frontend `cp .env.example .env` → `npm ci` → `npm run dev`; endereços (back `http://localhost:4000/graphql`, front `http://localhost:5173`).
+  4. **Variáveis de ambiente**: tabela variável → obrigatória? → padrão → para que serve, dos dois `.env.example` (`JWT_SECRET` com 32+ caracteres em produção; `CORS_ORIGIN` vazio = qualquer origem).
+  5. **API (GraphQL)**: endpoint único; como abrir o Apollo Sandbox (só fora de produção); autenticação com o cabeçalho `Authorization: Bearer <token>` recebido no `login`/`register`; exemplos copiáveis de `register`, `login`, `createCategory`, `createTransaction` e `transactions` com filtro (operação + variáveis); códigos de erro (tabela do FSD 5.6, resumida); o esquema completo está em `backend/schema.graphql`.
+  6. **Testes**: como rodar (`npm test` em cada projeto); o que cobrem (back: ambiente, autenticação, isolamento entre usuários em todas as operações, categorias, transações, filtros, paginação, dashboard, limites; front: formatação, máscaras, schemas dos formulários, sessão, filtros, rotas, telas); quantidade atual de testes de cada projeto; banco SQLite temporário por teste, nunca o de desenvolvimento.
+  7. **Estrutura de pastas**: árvore curta do back e do front (FSD 3.2/3.3) com uma linha por pasta.
+  8. **Mapa Figma → Tailwind**: tabela token do Figma → variável `@theme` → classe (cores, fonte, raio), a partir do `docs/DESIGN.md`.
+  9. **Glossário e convenção de nomes**: regra "código, banco e GraphQL em inglês e camelCase (`amountCents`, `userId`, `transactions`); textos de tela e rotas em pt-BR (`/transacoes`, `/categorias`, `/perfil`)", com a tabela rota → página → componente; termos do domínio e técnicos usados no código (transação, categoria, "sem categoria", saldo, centavos, `titleKey`, isolamento por `userId`, resolver, service, skeleton, toast).
+  10. **Limitações conhecidas e decisões**: busca ignora maiúsculas só em letras ASCII (SQLite); valor > 0 e tipo INCOME/EXPENSE validados no servidor (GraphQL + Zod), sem CHECK no banco (o Prisma não gera CHECK no SQLite); tipos do front escritos à mão espelhando `backend/schema.graphql` (codegen cortado por prazo); sem Storybook (documentação visual = `docs/DESIGN.md`); itens fora do escopo (FSD 13) e onde ficariam (branch `extras`).
+  11. **Decisões além do Figma**: a tabela de adições aprovada no Bloco 2 (adição → tipo: estado de tela / texto decidido → motivo).
+- **Checklist do desafio** em `docs/fases/F10-resultado.md`: os 22 itens (BE1–BE10, FE1–FE12) e T1–T4 do FSD 12.1, cada um com onde está (arquivo/tela) e a evidência (teste ou conferência no navegador desta fase). Marcar também os critérios gerais do FSD 12.2. Qualquer item não atendido: parar e descrever no resultado.
+- **Do zero, como o avaliador** (prova do README): clonar o repo numa pasta temporária fora do projeto (`git clone` do caminho local), seguir só o README (sem `.env` existente) e registrar no resultado os comandos e a saída final de cada um (servidor no ar, `curl` no `/health`, tela de login abrindo). Apagar a pasta temporária ao final.
+
+## Registrar (gravar inteiro, regra do AGENTS.md)
+- `docs/DECISOES_TECNICAS.md`: "Banco sem CHECK (18/12, aceito pelo usuário): valor > 0 e tipo INCOME/EXPENSE são validados pelo GraphQL e pelo Zod no servidor, com testes; o Prisma não gera CHECK no SQLite e um SQL manual ficaria fora do `migrate diff`. Migrations conferidas em 18/12: uma migration (`init`), sem diferença entre migrations, schema e banco de desenvolvimento."
+- `docs/ERROS.md` `[spec]` F10: FSD e `AGENTS.md` citavam os scripts `codegen` e `seed`, cortados em 14/12 (FSD 11.4) e inexistentes; Prevenção "ao cortar um item, procurar e atualizar todas as menções no FSD e no `AGENTS.md` no mesmo commit".
+- `docs/PLANO.md` "Dívidas técnicas": remover as duas dívidas resolvidas no Bloco 1 (estado de erro e rótulos), mantendo as demais.
+- `docs/ERROS.md`: o que aparecer na fase, com Prevenção.
+
+## Fim da F10
+`docs/STATUS.md` (F9 concluída com PR #33; F10 pronta para PR **só se** a conferência no navegador e a prova do README foram feitas), `docs/fases/F10-resultado.md` com os 3 blocos, as tabelas (segurança, conferência, checklist) e a saída literal das verificações dos dois projetos. Depois do merge, a `main` é a versão enviada ao portal.
