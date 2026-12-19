@@ -6,20 +6,9 @@ import { Card } from '@/components/ui/card';
 import type { DashboardCategorySummary } from '@/graphql/types';
 import { ROUTES } from '@/lib/constants';
 import { formatItemCount, formatSignedCurrency } from '@/lib/format';
-import { cn } from '@/lib/utils';
 
-import {
-  type BalanceTone,
-  getBalanceTone,
-  getDashboardCategoriesEmptyMessage,
-} from './dashboard-helpers';
+import { getDashboardCategoriesEmptyMessage } from './dashboard-helpers';
 import { DashboardSectionHeader } from './dashboard-section-header';
-
-const BALANCE_TONE_CLASS: Record<BalanceTone, string> = {
-  positive: 'text-success',
-  negative: 'text-danger',
-  neutral: 'text-gray-500',
-};
 
 interface DashboardCategoriesSummaryProps {
   categories: DashboardCategorySummary[];
@@ -43,31 +32,22 @@ export function DashboardCategoriesSummary({
 
       {hasCategoriesWithTransactions ? (
         <ul className="divide-y divide-gray-200">
-          {categories.map((category) => {
-            const balanceTone = getBalanceTone(category.balanceCents);
+          {categories.map((category) => (
+            <li key={category.id} className="flex items-center justify-between gap-3 px-6 py-4">
+              <div className="min-w-0">
+                <CategoryTag title={category.title} color={category.color} />
+              </div>
 
-            return (
-              <li key={category.id} className="flex items-center justify-between gap-3 px-6 py-4">
-                <div className="min-w-0">
-                  <CategoryTag title={category.title} color={category.color} />
-                </div>
-
-                <div className="flex shrink-0 items-center gap-3">
-                  <span className="text-xs whitespace-nowrap text-gray-500 tabular-nums">
-                    {formatItemCount(category.transactionCount)}
-                  </span>
-                  <span
-                    className={cn(
-                      'min-w-24 text-right text-sm font-semibold whitespace-nowrap tabular-nums',
-                      BALANCE_TONE_CLASS[balanceTone],
-                    )}
-                  >
-                    {formatSignedCurrency(category.balanceCents)}
-                  </span>
-                </div>
-              </li>
-            );
-          })}
+              <div className="flex shrink-0 items-center gap-3">
+                <span className="text-xs whitespace-nowrap text-gray-500 tabular-nums">
+                  {formatItemCount(category.transactionCount)}
+                </span>
+                <span className="min-w-24 text-right text-sm font-semibold whitespace-nowrap text-gray-800 tabular-nums">
+                  {formatSignedCurrency(category.balanceCents)}
+                </span>
+              </div>
+            </li>
+          ))}
         </ul>
       ) : (
         <div className="flex flex-col items-center justify-center gap-3 px-6 py-12 text-center">
@@ -78,7 +58,7 @@ export function DashboardCategoriesSummary({
           {totalCategories <= 0 && (
             <Link
               to={ROUTES.categories}
-              className="text-brand-base hover:text-brand-dark focus-visible:ring-brand-base text-sm font-medium underline underline-offset-2 focus-visible:ring-2 focus-visible:outline-none"
+              className="text-sm font-medium text-brand-base underline underline-offset-2 hover:text-brand-dark focus-visible:ring-2 focus-visible:ring-brand-base focus-visible:outline-none"
             >
               Criar categoria
             </Link>

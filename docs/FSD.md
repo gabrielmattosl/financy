@@ -22,7 +22,7 @@ Documento autossuficiente: o agente de código implementa o sistema lendo `docs/
 
 **Transações** [E]: criar, editar, listar, excluir; tipo, descrição, data, valor, categoria; filtros de busca, tipo, categoria (inclui "Sem categoria") e período [F][N]; paginação de 10 por página [F]; confirmação antes de excluir [N].
 
-**Dashboard** [F]: saldo total, receitas e despesas do mês, 5 transações recentes, resumo por categoria com saldo (entradas − saídas) com sinal e cor [N].
+**Dashboard** [F]: saldo total, receitas e despesas do mês, 5 transações recentes, resumo por categoria com saldo (entradas − saídas) com sinal [N].
 
 ### 1.3 Fora do escopo (não implementar)
 Ver seção 13.
@@ -441,7 +441,7 @@ Aparência (cores, tipografia, componentes, estados visuais) está em `docs/DESI
 - **Vazio:** ícone + texto central cinza + botão para criar.
 - **Erro:** erro de campo logo abaixo do campo (estado Error); erro geral e sucesso em toast; quando a consulta principal falha sem dados em tela (Dashboard, Transações e Categorias), exibir estado de erro com a mensagem "Não foi possível carregar os dados." e botão "Tentar novamente" (além do toast de `INTERNAL`).
 - **Foco visível** em todo elemento interativo; formulários enviam com Enter.
-- **Formatação:** moeda `R$ 1.234,56` formatada com `Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' })` sobre o **valor absoluto** de `centavos / 100`; o sinal é prefixado à mão: `−` (U+2212) para negativo e `+` para entrada (o `Intl` gera hífen comum); data `dd/mm/aa` obtida **reordenando o texto `YYYY-MM-DD`** (nunca por `new Date`); valores com `font-variant-numeric: tabular-nums`.
+- **Formatação:** moeda `R$ 1.234,56` formatada com `Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' })` sobre o **valor absoluto** de `centavos / 100`; o sinal ASCII é prefixado à mão com espaço (`- R$ 89,50`, `+ R$ 340,25`, saldo negativo `- R$ 1.234,56`); data `dd/mm/aa` obtida **reordenando o texto `YYYY-MM-DD`** (nunca por `new Date`); valores com `font-variant-numeric: tabular-nums`.
 - **Atualização depois de mutações:** toda mutação de categoria ou transação usa `refetchQueries: 'active'` (refaz só as consultas montadas na tela atual, sem aviso de consulta inexistente) e invalida no cache do Apollo os campos afetados das outras telas (`cache.evict` + `cache.gc()` no `update`: transação descarta `transactions`, `categories` e `dashboard`; categoria descarta `transactions` e `dashboard`), para que as outras telas busquem os dados atualizados ao abrir.
 - **Transação sem categoria:** ao lado da descrição usa o ícone `tag` em cinza e a tag "Sem categoria".
 - **Responsivo (mobile-first):** estilos base = tela pequena; `md` (≥768 px) e `lg` (≥1024 px) ampliam. A partir de `lg` o resultado segue o Figma. Abaixo disso: cartões empilhados, tabela dentro de um contêiner com rolagem horizontal, cabeçalho compacto, modais com margem lateral e altura máxima com rolagem. Sem design dedicado para celular.
@@ -457,14 +457,14 @@ Título "Criar conta", subtítulo "Comece a controlar suas finanças ainda hoje"
 
 ### 8.4 Dashboard (`/` com sessão)
 - Três cartões: **Saldo total** (wallet), **Receitas do mês** (circle-arrow-up), **Despesas do mês** (circle-arrow-down). O mês é o do relógio do navegador.
-- **Transações recentes**: 5 itens com ícone da categoria, descrição, data `dd/mm/aa`, tag da categoria (ou "Sem categoria"), valor com sinal e ícone de tipo. Link "Ver todas >" (`/transacoes`) e rodapé "+ Nova transação" (abre o modal).
-- **Categorias**: título com link "Gerenciar >" (`/categorias`); linhas com tag, "N itens" e **saldo** (`+R$` verde, `−R$` vermelho, `R$ 0,00` cinza).
+- **Transações recentes**: 5 itens com ícone da categoria, descrição, data `dd/mm/aa`, tag da categoria (ou "Sem categoria"), valor com sinal em `gray-800` e ícone de tipo colorido. Link "Ver todas >" (`/transacoes`) e rodapé "+ Nova transação" (abre o modal).
+- **Categorias**: título com link "Gerenciar >" (`/categorias`); linhas com tag, "N itens" e **saldo** (`+ R$`, `- R$` ou `R$ 0,00` em `gray-800`).
 - Vazios: "Nenhuma transação ainda." (com botão "+ Nova transação"); em Categorias, "Nenhuma categoria ainda." (com link **Criar categoria** para `/categorias`) quando não há nenhuma categoria cadastrada, ou "Nenhuma categoria com transações ainda." (sem link) quando existem categorias mas nenhuma tem transação. Após criar/editar/excluir transação ou categoria, os dados são recarregados.
 
 ### 8.5 Transações (`/transacoes`)
 - Cabeçalho: título "Transações", subtítulo "Gerencie todas as transações financeiras", botão **+ Nova transação**.
 - **Filtros:** *Buscar* (ícone search, placeholder "Buscar por descrição", aplica após 400 ms sem digitar); *Tipo* (Todos, Entrada, Saída); *Categoria* (Todas, Sem categoria, cada categoria); *Período* (dois selects, mês e ano; abre no **mês atual**; o ano lista do ano atual menos 10 até o ano atual mais 1, e a opção "Todos os períodos" no select de mês limpa os dois; transações fora dessa faixa aparecem em "Todos os períodos"); botão **Limpar filtros** (volta tudo para "Todos", inclusive o período). Mudar qualquer filtro volta à página 1. Filtros e página guardados no `sessionStorage` da aba (`financy.transactionFilters`), vinculados ao usuário (ignorados se outra pessoa entrar na mesma aba) e apagados com a sessão; a URL não leva parâmetros (decisão do usuário em 16/12).
-- **Tabela:** Descrição (ícone da categoria, ou `tag` cinza se não tiver, + texto), Data, Categoria (tag ou "Sem categoria" cinza), Tipo (Entrada verde / Saída vermelha com ícone), Valor (`+`/`−`, cor), Ações (lixeira vermelha e editar).
+- **Tabela:** Descrição (ícone da categoria, ou `tag` cinza se não tiver, + texto), Data, Categoria (tag ou "Sem categoria" cinza), Tipo (Entrada verde / Saída vermelha com ícone), Valor (`+ R$` / `- R$` em `gray-800`), Ações (lixeira vermelha e editar).
 - **Rodapé:** "a a b | N resultados" (ex.: "1 a 10 | 27 resultados"; singular: "1 a 1 | 1 resultado") e paginação `‹ 1 2 3 ›` com a página ativa em verde; botões desativados nos extremos; com muitas páginas, mostrar janela com reticências. Com `total = 0` o rodapé e a paginação não aparecem (vale o estado vazio).
 - **Excluir:** abre confirmação "Excluir transação?" — "Esta ação não pode ser desfeita." — botões **Cancelar** e **Excluir**. Se a página ficar vazia, voltar à anterior. Toast "Transação excluída."
 - Vazios: sem nenhuma transação, "Nenhuma transação encontrada." + botão; com filtros ativos e sem resultado, "Nada encontrado para esses filtros." + **Limpar filtros**.

@@ -77,7 +77,7 @@ App de finanças pessoais, limpo e leve, só desktop, idioma pt-BR. Fundo cinza 
 
 ## Tipografia
 
-Inter em tudo. Valores monetários: `font-variant-numeric: tabular-nums`, formato `R$ 1.234,56`; saída com sinal `−` (U+2212), entrada com `+`. Datas `dd/mm/aa`. Tamanhos acima são estimativa (o Figma só define a família): se a conferência visual mostrar diferença, o Figma manda.
+Inter em tudo. Valores monetários: `font-variant-numeric: tabular-nums`, formato `R$ 1.234,56`; sinal ASCII e espaço antes do cifrão (`- R$ 89,50`, `+ R$ 340,25`, saldo negativo `- R$ 1.234,56`). Valores das listas do Dashboard e de Transações ficam em `gray-800`; a cor fica só no ícone de tipo. Datas `dd/mm/aa`. Tamanhos acima são estimativa (o Figma só define a família): se a conferência visual mostrar diferença, o Figma manda.
 
 ## Layout e espaçamento
 
@@ -98,7 +98,7 @@ Sem sombra nos cartões; borda `gray-200` de 1px, raio 8px. Sombra suave só em 
 - **Link**: verde, com chevron (`Ver todas >`, `Gerenciar >`).
 - **Paginação**: botões quadrados com `chevron-left/right`; página ativa em verde; _Hover_ e _Disabled_ conforme Style Guide.
 - **Tag de categoria**: pílula com fundo `light` e texto `dark` da família da categoria.
-- **Linha de categoria do Dashboard**: tag da categoria, "N itens" e saldo à direita com sinal: positivo `+R$ …` em `success`, negativo `−R$ …` em `danger`, zero `R$ 0,00` em `gray-500`.
+- **Linha de categoria do Dashboard**: tag da categoria, "N itens" e saldo à direita com sinal em `gray-800`: positivo `+ R$ …`, negativo `- R$ …`, zero `R$ 0,00`.
 - **Tag "Sem categoria"**: pílula cinza (`gray-100` de fundo, `gray-600` de texto, ícone `tag`), usada nas transações órfãs e como opção do filtro de categoria.
 - **Atalhos de sugestão de categoria**: fileira de pílulas clicáveis no topo do modal "Nova categoria" (ícone + nome, com a cor da categoria); ao clicar, preenche título, ícone e cor.
 - **Modal de confirmação de exclusão**: título, texto explicativo (para categoria: nº de transações que ficarão sem categoria e que o saldo não muda), botão "Cancelar" (secundário) e botão de excluir em vermelho; ambos seguem a regra de desativar durante a ação.

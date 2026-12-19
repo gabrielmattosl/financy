@@ -5,14 +5,8 @@ import { CategoryTag } from '@/components/category-tag';
 import { TransactionTypeBadge } from '@/components/transaction-type-badge';
 import { Button } from '@/components/ui/button';
 import { UncategorizedIcon, UncategorizedTag } from '@/components/uncategorized-tag';
-import type { Transaction, TransactionType } from '@/graphql/types';
+import type { Transaction } from '@/graphql/types';
 import { formatCivilDate, formatTransactionAmount } from '@/lib/format';
-import { cn } from '@/lib/utils';
-
-const AMOUNT_COLOR_BY_TYPE: Record<TransactionType, string> = {
-  INCOME: 'text-success',
-  EXPENSE: 'text-danger',
-};
 
 interface TransactionsTableProps {
   transactions: Transaction[];
@@ -92,12 +86,7 @@ export function TransactionsTable({
                 <td className="px-4 py-4 whitespace-nowrap">
                   <TransactionTypeBadge type={transaction.type} />
                 </td>
-                <td
-                  className={cn(
-                    'px-4 py-4 text-right text-sm font-semibold whitespace-nowrap tabular-nums',
-                    AMOUNT_COLOR_BY_TYPE[transaction.type],
-                  )}
-                >
+                <td className="px-4 py-4 text-right text-sm font-semibold whitespace-nowrap text-gray-800 tabular-nums">
                   {formatTransactionAmount(transaction.amountCents, transaction.type)}
                 </td>
                 <td className="px-6 py-4 text-right whitespace-nowrap">
@@ -110,7 +99,7 @@ export function TransactionsTable({
                       onClick={() => onDelete(transaction)}
                       aria-label={`Excluir transação ${transaction.description}`}
                     >
-                      <Trash className="text-danger size-4" aria-hidden="true" />
+                      <Trash className="size-4 text-danger" aria-hidden="true" />
                     </Button>
                     <Button
                       type="button"

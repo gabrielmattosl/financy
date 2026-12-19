@@ -87,16 +87,11 @@ export function DashboardRecentTransactions({
                       <UncategorizedTag />
                     )}
 
-                    <div
-                      className={cn(
-                        'inline-flex items-center gap-1.5 text-sm font-semibold whitespace-nowrap tabular-nums',
-                        colorClass,
-                      )}
-                    >
+                    <div className="inline-flex items-center gap-1.5 text-sm font-semibold whitespace-nowrap text-gray-800 tabular-nums">
                       <span>
                         {formatTransactionAmount(transaction.amountCents, transaction.type)}
                       </span>
-                      <Icon className="size-4 shrink-0" aria-hidden="true" />
+                      <Icon className={cn('size-4 shrink-0', colorClass)} aria-hidden="true" />
                     </div>
                   </div>
                 </li>
@@ -109,7 +104,7 @@ export function DashboardRecentTransactions({
               type="button"
               variant="ghost"
               onClick={onCreateTransaction}
-              className="text-brand-base hover:text-brand-dark h-auto px-2 py-1 text-sm font-medium hover:bg-transparent"
+              className="h-auto px-2 py-1 text-sm font-medium text-brand-base hover:bg-transparent hover:text-brand-dark"
             >
               <Plus className="size-4" aria-hidden="true" />
               Nova transação
