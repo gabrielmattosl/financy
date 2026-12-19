@@ -31,6 +31,7 @@ export const ROUTES = {
 export const MESSAGES = {
   unauthenticated: 'Sua sessão expirou. Entre novamente.',
   internal: 'Não foi possível completar a ação. Tente novamente.',
+  loadDataError: 'Não foi possível carregar os dados.',
   invalidCredentials: 'E-mail ou senha inválidos.',
   emailTaken: 'Este e-mail já está cadastrado.',
   categoryDuplicate: 'Você já tem uma categoria com esse título.',

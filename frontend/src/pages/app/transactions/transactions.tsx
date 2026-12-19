@@ -3,6 +3,7 @@ import { Plus } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
+import { QueryErrorState } from '@/components/query-error-state';
 import { TransactionDialog } from '@/components/transaction-dialog';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -48,8 +49,11 @@ export function Transactions() {
   const [editingTransaction, setEditingTransaction] = useState<Transaction | null>(null);
   const [deletingTransaction, setDeletingTransaction] = useState<Transaction | null>(null);
 
-  const { data: categoriesData, error: categoriesError } =
-    useQuery<CategoriesQueryData>(CATEGORIES_QUERY);
+  const {
+    data: categoriesData,
+    error: categoriesError,
+    refetch: refetchCategories,
+  } = useQuery<CategoriesQueryData>(CATEGORIES_QUERY);
 
   const categories = useMemo(() => categoriesData?.categories.categories ?? [], [categoriesData]);
 
@@ -67,15 +71,17 @@ export function Transactions() {
     [effectiveFilters],
   );
 
-  const { data, loading, error } = useQuery<TransactionsQueryData, TransactionsQueryVariables>(
-    TRANSACTIONS_QUERY,
-    {
-      variables: {
-        filter: filterVariable,
-        page: effectiveFilters.page,
-      },
+  const {
+    data,
+    loading,
+    error,
+    refetch: refetchTransactions,
+  } = useQuery<TransactionsQueryData, TransactionsQueryVariables>(TRANSACTIONS_QUERY, {
+    variables: {
+      filter: filterVariable,
+      page: effectiveFilters.page,
     },
-  );
+  });
 
   useEffect(() => {
     if (searchInput === filters.search) {
@@ -103,7 +109,16 @@ export function Transactions() {
   }, [error, categoriesError]);
 
   const pageData = data?.transactions;
+  const hasQueryError = !loading && !pageData && Boolean(error);
   const hasActiveFilters = hasActiveTransactionFilters(effectiveFilters);
+
+  const handleRetry = useCallback(async () => {
+    const requests: Array<Promise<unknown>> = [refetchTransactions()];
+    if (categoriesError) {
+      requests.push(refetchCategories());
+    }
+    await Promise.allSettled(requests);
+  }, [refetchTransactions, refetchCategories, categoriesError]);
 
   const handleTypeChange = useCallback((type: TransactionTypeFilter) => {
     setFilters((current) => ({ ...current, type, page: 1 }));
@@ -179,6 +194,8 @@ export function Transactions() {
         />
 
         {loading && !pageData && <TransactionsSkeleton />}
+
+        {hasQueryError && <QueryErrorState refetch={handleRetry} />}
 
         {pageData &&
           (pageData.total > 0 ? (

@@ -3,6 +3,7 @@ import { Plus } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 
+import { QueryErrorState } from '@/components/query-error-state';
 import { Button } from '@/components/ui/button';
 import { CATEGORIES_QUERY } from '@/graphql/categories';
 import type { CategoriesQueryData, Category } from '@/graphql/types';
@@ -17,7 +18,7 @@ import { CategorySummaryCards } from './category-summary-cards';
 import { DeleteCategoryDialog } from './delete-category-dialog';
 
 export function Categories() {
-  const { data, loading, error } = useQuery<CategoriesQueryData>(CATEGORIES_QUERY);
+  const { data, loading, error, refetch } = useQuery<CategoriesQueryData>(CATEGORIES_QUERY);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingCategory, setEditingCategory] = useState<Category | null>(null);
   const [deletingCategory, setDeletingCategory] = useState<Category | null>(null);
@@ -29,7 +30,12 @@ export function Categories() {
   }, [error]);
 
   const overview = data?.categories;
+  const hasQueryError = !loading && !overview && Boolean(error);
   const hasCategories = (overview?.categories.length ?? 0) > 0;
+
+  async function handleRetry() {
+    await Promise.allSettled([refetch()]);
+  }
 
   function handleOpenCreateDialog() {
     setEditingCategory(null);
@@ -66,6 +72,8 @@ export function Categories() {
         </div>
 
         {loading && !overview && <CategoriesSkeleton />}
+
+        {hasQueryError && <QueryErrorState refetch={handleRetry} />}
 
         {overview && (
           <>

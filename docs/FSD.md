@@ -362,6 +362,7 @@ Regra de texto (título e descrição da categoria), aplicada nesta ordem:
 | `NOT_FOUND` | "Registro não encontrado." |
 | `UNAUTHENTICATED` | "Sua sessão expirou. Entre novamente." |
 | `INTERNAL` / rede | "Não foi possível completar a ação. Tente novamente." |
+| Falha ao carregar dados de tela | "Não foi possível carregar os dados." |
 | Valor inválido | "Informe um valor maior que zero." |
 | Valor acima do teto | "O valor deve ser no máximo R$ 20.000.000,00." |
 | Data inválida ou fora da faixa | "Informe uma data válida." |
@@ -438,7 +439,7 @@ Aparência (cores, tipografia, componentes, estados visuais) está em `docs/DESI
 - **Botões de ação:** desativados assim que clicados, com spinner, até a ação terminar (seção 1.4).
 - **Carregando:** skeleton (cinza) nos cartões, tabela e grade; nunca tela em branco.
 - **Vazio:** ícone + texto central cinza + botão para criar.
-- **Erro:** erro de campo logo abaixo do campo (estado Error); erro geral e sucesso em toast.
+- **Erro:** erro de campo logo abaixo do campo (estado Error); erro geral e sucesso em toast; quando a consulta principal falha sem dados em tela (Dashboard, Transações e Categorias), exibir estado de erro com a mensagem "Não foi possível carregar os dados." e botão "Tentar novamente" (além do toast de `INTERNAL`).
 - **Foco visível** em todo elemento interativo; formulários enviam com Enter.
 - **Formatação:** moeda `R$ 1.234,56` formatada com `Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' })` sobre o **valor absoluto** de `centavos / 100`; o sinal é prefixado à mão: `−` (U+2212) para negativo e `+` para entrada (o `Intl` gera hífen comum); data `dd/mm/aa` obtida **reordenando o texto `YYYY-MM-DD`** (nunca por `new Date`); valores com `font-variant-numeric: tabular-nums`.
 - **Atualização depois de mutações:** toda mutação de categoria ou transação usa `refetchQueries: 'active'` (refaz só as consultas montadas na tela atual, sem aviso de consulta inexistente) e invalida no cache do Apollo os campos afetados das outras telas (`cache.evict` + `cache.gc()` no `update`: transação descarta `transactions`, `categories` e `dashboard`; categoria descarta `transactions` e `dashboard`), para que as outras telas busquem os dados atualizados ao abrir.
