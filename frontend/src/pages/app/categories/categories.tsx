@@ -51,7 +51,6 @@ export function Categories() {
 
   function handleCloseDialog() {
     setIsDialogOpen(false);
-    setEditingCategory(null);
   }
 
   return (

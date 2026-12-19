@@ -155,7 +155,6 @@ export function Transactions() {
 
   const handleCloseDialog = useCallback(() => {
     setIsDialogOpen(false);
-    setEditingTransaction(null);
   }, []);
 
   const handleTransactionDeleted = useCallback(() => {

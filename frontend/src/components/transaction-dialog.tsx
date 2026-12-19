@@ -136,7 +136,9 @@ export function TransactionDialog({
   const isSaving = isSubmitting || isCreating || isUpdating;
 
   useEffect(() => {
-    reset(open ? getDefaultValues(transaction) : getDefaultValues(null));
+    if (open) {
+      reset(getDefaultValues(transaction));
+    }
   }, [open, transaction, reset]);
 
   const selectedType = useWatch({ control, name: 'type' }) ?? DEFAULT_TRANSACTION_TYPE;

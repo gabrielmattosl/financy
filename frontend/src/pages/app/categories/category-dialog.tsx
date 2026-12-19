@@ -118,7 +118,9 @@ export function CategoryDialog({ open, category, onClose }: CategoryDialogProps)
   const isSaving = isSubmitting || isCreating || isUpdating;
 
   useEffect(() => {
-    reset(open ? getDefaultValues(category) : getDefaultValues(null));
+    if (open) {
+      reset(getDefaultValues(category));
+    }
   }, [open, category, reset]);
 
   const titleValue = useWatch({ control, name: 'title' }) ?? '';
