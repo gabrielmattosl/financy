@@ -106,3 +106,4 @@ Não invocar nenhum outro agente ou CLI de IA (claude, hermes, codex, gemini, ag
 ## Comandos
 Backend (`backend/`): `npm ci`, `npm run dev`, `npm test`, `npm run lint`, `npm run typecheck`, `npm run build`, `npm run db:migrate`, `npm run db:deploy`, `npm run schema:emit`.
 Frontend (`frontend/`): `npm ci`, `npm run dev`, `npm test`, `npm run lint`, `npm run typecheck`, `npm run build`, `npm run codegen`.
+Um comando por chamada, com a pasta definida no campo de diretório da ferramenta; nunca cd pasta && comando nem comandos encadeados com && (as permissões comparam o início do comando).
