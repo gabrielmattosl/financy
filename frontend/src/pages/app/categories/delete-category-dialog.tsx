@@ -81,7 +81,7 @@ export function DeleteCategoryDialog({ category, onClose }: DeleteCategoryDialog
 
   return (
     <AlertDialog open={category !== null} onOpenChange={handleOpenChange}>
-      <AlertDialogContent className="rounded-lg border border-gray-200 bg-white p-6 shadow-overlay ring-0 sm:max-w-auth">
+      <AlertDialogContent className="shadow-overlay data-[size=default]:sm:max-w-auth rounded-lg border border-gray-200 bg-white p-6 ring-0">
         <AlertDialogHeader>
           <AlertDialogTitle className="text-lg font-semibold text-gray-800">
             Excluir categoria?
