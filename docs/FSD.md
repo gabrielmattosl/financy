@@ -46,7 +46,7 @@ Toda ação assíncrona desativa o botão que a disparou assim que é clicado e 
 | Frontend | React 19 + Vite, sem framework [E]; React Router; Apollo Client [E: GraphQL] |
 | UI | Tailwind CSS v4 (`@tailwindcss/vite`, tokens em `@theme`), shadcn/ui (Radix), lucide-react, fonte Inter |
 | Formulários | React Hook Form + Zod; estado de sessão com Zustand |
-| Tipos do front | graphql-codegen lendo `backend/schema.graphql` (gerado por `schema:emit` e versionado; não depende do servidor ligado) |
+| Tipos do front | Tipos escritos à mão em `src/graphql/types.ts` (FSD 11.4), espelhando `backend/schema.graphql` (gerado por `schema:emit` e versionado) |
 | Qualidade | ESLint, Prettier, TypeScript estrito |
 | CI | GitHub Actions |
 
@@ -87,7 +87,7 @@ O backend valida tudo na inicialização com Zod (`safeParse`); se algo faltar o
 Implementação: `NODE_ENV` com `z.enum([...]).default('production')` e um `superRefine` consultando um mapa `{ development: 1, test: 1, production: 32 }`.
 
 ### 2.4 Scripts (cada projeto)
-Backend: `dev` (`cross-env NODE_ENV=development`), `build`, `start`, `test` (`cross-env NODE_ENV=test`), `lint`, `typecheck`, `db:migrate` (desenvolvimento), `db:deploy` (aplica migrações existentes), `db:generate`, `schema:emit` (grava `backend/schema.graphql`), `seed` (dados de demonstração opcionais, nunca obrigatórios). Frontend: `dev`, `build`, `preview`, `test`, `lint`, `typecheck`, `codegen` (lê `../backend/schema.graphql`). `cross-env` é dependência de desenvolvimento do backend (funciona também no Windows).
+Backend: `dev` (`cross-env NODE_ENV=development`), `build`, `start`, `test` (`cross-env NODE_ENV=test`), `lint`, `typecheck`, `db:migrate` (desenvolvimento), `db:deploy` (aplica migrações existentes), `db:generate`, `schema:emit` (grava `backend/schema.graphql`). Frontend: `dev`, `build`, `preview`, `test`, `lint`, `typecheck` (tipos do front escritos à mão em `src/graphql/types.ts`, FSD 11.4). `cross-env` é dependência de desenvolvimento do backend (funciona também no Windows).
 
 ### 2.5 Ambientes
 Desenvolvimento local (back na porta 4000, front na 5173). Não há ambiente de homologação nem produção; deploy não faz parte do desafio. O README ensina a executar do zero em menos de 10 comandos.
@@ -221,7 +221,7 @@ Usar **Prisma Migrate**. A migração inicial cria as três tabelas, os índices
 
 ## 5. Contrato da API (GraphQL)
 
-Endpoint único `POST /graphql` (variável `VITE_BACKEND_URL` aponta para ele). Autenticação por cabeçalho `Authorization: Bearer <token>`. Introspecção e página do Apollo ativas só fora de produção (`NODE_ENV`). O esquema é escrito por código (TypeGraphQL); o front gera tipos a partir dele (codegen).
+Endpoint único `POST /graphql` (variável `VITE_BACKEND_URL` aponta para ele). Autenticação por cabeçalho `Authorization: Bearer <token>`. Introspecção e página do Apollo ativas só fora de produção (`NODE_ENV`). O esquema é escrito por código (TypeGraphQL); tipos do front escritos à mão em `src/graphql/types.ts` (FSD 11.4).
 
 ### 5.1 Enumerações
 - `TransactionType`: `INCOME`, `EXPENSE`.
@@ -317,7 +317,7 @@ Erros GraphQL com `extensions.code`:
 | `INTERNAL` | qualquer erro inesperado; mensagem genérica, sem detalhes | |
 
 ### 5.7 Esquema exportado
-`npm run schema:emit` (backend) grava `backend/schema.graphql` com o esquema atual; o arquivo é versionado e o CI verifica que está atualizado. O `codegen` do front lê esse arquivo, então não precisa do servidor ligado.
+`npm run schema:emit` (backend) grava `backend/schema.graphql` com o esquema atual; o arquivo é versionado e o CI verifica que está atualizado. Tipos do front escritos à mão em `src/graphql/types.ts` (FSD 11.4), espelhando esse arquivo.
 
 ---
 
@@ -558,7 +558,7 @@ Função `logger` própria (sem biblioteca), uma linha JSON por evento na saída
 | **F2** Autenticação | `register`, `login`, `me`, `updateProfile`, JWT, bcrypt, contexto e guarda | testes: cadastro, e-mail duplicado, login inválido (mesma mensagem), sem token, token expirado |
 | **F3** Categorias | CRUD, `categories` (overview), saldo por categoria, título único | testes: duplicata, acesso cruzado, excluir mantém transações sem categoria |
 | **F4** Transações e Dashboard | CRUD, lista com filtros e paginação de 10, `dashboard` | testes: filtros, página fora do intervalo, sem categoria, totais, limites de valor, acesso cruzado |
-| **F5** Front base | Vite, Tailwind v4 com tokens em `@theme` (DESIGN), shadcn, Apollo + codegen, rotas, layout/cabeçalho, utilitários de formatação | build e lint ok; rotas privadas redirecionam; testes de `format.ts` |
+| **F5** Front base | Vite, Tailwind v4 com tokens em `@theme` (DESIGN), shadcn, Apollo + tipos do front escritos à mão em `src/graphql/types.ts` (FSD 11.4), rotas, layout/cabeçalho, utilitários de formatação | build e lint ok; rotas privadas redirecionam; testes de `format.ts` |
 | **F6** Entrar e Cadastro | páginas, sessão (Zustand + storage), `Lembrar-me`, logout, expiração | fluxo completo com o backend; testes do store e dos schemas |
 | **F7** Categorias (UI) | página, modal com sugestões, exclusão com confirmação | CRUD visual; estados vazio/carregando; botão desativa durante a ação |
 | **F8** Transações (UI) | página, filtros, paginação, modal, exclusão | idem; "a a b \| N resultados"; filtros combinam |
