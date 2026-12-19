@@ -20,7 +20,10 @@ export class DashboardResolver {
     return this.dashboardService;
   }
 
-  @Query(() => DashboardSummary)
+  @Query(() => DashboardSummary, {
+    description:
+      'Retorna saldo total, receitas e despesas do mês informado, 5 transações recentes e resumo por categoria. Exige sessão.',
+  })
   async dashboard(
     @Arg('month', () => Int) month: number,
     @Arg('year', () => Int) year: number,
