@@ -1,7 +1,5 @@
 import { type ApolloCache, gql } from '@apollo/client';
 
-import { CATEGORIES_QUERY } from './categories';
-
 export const TRANSACTIONS_QUERY = gql`
   query Transactions($filter: TransactionFilter, $page: Int) {
     transactions(filter: $filter, page: $page) {
@@ -26,9 +24,9 @@ export const TRANSACTIONS_QUERY = gql`
   }
 `;
 
-export const TRANSACTION_REFETCH_QUERIES = [TRANSACTIONS_QUERY, CATEGORIES_QUERY];
-
 export function evictTransactionRelatedQueries(cache: ApolloCache): void {
-  cache.evict({ fieldName: 'dashboard' });
+  cache.evict({ fieldName: 'transactions', broadcast: false });
+  cache.evict({ fieldName: 'categories', broadcast: false });
+  cache.evict({ fieldName: 'dashboard', broadcast: false });
   cache.gc();
 }

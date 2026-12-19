@@ -39,9 +39,13 @@ export const MESSAGES = {
   categoryDeleted: 'Categoria excluída.',
   transactionSaved: 'Transação salva.',
   transactionDeleted: 'Transação excluída.',
+  profileUpdated: 'Perfil atualizado.',
   createCategoryFirst: 'Crie uma categoria primeiro.',
   noTransactions: 'Nenhuma transação encontrada.',
   noFilteredTransactions: 'Nada encontrado para esses filtros.',
+  noTransactionsYet: 'Nenhuma transação ainda.',
+  noCategoriesYet: 'Nenhuma categoria ainda.',
+  noCategoriesWithTransactionsYet: 'Nenhuma categoria com transações ainda.',
   comingSoon: 'Em breve.',
 } as const;
 

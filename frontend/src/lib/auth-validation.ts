@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 const NAME_MIN_LENGTH = 2;
-const NAME_MAX_LENGTH = 80;
+export const NAME_MAX_LENGTH = 80;
 const EMAIL_MAX_LENGTH = 254;
 const PASSWORD_MIN_LENGTH = 8;
 const PASSWORD_MAX_LENGTH = 72;
@@ -87,5 +87,10 @@ export const signInSchema = z.object({
   remember: z.boolean(),
 });
 
+export const profileFormSchema = z.object({
+  name: nameSchema,
+});
+
 export type SignUpFormData = z.infer<typeof signUpSchema>;
 export type SignInFormData = z.infer<typeof signInSchema>;
+export type ProfileFormData = z.infer<typeof profileFormSchema>;

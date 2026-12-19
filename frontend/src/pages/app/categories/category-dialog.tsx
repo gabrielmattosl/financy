@@ -18,7 +18,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
 import { Textarea } from '@/components/ui/textarea';
-import { CATEGORY_REFETCH_QUERIES, evictCategoryRelatedQueries } from '@/graphql/categories';
+import { evictCategoryRelatedQueries } from '@/graphql/categories';
 import { CREATE_CATEGORY_MUTATION } from '@/graphql/create-category';
 import type {
   Category,
@@ -28,13 +28,6 @@ import type {
   UpdateCategoryMutationVariables,
 } from '@/graphql/types';
 import { UPDATE_CATEGORY_MUTATION } from '@/graphql/update-category';
-import { CATEGORY_COLORS, CATEGORY_ICONS, MESSAGES } from '@/lib/constants';
-import {
-  applyValidationFieldErrors,
-  getGraphQLErrorCode,
-  GRAPHQL_ERROR_CODES,
-  isUnauthenticatedError,
-} from '@/lib/graphql-errors';
 import {
   CATEGORY_DESCRIPTION_MAX_LENGTH,
   CATEGORY_TITLE_MAX_LENGTH,
@@ -42,7 +35,14 @@ import {
   categoryFormSchema,
   DESCRIPTION_LONG_MESSAGE,
   TITLE_LONG_MESSAGE,
-} from '@/lib/text-validation';
+} from '@/lib/category-validation';
+import { CATEGORY_COLORS, CATEGORY_ICONS, MESSAGES } from '@/lib/constants';
+import {
+  applyValidationFieldErrors,
+  getGraphQLErrorCode,
+  GRAPHQL_ERROR_CODES,
+  isUnauthenticatedError,
+} from '@/lib/graphql-errors';
 import { cn } from '@/lib/utils';
 
 import { CategoryAppearancePickers } from './category-appearance-pickers';
@@ -89,7 +89,7 @@ export function CategoryDialog({ open, category, onClose }: CategoryDialogProps)
     CreateCategoryMutationData,
     CreateCategoryMutationVariables
   >(CREATE_CATEGORY_MUTATION, {
-    refetchQueries: CATEGORY_REFETCH_QUERIES,
+    refetchQueries: 'active',
     update: evictCategoryRelatedQueries,
   });
 
@@ -97,7 +97,7 @@ export function CategoryDialog({ open, category, onClose }: CategoryDialogProps)
     UpdateCategoryMutationData,
     UpdateCategoryMutationVariables
   >(UPDATE_CATEGORY_MUTATION, {
-    refetchQueries: CATEGORY_REFETCH_QUERIES,
+    refetchQueries: 'active',
     update: evictCategoryRelatedQueries,
   });
 

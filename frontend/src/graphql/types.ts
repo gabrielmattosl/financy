@@ -63,6 +63,14 @@ export interface RegisterMutationVariables {
   input: RegisterInput;
 }
 
+export interface UpdateProfileMutationData {
+  updateProfile: Pick<User, 'id' | 'name' | 'email'>;
+}
+
+export interface UpdateProfileMutationVariables {
+  name: string;
+}
+
 export interface Category {
   id: string;
   title: string;
@@ -183,4 +191,30 @@ export interface DeleteTransactionMutationData {
 
 export interface DeleteTransactionMutationVariables {
   id: string;
+}
+
+export interface DashboardCategorySummary {
+  id: string;
+  title: string;
+  icon: CategoryIcon;
+  color: CategoryColor;
+  transactionCount: number;
+  balanceCents: number;
+}
+
+export interface DashboardSummary {
+  balanceCents: number;
+  monthIncomeCents: number;
+  monthExpenseCents: number;
+  recent: Transaction[];
+  categories: DashboardCategorySummary[];
+}
+
+export interface DashboardQueryData {
+  dashboard: DashboardSummary;
+}
+
+export interface DashboardQueryVariables {
+  month: number;
+  year: number;
 }

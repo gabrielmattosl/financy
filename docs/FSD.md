@@ -136,7 +136,7 @@ backend/
 frontend/src/
 ├─ main.tsx, app.tsx, routes.tsx, index.css
 ├─ assets/          Logo.svg
-├─ lib/             apollo.ts, env.ts, format.ts, constants.ts, utils.ts (cn)
+├─ lib/             apollo.ts, env.ts, format.ts, constants.ts, utils.ts (cn), text-validation.ts (compartilhado) e <domínio>-validation.ts (regras de formulário)
 ├─ graphql/         types.ts (tipos à mão) e um arquivo por operação (F6+)
 ├─ store/           auth.ts (Zustand)
 ├─ components/      ui/ (shadcn), header.tsx, nav-link.tsx, account-menu.tsx e componentes usados por 2+ páginas
@@ -146,7 +146,7 @@ frontend/src/
    ├─ app/          dashboard/, transactions/, categories/, profile/ (cada pasta com a página e os componentes e modais só dela)
    └─ error.tsx     error boundary da rota ("Algo deu errado. Recarregue a página.")
 ```
-Páginas só compõem componentes e chamam o Apollo; regras de formatação ficam em `lib/format.ts`. Nomes em camelCase/PascalCase consistentes (ex.: `CategoryTag`, `TransactionTypeBadge`, `StatCard`).
+Páginas só compõem componentes e chamam o Apollo; regras de formatação ficam em `lib/format.ts` e regras de formulário em `lib/<domínio>-validation.ts` (um arquivo por domínio; `lib/text-validation.ts` guarda apenas os montadores compartilhados). Nomes em camelCase/PascalCase consistentes (ex.: `CategoryTag`, `TransactionTypeBadge`, `StatCard`).
 
 ### 3.4 Fluxo de uma requisição
 Navegador → Apollo Client (`Authorization: Bearer`) → `POST /graphql` → helmet/cors/limite de corpo → `context` (JWT → `userId`) → resolver → Zod → service (filtra por `userId`) → Prisma → resposta. Erros passam por `format-error` (mascara 5xx).
@@ -376,7 +376,11 @@ Regra de texto (título e descrição da categoria), aplicada nesta ordem:
 | Categoria não escolhida na transação | "Escolha uma categoria." |
 | Lista de transações vazia (sem filtros) | "Nenhuma transação encontrada." |
 | Lista de transações vazia (com filtros) | "Nada encontrado para esses filtros." |
+| Dashboard sem transações recentes | "Nenhuma transação ainda." |
+| Dashboard sem categorias cadastradas | "Nenhuma categoria ainda." |
+| Dashboard com categorias sem transações | "Nenhuma categoria com transações ainda." |
 | Sucesso | "Transação salva.", "Transação excluída.", "Categoria salva.", "Perfil atualizado." |
+| Sem alteração no perfil | Botão desativado, sem mensagem. |
 | Título: borda | "O título deve começar e terminar com letra ou número." |
 | Título: caractere | "Use apenas letras, números, espaços, pontos e hífens." |
 | Título: longo | "O título deve ter no máximo 40 caracteres." |
@@ -437,7 +441,7 @@ Aparência (cores, tipografia, componentes, estados visuais) está em `docs/DESI
 - **Erro:** erro de campo logo abaixo do campo (estado Error); erro geral e sucesso em toast.
 - **Foco visível** em todo elemento interativo; formulários enviam com Enter.
 - **Formatação:** moeda `R$ 1.234,56` formatada com `Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' })` sobre o **valor absoluto** de `centavos / 100`; o sinal é prefixado à mão: `−` (U+2212) para negativo e `+` para entrada (o `Intl` gera hífen comum); data `dd/mm/aa` obtida **reordenando o texto `YYYY-MM-DD`** (nunca por `new Date`); valores com `font-variant-numeric: tabular-nums`.
-- **Atualização depois de mutações:** toda mutação de categoria ou transação refaz a consulta da tela atual (`refetchQueries`, ex.: `CATEGORIES_QUERY` na tela de categorias) e invalida no cache do Apollo os demais campos afetados (`cache.evict` para `transactions`, `dashboard` e/ou `categories`, seguido de `cache.gc()`), para que as outras telas busquem os dados atualizados ao abrir sem avisos de consultas inexistentes.
+- **Atualização depois de mutações:** toda mutação de categoria ou transação usa `refetchQueries: 'active'` (refaz só as consultas montadas na tela atual, sem aviso de consulta inexistente) e invalida no cache do Apollo os campos afetados das outras telas (`cache.evict` + `cache.gc()` no `update`: transação descarta `transactions`, `categories` e `dashboard`; categoria descarta `transactions` e `dashboard`), para que as outras telas busquem os dados atualizados ao abrir.
 - **Transação sem categoria:** ao lado da descrição usa o ícone `tag` em cinza e a tag "Sem categoria".
 - **Responsivo (mobile-first):** estilos base = tela pequena; `md` (≥768 px) e `lg` (≥1024 px) ampliam. A partir de `lg` o resultado segue o Figma. Abaixo disso: cartões empilhados, tabela dentro de um contêiner com rolagem horizontal, cabeçalho compacto, modais com margem lateral e altura máxima com rolagem. Sem design dedicado para celular.
 
@@ -454,7 +458,7 @@ Título "Criar conta", subtítulo "Comece a controlar suas finanças ainda hoje"
 - Três cartões: **Saldo total** (wallet), **Receitas do mês** (circle-arrow-up), **Despesas do mês** (circle-arrow-down). O mês é o do relógio do navegador.
 - **Transações recentes**: 5 itens com ícone da categoria, descrição, data `dd/mm/aa`, tag da categoria (ou "Sem categoria"), valor com sinal e ícone de tipo. Link "Ver todas >" (`/transacoes`) e rodapé "+ Nova transação" (abre o modal).
 - **Categorias**: título com link "Gerenciar >" (`/categorias`); linhas com tag, "N itens" e **saldo** (`+R$` verde, `−R$` vermelho, `R$ 0,00` cinza).
-- Vazios: "Nenhuma transação ainda." (com botão "+ Nova transação") e "Nenhuma categoria ainda." (com link para criar). Após criar/editar/excluir transação ou categoria, os dados são recarregados.
+- Vazios: "Nenhuma transação ainda." (com botão "+ Nova transação"); em Categorias, "Nenhuma categoria ainda." (com link **Criar categoria** para `/categorias`) quando não há nenhuma categoria cadastrada, ou "Nenhuma categoria com transações ainda." (sem link) quando existem categorias mas nenhuma tem transação. Após criar/editar/excluir transação ou categoria, os dados são recarregados.
 
 ### 8.5 Transações (`/transacoes`)
 - Cabeçalho: título "Transações", subtítulo "Gerencie todas as transações financeiras", botão **+ Nova transação**.

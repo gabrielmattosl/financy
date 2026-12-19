@@ -12,13 +12,13 @@ import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import { REGISTER_MUTATION } from '@/graphql/register';
 import type { RegisterMutationData, RegisterMutationVariables } from '@/graphql/types';
+import { type SignUpFormData, signUpSchema } from '@/lib/auth-validation';
 import { MESSAGES, ROUTES } from '@/lib/constants';
 import {
   applyValidationFieldErrors,
   getGraphQLErrorCode,
   GRAPHQL_ERROR_CODES,
 } from '@/lib/graphql-errors';
-import { type SignUpFormData, signUpSchema } from '@/pages/auth/auth.schemas';
 import { useAuthStore } from '@/store/auth';
 
 const SIGN_UP_FIELDS = new Set<'name' | 'email' | 'password'>(['name', 'email', 'password']);
