@@ -70,8 +70,8 @@ export function TransactionFiltersBar({
 
   return (
     <Card className="border border-gray-200 p-5 ring-0">
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-12 lg:items-end">
-        <div className="space-y-1.5 lg:col-span-3">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-24 lg:items-end">
+        <div className="space-y-1.5 lg:col-span-5">
           <Label htmlFor="transactions-search" className="text-sm font-medium text-gray-700">
             Buscar
           </Label>
@@ -92,7 +92,7 @@ export function TransactionFiltersBar({
           </div>
         </div>
 
-        <div className="space-y-1.5 lg:col-span-2">
+        <div className="space-y-1.5 lg:col-span-3">
           <Label htmlFor="transactions-type" className="text-sm font-medium text-gray-700">
             Tipo
           </Label>
@@ -111,7 +111,7 @@ export function TransactionFiltersBar({
           </Select>
         </div>
 
-        <div className="space-y-1.5 lg:col-span-2">
+        <div className="space-y-1.5 lg:col-span-4">
           <Label htmlFor="transactions-category" className="text-sm font-medium text-gray-700">
             Categoria
           </Label>
@@ -131,11 +131,11 @@ export function TransactionFiltersBar({
           </Select>
         </div>
 
-        <div className="space-y-1.5 lg:col-span-3">
+        <div className="space-y-1.5 lg:col-span-8">
           <Label htmlFor="transactions-month" className="text-sm font-medium text-gray-700">
             Período
           </Label>
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,1fr)] gap-2">
             <Select value={monthSelectValue} onValueChange={handleMonthChange}>
               <SelectTrigger id="transactions-month" aria-label="Mês" className="w-full">
                 <SelectValue />
@@ -165,7 +165,7 @@ export function TransactionFiltersBar({
           </div>
         </div>
 
-        <div className="lg:col-span-2">
+        <div className="lg:col-span-4">
           <Button
             type="button"
             variant="outline"
