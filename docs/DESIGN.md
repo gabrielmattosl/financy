@@ -45,7 +45,7 @@ spacing:
 page:
   background: '#F8F9FA'
   card: { background: '#FFFFFF', border: '1px solid #E5E7EB' }
-icons: lucide (lucide-react), traço 1.5–2px, 16–20px
+icons: lucide (lucide-react), traço 1.5–2px, 16–24px
 logo: Logo.svg (134x32, verde #1F6F43)
 ---
 
@@ -104,7 +104,7 @@ Sem sombra nos cartões; borda `gray-200` de 1px, raio 8px. Sombra suave só em 
 - **Atalhos de sugestão de categoria**: fileira de pílulas clicáveis no topo do modal "Nova categoria" (ícone + nome, com a cor da categoria); ao clicar, preenche título, ícone e cor.
 - **Modal de confirmação de exclusão**: título, texto explicativo (para categoria: nº de transações que ficarão sem categoria e que o saldo não muda), botão "Cancelar" (secundário) e botão de excluir em vermelho; ambos seguem a regra de desativar durante a ação.
 - **Tipo da transação**: _Entrada_ verde com `circle-arrow-up`; _Saída_ vermelho com `circle-arrow-down`.
-- **Card de resumo**: no Dashboard, ícone no topo (wallet, circle-arrow-up, circle-arrow-down), rótulo `gray-500`, valor grande `gray-800`. Na tela Categorias, layout horizontal: ícone à esquerda, valor grande `gray-800` em cima e rótulo em maiúsculas `gray-500` embaixo (`tag`, `arrow-up-down` e, em "Categoria mais utilizada", ícone e cor da própria categoria; sem categoria usada, `tag` cinza e "—").
+- **Card de resumo**: no Dashboard, ícone no topo (wallet, circle-arrow-up, circle-arrow-down), rótulo `gray-500`, valor grande `gray-800`. Na tela Categorias, layout horizontal: ícone de 24px à esquerda, valor grande `gray-800` em cima e rótulo em maiúsculas `gray-500` embaixo (`tag` em `gray-700`, `arrow-up-down` em `purple-base` e, em "Categoria mais utilizada", ícone e cor da própria categoria; sem categoria usada, `tag` em `gray-700` e "—").
 - **Tabela**: cabeçalho `gray-500` em caixa baixa ou 12–14px, linhas separadas por borda `gray-200`, ações à direita.
 - **Modal (Dialog)**: centralizado, título + subtítulo, botão fechar `x`, rodapé com botão "Salvar" de largura total. Alternância Despesa/Receita em controle segmentado.
 - **Seletor de ícone** (16 opções) e **seletor de cor** (7 cores): grade de botões quadrados; selecionado com borda `brand-base`. No modal de categoria (decisão do usuário em 19/12 de seguir o Figma, substituindo a decisão de 15/12): placeholder do título `"Ex. Alimentação"`, descrição em `Input` de 1 linha (48px) com dica `"Opcional"` abaixo, padrão ao criar é ícone maleta (`briefcase-business`) e cor verde (`green`), ordem dos ícones `briefcase-business, car-front, heart-pulse, piggy-bank, shopping-cart, ticket, tool-case, utensils, paw-print, house, gift, dumbbell, book-open, baggage-claim, mailbox, receipt-text` e ordem das cores `GREEN, BLUE, PURPLE, PINK, RED, ORANGE, YELLOW`.

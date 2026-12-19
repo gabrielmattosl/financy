@@ -25,7 +25,7 @@ const EMPTY_MOST_USED_LABEL = '—';
 
 function SummaryStatCard({
   icon: Icon,
-  iconClassName = 'text-gray-500',
+  iconClassName = 'text-gray-700',
   label,
   value,
   title,
@@ -34,7 +34,7 @@ function SummaryStatCard({
 }: SummaryStatCardProps) {
   return (
     <Card className={cn('flex-row items-start gap-4 border border-gray-200 p-6 ring-0', className)}>
-      <Icon className={cn('mt-1 size-5 shrink-0', iconClassName)} aria-hidden="true" />
+      <Icon className={cn('mt-1 size-6 shrink-0', iconClassName)} aria-hidden="true" />
       <div className="min-w-0 flex-1 space-y-1">
         <p
           className={cn('truncate text-2xl font-bold text-gray-800', tabular && 'tabular-nums')}
@@ -58,16 +58,23 @@ export function CategorySummaryCards({
   const MostUsedIcon = mostUsed ? CATEGORY_ICON_MAP[mostUsed.icon] : Tag;
   const mostUsedIconClassName = mostUsed
     ? CATEGORY_COLOR_MAP[mostUsed.color].base
-    : 'text-gray-500';
+    : 'text-gray-700';
 
   return (
     <section
       aria-label="Resumo de categorias"
       className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3"
     >
-      <SummaryStatCard icon={Tag} label="Total de categorias" value={totalCategories} tabular />
+      <SummaryStatCard
+        icon={Tag}
+        iconClassName="text-gray-700"
+        label="Total de categorias"
+        value={totalCategories}
+        tabular
+      />
       <SummaryStatCard
         icon={ArrowUpDown}
+        iconClassName="text-purple-base"
         label="Total de transações"
         value={totalTransactions}
         tabular

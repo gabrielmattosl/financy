@@ -17,7 +17,7 @@ export function CategoriesSkeleton() {
                 : 'flex-row items-start gap-4 border border-gray-200 p-6 ring-0'
             }
           >
-            <Skeleton className="mt-1 size-5 shrink-0 rounded-sm bg-gray-200" />
+            <Skeleton className="mt-1 size-6 shrink-0 rounded-sm bg-gray-200" />
             <div className="flex-1 space-y-2">
               <Skeleton className="h-8 w-24 bg-gray-200" />
               <Skeleton className="h-4 w-36 bg-gray-200" />
