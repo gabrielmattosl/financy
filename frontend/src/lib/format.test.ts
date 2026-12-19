@@ -12,7 +12,6 @@ import {
 } from './format';
 
 const NBSP = '\u00a0';
-const MINUS = '\u2212';
 
 describe('formatCurrency', () => {
   it.each<[number, string]>([
@@ -21,8 +20,9 @@ describe('formatCurrency', () => {
     [1, `R$${NBSP}0,01`],
     [123456, `R$${NBSP}1.234,56`],
     [2000000000, `R$${NBSP}20.000.000,00`],
-    [-500, `${MINUS}R$${NBSP}5,00`],
-    [-3000000000, `${MINUS}R$${NBSP}30.000.000,00`],
+    [-500, `- R$${NBSP}5,00`],
+    [-123456, `- R$${NBSP}1.234,56`],
+    [-3000000000, `- R$${NBSP}30.000.000,00`],
   ])('formata %i centavos como "%s"', (cents, expected) => {
     expect(formatCurrency(cents)).toBe(expected);
   });
@@ -30,11 +30,11 @@ describe('formatCurrency', () => {
 
 describe('formatSignedCurrency', () => {
   it.each<[number, string]>([
-    [100, `+R$${NBSP}1,00`],
-    [123456, `+R$${NBSP}1.234,56`],
-    [2000000000, `+R$${NBSP}20.000.000,00`],
-    [-100, `${MINUS}R$${NBSP}1,00`],
-    [-3000000000, `${MINUS}R$${NBSP}30.000.000,00`],
+    [100, `+ R$${NBSP}1,00`],
+    [123456, `+ R$${NBSP}1.234,56`],
+    [2000000000, `+ R$${NBSP}20.000.000,00`],
+    [-100, `- R$${NBSP}1,00`],
+    [-3000000000, `- R$${NBSP}30.000.000,00`],
     [0, `R$${NBSP}0,00`],
     [-0, `R$${NBSP}0,00`],
   ])('formata saldo %i centavos com sinal como "%s"', (cents, expected) => {
@@ -44,11 +44,13 @@ describe('formatSignedCurrency', () => {
 
 describe('formatTransactionAmount', () => {
   it.each<[number, TransactionFormatType, string]>([
-    [1, 'INCOME', `+R$${NBSP}0,01`],
-    [123456, 'INCOME', `+R$${NBSP}1.234,56`],
-    [2000000000, 'INCOME', `+R$${NBSP}20.000.000,00`],
-    [500, 'EXPENSE', `${MINUS}R$${NBSP}5,00`],
-    [123456, 'EXPENSE', `${MINUS}R$${NBSP}1.234,56`],
+    [1, 'INCOME', `+ R$${NBSP}0,01`],
+    [34025, 'INCOME', `+ R$${NBSP}340,25`],
+    [123456, 'INCOME', `+ R$${NBSP}1.234,56`],
+    [2000000000, 'INCOME', `+ R$${NBSP}20.000.000,00`],
+    [500, 'EXPENSE', `- R$${NBSP}5,00`],
+    [8950, 'EXPENSE', `- R$${NBSP}89,50`],
+    [123456, 'EXPENSE', `- R$${NBSP}1.234,56`],
   ])('formata %i centavos do tipo %s como "%s"', (cents, type, expected) => {
     expect(formatTransactionAmount(cents, type)).toBe(expected);
   });
