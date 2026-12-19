@@ -7,7 +7,7 @@ const LIST_ROW_KEYS = ['row-1', 'row-2', 'row-3', 'row-4', 'row-5'] as const;
 export function DashboardSkeleton() {
   return (
     <div className="space-y-6" aria-busy="true" aria-label="Carregando dashboard">
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
         {SUMMARY_CARD_KEYS.map((key) => (
           <Card key={key} className="gap-3 border border-gray-200 p-6 ring-0">
             <div className="flex items-center gap-3">

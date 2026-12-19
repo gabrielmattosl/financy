@@ -7,7 +7,7 @@ const GRID_SKELETON_COUNT = 6;
 export function CategoriesSkeleton() {
   return (
     <div className="space-y-6" aria-busy="true" aria-label="Carregando categorias">
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
         {Array.from({ length: SUMMARY_SKELETON_COUNT }, (_, index) => (
           <Card key={index} className="gap-3 border border-gray-200 p-6 ring-0">
             <Skeleton className="h-4 w-36 bg-gray-200" />

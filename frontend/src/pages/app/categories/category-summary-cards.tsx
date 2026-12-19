@@ -49,7 +49,10 @@ export function CategorySummaryCards({
   mostUsed,
 }: CategorySummaryCardsProps) {
   return (
-    <section aria-label="Resumo de categorias" className="grid grid-cols-1 gap-4 md:grid-cols-3">
+    <section
+      aria-label="Resumo de categorias"
+      className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3"
+    >
       <SummaryStatCard icon={Tag} label="Total de categorias" value={totalCategories} tabular />
       <SummaryStatCard
         icon={ArrowUpDown}
