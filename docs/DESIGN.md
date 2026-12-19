@@ -27,9 +27,10 @@ typography:
   fontFamily: Inter # @fontsource-variable/inter; pesos 400, 500, 600, 700
   title-page: { fontSize: 24px, fontWeight: '700', lineHeight: 32px } # estimado
   title-card: { fontSize: 18px, fontWeight: '600', lineHeight: 28px } # estimado
-  body-md: { fontSize: 14px, fontWeight: '400', lineHeight: 20px } # estimado
-  label: { fontSize: 14px, fontWeight: '500', lineHeight: 20px } # estimado
-  caption: { fontSize: 12px, fontWeight: '400', lineHeight: 16px } # estimado
+  body-base: { fontSize: 16px, fontWeight: '400', lineHeight: 24px }
+  body-md: { fontSize: 14px, fontWeight: '400', lineHeight: 20px }
+  label: { fontSize: 14px, fontWeight: '500', lineHeight: 20px }
+  caption: { fontSize: 12px, fontWeight: '400', lineHeight: 16px }
   value-big: { fontSize: 28px, fontWeight: '700', lineHeight: 36px } # estimado (valores dos cards)
 rounded:
   DEFAULT: 8px # cards, inputs, botões (estimado ~8px)
@@ -77,12 +78,12 @@ App de finanças pessoais, limpo e leve, só desktop, idioma pt-BR. Fundo cinza 
 
 ## Tipografia
 
-Inter em tudo. Valores monetários: `font-variant-numeric: tabular-nums`, formato `R$ 1.234,56`; sinal ASCII e espaço antes do cifrão (`- R$ 89,50`, `+ R$ 340,25`, saldo negativo `- R$ 1.234,56`). Valores das listas do Dashboard e de Transações ficam em `gray-800`; a cor fica só no ícone de tipo. Datas `dd/mm/aa`. Tamanhos acima são estimativa (o Figma só define a família): se a conferência visual mostrar diferença, o Figma manda.
+Inter em tudo. Texto principal 16px (`text-base`) em subtítulos de página e do cartão de Entrar/Cadastro, texto digitado e placeholder de inputs e selects, rótulo dos botões grandes (48px), opções Despesa/Receita e descrição da transação nas listas; tags, datas e "N itens" usam 14px (`text-sm`). Valores monetários: `font-variant-numeric: tabular-nums`, formato `R$ 1.234,56`; sinal ASCII e espaço antes do cifrão (`- R$ 89,50`, `+ R$ 340,25`, saldo negativo `- R$ 1.234,56`). Valores das listas do Dashboard e de Transações ficam em `gray-800`; a cor fica só no ícone de tipo. Datas `dd/mm/aa`.
 
 ## Layout e espaçamento
 
 - Header fixo no topo: logo à esquerda, links "Dashboard · Transações · Categorias" (ativo em `brand-base` e peso 600), avatar redondo com iniciais à direita (leva ao Perfil).
-- Conteúdo centralizado, largura máxima ~1120px (estimado), padding lateral 24px, espaçamento vertical entre blocos 24px.
+- Conteúdo centralizado, largura máxima `1280px` (`--container-content`), margem lateral `48px` no desktop (largura útil `1184px` em `1280px`; `24px` abaixo de `1024px`), `48px` entre cabeçalho e conteúdo no desktop e espaçamento vertical entre blocos `24px`.
 - Grades: dashboard com 3 cards de resumo; categorias com 3 cards de resumo e grid de cartões (3 colunas).
 - Páginas de login e cadastro: card central (448px, padding 32px, medido no Figma) sobre o fundo `gray-100`, logo acima.
 

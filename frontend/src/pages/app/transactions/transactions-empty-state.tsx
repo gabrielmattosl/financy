@@ -30,7 +30,7 @@ export function TransactionsEmptyState({
         <Button
           type="button"
           variant="outline"
-          className="h-10"
+          className="h-10 text-sm"
           disabled={isLoading}
           onClick={onClearFilters}
         >
@@ -38,7 +38,7 @@ export function TransactionsEmptyState({
           Limpar filtros
         </Button>
       ) : (
-        <Button type="button" className="h-10" onClick={onCreateClick}>
+        <Button type="button" className="h-10 text-sm" onClick={onCreateClick}>
           <Plus className="size-4" aria-hidden="true" />
           Nova transação
         </Button>

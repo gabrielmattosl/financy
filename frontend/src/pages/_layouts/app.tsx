@@ -25,7 +25,9 @@ export function AppLayout({ children }: AppLayoutProps) {
   return (
     <div className="min-h-screen bg-gray-100">
       <Header />
-      <main className="max-w-content mx-auto px-6 py-6">{children ?? <Outlet />}</main>
+      <main className="mx-auto max-w-content px-6 py-6 lg:px-12 lg:py-12">
+        {children ?? <Outlet />}
+      </main>
     </div>
   );
 }

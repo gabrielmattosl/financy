@@ -214,7 +214,7 @@ export function TransactionDialog({
         onEscapeKeyDown={preventCloseWhileSaving}
         onPointerDownOutside={preventCloseWhileSaving}
         onInteractOutside={preventCloseWhileSaving}
-        className="sm:max-w-auth shadow-overlay max-h-[calc(100vh-2rem)] overflow-y-auto rounded-lg border border-gray-200 bg-white p-6 ring-0"
+        className="max-h-[calc(100vh-2rem)] overflow-y-auto rounded-lg border border-gray-200 bg-white p-6 shadow-overlay ring-0 sm:max-w-auth"
       >
         <div className="flex items-start justify-between gap-4">
           <DialogHeader className="gap-1 text-left">
@@ -252,7 +252,7 @@ export function TransactionDialog({
               <span
                 className={cn(
                   'text-xs tabular-nums',
-                  isDescriptionAtLimit ? 'text-danger font-medium' : 'text-gray-500',
+                  isDescriptionAtLimit ? 'font-medium text-danger' : 'text-gray-500',
                 )}
               >
                 {descriptionLength}/{TRANSACTION_DESCRIPTION_MAX_LENGTH}
@@ -271,7 +271,7 @@ export function TransactionDialog({
               {...register('description')}
             />
             {descriptionErrorMessage && (
-              <p id="transaction-description-error" role="alert" className="text-danger text-xs">
+              <p id="transaction-description-error" role="alert" className="text-xs text-danger">
                 {descriptionErrorMessage}
               </p>
             )}
@@ -293,7 +293,7 @@ export function TransactionDialog({
                 {...register('date')}
               />
               {errors.date && (
-                <p id="transaction-date-error" role="alert" className="text-danger text-xs">
+                <p id="transaction-date-error" role="alert" className="text-xs text-danger">
                   {errors.date.message}
                 </p>
               )}
@@ -306,7 +306,7 @@ export function TransactionDialog({
               <div className="relative">
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-sm font-medium text-gray-700"
+                  className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-base font-medium text-gray-700"
                 >
                   R$
                 </span>
@@ -319,11 +319,11 @@ export function TransactionDialog({
                   disabled={isSaving}
                   aria-invalid={Boolean(errors.amountCents)}
                   aria-describedby={errors.amountCents ? 'transaction-amount-error' : undefined}
-                  className="pl-10 tabular-nums"
+                  className="pl-11 tabular-nums"
                 />
               </div>
               {errors.amountCents && (
-                <p id="transaction-amount-error" role="alert" className="text-danger text-xs">
+                <p id="transaction-amount-error" role="alert" className="text-xs text-danger">
                   {errors.amountCents.message}
                 </p>
               )}
@@ -360,14 +360,14 @@ export function TransactionDialog({
                 <Link
                   to={ROUTES.categories}
                   onClick={onClose}
-                  className="text-brand-base hover:text-brand-dark font-medium underline underline-offset-2"
+                  className="font-medium text-brand-base underline underline-offset-2 hover:text-brand-dark"
                 >
                   {MESSAGES.createCategoryFirst}
                 </Link>
               </p>
             )}
             {errors.categoryId && (
-              <p id="transaction-category-error" role="alert" className="text-danger text-xs">
+              <p id="transaction-category-error" role="alert" className="text-xs text-danger">
                 {errors.categoryId.message}
               </p>
             )}

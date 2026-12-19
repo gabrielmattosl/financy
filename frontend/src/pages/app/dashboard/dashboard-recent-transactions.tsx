@@ -117,7 +117,7 @@ export function DashboardRecentTransactions({
             <ReceiptText className="size-6 text-gray-500" aria-hidden="true" />
           </div>
           <p className="text-sm text-gray-500">{MESSAGES.noTransactionsYet}</p>
-          <Button type="button" className="h-10" onClick={onCreateTransaction}>
+          <Button type="button" className="h-10 text-sm" onClick={onCreateTransaction}>
             <Plus className="size-4" aria-hidden="true" />
             Nova transação
           </Button>

@@ -41,7 +41,7 @@ export function QueryErrorState({ refetch }: QueryErrorStateProps) {
       <Button
         type="button"
         variant="outline"
-        className="h-10"
+        className="h-10 text-sm"
         disabled={isRetrying}
         onClick={handleRetry}
       >

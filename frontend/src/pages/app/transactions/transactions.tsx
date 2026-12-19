@@ -175,7 +175,7 @@ export function Transactions() {
           </div>
           <Button
             type="button"
-            className="h-10 self-start sm:self-auto"
+            className="h-10 self-start text-sm sm:self-auto"
             onClick={handleOpenCreateDialog}
           >
             <Plus className="size-4" aria-hidden="true" />
