@@ -3,9 +3,9 @@
 Atualizado pelo agente ao fim de cada sessão.
 
 ## Resumo
-- Fase atual: F10 (Revisão final) — Blocos 1, 2 e 3 concluídos em `chore/revisao-final` (pronta para PR)
-- Última tarefa concluída: F10 Bloco 3 — ajuste `refactor(front)` em `category-summary-cards.tsx`, `README.md` com 11 seções (+ 1b), `docs/fases/README.md`, checklist dos 22 itens + T1–T4 + FSD 12.2, registros em `DECISOES_TECNICAS.md`/`ERROS.md`/`PLANO.md` e prova do zero em `/tmp/financy-clone` (369 testes no back, 252 no front, `prettier --check .` e `schema:emit` verdes)
-- Próxima tarefa: Abrir PR de `chore/revisao-final` para `main` (feito pelo usuário)
+- Fase atual: F10 (Revisão final) — Blocos 1, 2 e 3 concluídos em `chore/revisao-final` (ajuste de favicon + tour final feitos; pronta para PR)
+- Última tarefa concluída: F10 Ajuste do Bloco 3 — favicon SVG adicionado (`f94be2d`), console sem erros e tour final de 45 prints em `/tmp/financy-tour/` registrado em `docs/fases/F10-resultado.md` (sem correções no tour)
+- Próxima tarefa: Abrir PR de `chore/revisao-final` para `main` (feito pelo usuário) e avaliar os 2 problemas visuais pequenos anotados no tour (`Todos os p` no select de mês e coluna `AÇÕES` fora da dobra horizontal da tabela em `768px`)
 
 ## Tarefas
 | Tarefa | Branch | PR | Estado | Observações |
@@ -37,4 +37,4 @@ Atualizado pelo agente ao fim de cada sessão.
 | F9 Brief (dashboard e perfil) | `docs/f9-brief` | #32 | concluída | Brief dos 2 blocos da F9 em `docs/fases/F9-brief.md` |
 | F9 Dashboard e Perfil | `feat/front-dashboard-perfil` | #33 | concluída | Blocos 1 (Dashboard) e 2 (Perfil) concluídos e conferidos no `navegador-teste` com isolamento entre contas; 238 testes no front e 369 no back verdes |
 | F10 Brief (revisão final) | `docs/f10-brief` | #34 | concluída | Brief dos 3 blocos da F10 em `docs/fases/F10-brief.md` |
-| F10 Revisão final | `chore/revisao-final` | — | pronta para PR | Blocos 1, 2 e 3 concluídos; conferência no `navegador-teste` e prova do zero (`/tmp/financy-clone`) feitas; 252 testes no front e 369 no back verdes; `schema:emit` e `prettier --check .` verdes |
+| F10 Revisão final | `chore/revisao-final` | — | pronta para PR | Blocos 1, 2 e 3 + ajuste do favicon (`f94be2d`) e tour final (45 prints em `/tmp/financy-tour/`, console sem erros); 252 testes no front e 369 no back verdes |

@@ -2826,3 +2826,506 @@ npm notice run 'prettier' --check .
 Checking formatting...
 .env.env.example.prettierignore.prettierrccomponents.jsoneslint.config.mjsindex.htmlpackage-lock.jsonpackage.jsonsrc/app.tsxsrc/assets/Logo.svgsrc/components/account-menu.tsxsrc/components/auth-checking-skeleton.tsxsrc/components/category-icon.tsxsrc/components/category-tag.tsxsrc/components/form-field.tsxsrc/components/header.tsxsrc/components/nav-link.test.tsxsrc/components/nav-link.tsxsrc/components/or-divider.tsxsrc/components/password-field.tsxsrc/components/query-error-state.test.tsxsrc/components/query-error-state.tsxsrc/components/transaction-dialog.test.tsxsrc/components/transaction-dialog.tsxsrc/components/transaction-type-badge.tsxsrc/components/transaction-type-toggle.tsxsrc/components/ui/alert-dialog.tsxsrc/components/ui/alert.tsxsrc/components/ui/avatar.tsxsrc/components/ui/button.tsxsrc/components/ui/card.tsxsrc/components/ui/checkbox.tsxsrc/components/ui/dialog.tsxsrc/components/ui/dropdown-menu.tsxsrc/components/ui/input.tsxsrc/components/ui/label.tsxsrc/components/ui/select.tsxsrc/components/ui/separator.tsxsrc/components/ui/skeleton.tsxsrc/components/ui/sonner.tsxsrc/components/ui/spinner.tsxsrc/components/uncategorized-tag.tsxsrc/graphql/categories.tssrc/graphql/create-category.tssrc/graphql/create-transaction.tssrc/graphql/dashboard.tssrc/graphql/delete-category.tssrc/graphql/delete-transaction.tssrc/graphql/login.tssrc/graphql/me.tssrc/graphql/register.tssrc/graphql/transactions.tssrc/graphql/types.tssrc/graphql/update-category.tssrc/graphql/update-profile.tssrc/graphql/update-transaction.tssrc/index.csssrc/lib/amount-input.test.tssrc/lib/amount-input.tssrc/lib/apollo.test.tssrc/lib/apollo.tssrc/lib/auth-validation.test.tssrc/lib/auth-validation.tssrc/lib/category-validation.test.tssrc/lib/category-validation.tssrc/lib/constants.tssrc/lib/dates.test.tssrc/lib/dates.tssrc/lib/env.tssrc/lib/format.test.tssrc/lib/format.tssrc/lib/graphql-errors.tssrc/lib/pagination.test.tssrc/lib/pagination.tssrc/lib/session-sync.test.tssrc/lib/session-sync.tssrc/lib/session.test.tssrc/lib/session.tssrc/lib/text-validation.tssrc/lib/transaction-filters.test.tssrc/lib/transaction-filters.tssrc/lib/transaction-validation.test.tssrc/lib/transaction-validation.tssrc/lib/use-sign-out.tssrc/lib/utils.test.tssrc/lib/utils.tssrc/main.tsxsrc/pages/_layouts/app.tsxsrc/pages/_layouts/auth.tsxsrc/pages/404.tsxsrc/pages/app/categories/categories-empty-state.tsxsrc/pages/app/categories/categories-skeleton.tsxsrc/pages/app/categories/categories.tsxsrc/pages/app/categories/category-appearance-pickers.tsxsrc/pages/app/categories/category-card.tsxsrc/pages/app/categories/category-dialog.test.tsxsrc/pages/app/categories/category-dialog.tsxsrc/pages/app/categories/category-summary-cards.tsxsrc/pages/app/categories/delete-category-dialog.test.tsxsrc/pages/app/categories/delete-category-dialog.tsxsrc/pages/app/categories/delete-category-message.test.tssrc/pages/app/categories/delete-category-message.tssrc/pages/app/dashboard/dashboard-categories-summary.tsxsrc/pages/app/dashboard/dashboard-helpers.test.tssrc/pages/app/dashboard/dashboard-helpers.tssrc/pages/app/dashboard/dashboard-recent-transactions.tsxsrc/pages/app/dashboard/dashboard-section-header.tsxsrc/pages/app/dashboard/dashboard-skeleton.tsxsrc/pages/app/dashboard/dashboard-summary-cards.tsxsrc/pages/app/dashboard/dashboard.tsxsrc/pages/app/profile/profile-header.tsxsrc/pages/app/profile/profile-helpers.test.tssrc/pages/app/profile/profile-helpers.tssrc/pages/app/profile/profile.test.tsxsrc/pages/app/profile/profile.tsxsrc/pages/app/transactions/delete-transaction-dialog.test.tsxsrc/pages/app/transactions/delete-transaction-dialog.tsxsrc/pages/app/transactions/transaction-filters-bar.tsxsrc/pages/app/transactions/transactions-empty-state.tsxsrc/pages/app/transactions/transactions-pagination.tsxsrc/pages/app/transactions/transactions-skeleton.tsxsrc/pages/app/transactions/transactions-table.tsxsrc/pages/app/transactions/transactions.tsxsrc/pages/auth/sign-in.tsxsrc/pages/auth/sign-up.tsxsrc/pages/error.tsxsrc/routes.test.tsxsrc/routes.tsxsrc/store/auth.test.tssrc/store/auth.tssrc/test-setup.tstsconfig.app.jsontsconfig.app.tsbuildinfotsconfig.jsontsconfig.node.jsontsconfig.node.tsbuildinfovite.config.tsvitest.config.tsAll matched files use Prettier code style!
 ```
+
+## Ajuste do Bloco 3
+
+### Favicon (`fix(front)`, commit `f94be2d`)
+- Criado `frontend/public/favicon.svg` contendo apenas os 4 primeiros `<path>` de `frontend/src/assets/Logo.svg` (símbolo verde do Financy, sem o texto `"financy"`), com `width="32" height="32" viewBox="0 0 33 32"`.
+- Acrescentado `<link rel="icon" type="image/svg+xml" href="/favicon.svg" />` em `frontend/index.html`.
+- Conferido visualmente em `http://localhost:5173/favicon.svg` que o ícone exibe apenas o símbolo verde duplo do Financy.
+
+### Console do navegador (antes / depois)
+- **Antes (prova do zero do Bloco 3):** `GET http://localhost:5173/favicon.ico [404]` (1 `[error]` no console) e ícone genérico na aba.
+- **Depois (pós-commit `f94be2d` no `navegador-teste`, `isolatedContext=tour-final`):**
+  - Rede: `reqid=131 GET http://localhost:5173/favicon.svg [200]`; nenhuma requisição para `/favicon.ico`.
+  - DOM: `{"href":"/favicon.svg","type":"image/svg+xml"}`.
+  - Console na carga inicial (`list_console_messages`):
+```text
+## Console messages
+Showing 1-3 of 3 (Page 1 of 1).
+msgid=1 [debug] [vite] connecting... (1 args)
+msgid=2 [debug] [vite] connected. (1 args)
+msgid=3 [info] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold (2 args)
+```
+  - Console ao final do tour completo (`types: ["error"]`, `includePreservedMessages: true`):
+```text
+## Console messages
+<no console messages found>
+```
+  - Console completo preservado ao final do tour (`includePreservedMessages: true`):
+```text
+## Console messages
+Showing 1-11 of 11 (Page 1 of 1).
+msgid=8 [debug] [vite] connecting... (1 args)
+msgid=9 [debug] [vite] connected. (1 args)
+msgid=10 [info] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold (2 args)
+msgid=11 [debug] [vite] connecting... (1 args)
+msgid=12 [debug] [vite] connected. (1 args)
+msgid=13 [info] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold (2 args)
+msgid=14 [debug] [vite] connecting... (1 args)
+msgid=15 [debug] [vite] connected. (1 args)
+msgid=16 [info] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold (2 args)
+msgid=17 [log] Download the Apollo DevTools for a better development experience: %s https://chrome.google.com/webstore/detail/apollo-client-developer-t/jdkknkkbebbapilgoeccciglkfbmbnfm (2 args)
+msgid=18 [issue] No label associated with a form field (count: 2)
+```
+
+### Saída literal das verificações — Ajuste do Bloco 3
+
+#### Frontend — `lint`
+```text
+npm notice run financy-frontend@0.0.0 lint
+npm notice run eslint .
+```
+
+#### Frontend — `typecheck`
+```text
+npm notice run financy-frontend@0.0.0 typecheck
+npm notice run tsc -p tsconfig.app.json --noEmit && tsc -p tsconfig.node.json --noEmit
+```
+
+#### Frontend — `test`
+```text
+npm notice run financy-frontend@0.0.0 test
+npm notice run vitest run
+
+ RUN  v5.1.2 /home/gabezin/projetos/financy/frontend
+
+
+ Test Files 0 passed (24)
+      Tests 0 passed (0)
+   Start at 17:46:46
+   Duration 907ms
+
+ ❯ src/pages/app/transactions/delete-transaction-dialog.test.tsx [queued]
+
+ Test Files 0 passed (24)
+      Tests 0 passed (0)
+   Start at 17:46:46
+   Duration 1.11s
+
+ ❯ src/components/nav-link.test.tsx [queued]
+ ❯ src/components/query-error-state.test.tsx [queued]
+ ❯ src/components/transaction-dialog.test.tsx [queued]
+ ❯ src/lib/transaction-filters.test.ts 0/21
+ ❯ src/lib/transaction-validation.test.ts [queued]
+ ❯ src/pages/app/categories/category-dialog.test.tsx [queued]
+ ❯ src/pages/app/categories/delete-category-dialog.test.tsx [queued]
+ ❯ src/pages/app/profile/profile.test.tsx [queued]
+ ❯ src/pages/app/transactions/delete-transaction-dialog.test.tsx [queued]
+ ❯ src/routes.test.tsx [queued]
+ ❯ src/store/auth.test.ts [queued]
+
+ Test Files 0 passed (24)
+      Tests 0 passed (21)
+   Start at 17:46:46
+   Duration 1.31s
+ ✓ src/lib/transaction-filters.test.ts (21 tests) 26ms
+ ✓ src/store/auth.test.ts (13 tests) 18ms
+ ✓ src/lib/transaction-validation.test.ts (20 tests) 21ms
+
+ ❯ src/components/nav-link.test.tsx 0/2
+ ❯ src/components/query-error-state.test.tsx [queued]
+ ❯ src/components/transaction-dialog.test.tsx [queued]
+ ❯ src/lib/transaction-filters.test.ts 21/21
+ ❯ src/lib/transaction-validation.test.ts 20/20
+ ❯ src/pages/app/categories/category-dialog.test.tsx [queued]
+ ❯ src/pages/app/categories/delete-category-dialog.test.tsx [queued]
+ ❯ src/pages/app/profile/profile.test.tsx [queued]
+ ❯ src/pages/app/transactions/delete-transaction-dialog.test.tsx [queued]
+ ❯ src/routes.test.tsx [queued]
+ ❯ src/store/auth.test.ts 13/13
+
+ Test Files 3 passed (24)
+      Tests 54 passed (56)
+   Start at 17:46:46
+   Duration 1.41s
+
+ ❯ src/components/nav-link.test.tsx 1/2
+ ❯ src/components/query-error-state.test.tsx [queued]
+ ❯ src/components/transaction-dialog.test.tsx [queued]
+ ❯ src/lib/transaction-filters.test.ts 21/21
+ ❯ src/lib/transaction-validation.test.ts 20/20
+ ❯ src/pages/app/categories/category-dialog.test.tsx [queued]
+ ❯ src/pages/app/categories/delete-category-dialog.test.tsx [queued]
+ ❯ src/pages/app/profile/profile.test.tsx [queued]
+ ❯ src/pages/app/transactions/delete-transaction-dialog.test.tsx [queued]
+ ❯ src/routes.test.tsx [queued]
+ ❯ src/store/auth.test.ts 13/13
+
+ Test Files 3 passed (24)
+      Tests 55 passed (56)
+   Start at 17:46:46
+   Duration 1.61s
+ ✓ src/components/nav-link.test.tsx (2 tests) 209ms
+
+ ❯ src/components/nav-link.test.tsx 2/2
+ ❯ src/components/query-error-state.test.tsx 0/3
+ ❯ src/components/transaction-dialog.test.tsx [queued]
+ ❯ src/lib/transaction-filters.test.ts 21/21
+ ❯ src/lib/transaction-validation.test.ts 20/20
+ ❯ src/pages/app/categories/category-dialog.test.tsx [queued]
+ ❯ src/pages/app/categories/delete-category-dialog.test.tsx [queued]
+ ❯ src/pages/app/profile/profile.test.tsx [queued]
+ ❯ src/pages/app/transactions/delete-transaction-dialog.test.tsx [queued]
+ ❯ src/routes.test.tsx [queued]
+ ❯ src/store/auth.test.ts 13/13
+
+ Test Files 4 passed (24)
+      Tests 56 passed (59)
+   Start at 17:46:46
+   Duration 1.81s
+
+ ❯ src/components/nav-link.test.tsx 2/2
+ ❯ src/components/query-error-state.test.tsx 0/3
+ ❯ src/components/transaction-dialog.test.tsx [queued]
+ ❯ src/lib/transaction-filters.test.ts 21/21
+ ❯ src/lib/transaction-validation.test.ts 20/20
+ ❯ src/pages/app/categories/category-dialog.test.tsx [queued]
+ ❯ src/pages/app/categories/delete-category-dialog.test.tsx [queued]
+ ❯ src/pages/app/profile/profile.test.tsx [queued]
+ ❯ src/pages/app/transactions/delete-transaction-dialog.test.tsx [queued]
+ ❯ src/routes.test.tsx [queued]
+ ❯ src/store/auth.test.ts 13/13
+
+ Test Files 4 passed (24)
+      Tests 56 passed (59)
+   Start at 17:46:46
+   Duration 1.91s
+ ✓ src/components/query-error-state.test.tsx (3 tests) 215ms
+
+
+ ❯ src/components/nav-link.test.tsx 2/2
+ ❯ src/components/query-error-state.test.tsx 3/3
+ ❯ src/components/transaction-dialog.test.tsx [queued]
+ ❯ src/lib/transaction-validation.test.ts 20/20
+ ❯ src/pages/app/categories/category-dialog.test.tsx [queued]
+ ❯ src/pages/app/categories/delete-category-dialog.test.tsx [queued]
+ ❯ src/pages/app/profile/profile.test.tsx [queued]
+ ❯ src/pages/app/transactions/delete-transaction-dialog.test.tsx 0/2
+ ❯ src/routes.test.tsx [queued]
+
+ Test Files 5 passed (24)
+      Tests 59 passed (61)
+   Start at 17:46:46
+   Duration 2.31s
+
+
+
+ ❯ src/components/nav-link.test.tsx 2/2
+ ❯ src/components/query-error-state.test.tsx 3/3
+ ❯ src/components/transaction-dialog.test.tsx [queued]
+ ❯ src/pages/app/categories/category-dialog.test.tsx 0/2
+ ❯ src/pages/app/categories/delete-category-dialog.test.tsx 0/2
+ ❯ src/pages/app/profile/profile.test.tsx [queued]
+ ❯ src/pages/app/transactions/delete-transaction-dialog.test.tsx 0/2
+ ❯ src/routes.test.tsx [queued]
+
+ Test Files 5 passed (24)
+      Tests 59 passed (65)
+   Start at 17:46:46
+   Duration 2.52s
+ ✓ src/lib/utils.test.ts (5 tests) 15ms
+
+
+ ❯ src/components/transaction-dialog.test.tsx 0/2
+ ❯ src/lib/category-validation.test.ts [queued]
+ ❯ src/lib/session.test.ts [queued]
+ ❯ src/pages/app/categories/category-dialog.test.tsx 0/2
+ ❯ src/pages/app/categories/delete-category-dialog.test.tsx 0/2
+ ❯ src/pages/app/profile/profile.test.tsx [queued]
+ ❯ src/pages/app/transactions/delete-transaction-dialog.test.tsx 0/2
+ ❯ src/routes.test.tsx [queued]
+
+ Test Files 6 passed (24)
+      Tests 64 passed (72)
+   Start at 17:46:46
+   Duration 2.62s
+ ✓ src/pages/app/transactions/delete-transaction-dialog.test.tsx (2 tests) 299ms
+
+ ❯ src/components/transaction-dialog.test.tsx 0/2
+ ❯ src/lib/category-validation.test.ts [queued]
+ ❯ src/lib/session.test.ts [queued]
+ ❯ src/pages/app/categories/category-dialog.test.tsx 0/2
+ ❯ src/pages/app/categories/delete-category-dialog.test.tsx 1/2
+ ❯ src/pages/app/profile/profile.test.tsx [queued]
+ ❯ src/pages/app/transactions/delete-transaction-dialog.test.tsx 2/2
+ ❯ src/routes.test.tsx [queued]
+
+ Test Files 7 passed (24)
+      Tests 67 passed (72)
+   Start at 17:46:46
+   Duration 2.72s
+ ✓ src/pages/app/categories/delete-category-dialog.test.tsx (2 tests) 311ms
+
+ ❯ src/components/transaction-dialog.test.tsx 0/2
+ ❯ src/lib/category-validation.test.ts [queued]
+ ❯ src/lib/format.test.ts [queued]
+ ❯ src/lib/session.test.ts [queued]
+ ❯ src/pages/app/categories/category-dialog.test.tsx 0/2
+ ❯ src/pages/app/categories/delete-category-dialog.test.tsx 2/2
+ ❯ src/pages/app/profile/profile.test.tsx [queued]
+ ❯ src/routes.test.tsx [queued]
+
+ Test Files 8 passed (24)
+      Tests 68 passed (72)
+   Start at 17:46:46
+   Duration 2.92s
+ ✓ src/lib/session.test.ts (6 tests) 23ms
+ ✓ src/lib/format.test.ts (43 tests) 21ms
+
+ ❯ src/components/transaction-dialog.test.tsx 0/2
+ ❯ src/lib/category-validation.test.ts 0/27
+ ❯ src/lib/format.test.ts 43/43
+ ❯ src/lib/session.test.ts 6/6
+ ❯ src/pages/app/categories/category-dialog.test.tsx 0/2
+ ❯ src/pages/app/categories/delete-category-dialog.test.tsx 2/2
+ ❯ src/pages/app/profile/profile.test.tsx 0/7
+ ❯ src/routes.test.tsx 0/13
+
+ Test Files 10 passed (24)
+      Tests 117 passed (168)
+   Start at 17:46:46
+   Duration 3.02s
+ ✓ src/pages/app/categories/category-dialog.test.tsx (2 tests) 523ms
+   ✓ CategoryDialog (2)
+     ✓ não fecha com Esc nem com clique fora enquanto salva 349ms
+ ✓ src/lib/category-validation.test.ts (27 tests) 25ms
+
+ ❯ src/components/transaction-dialog.test.tsx 1/2
+ ❯ src/lib/category-validation.test.ts 27/27
+ ❯ src/lib/format.test.ts 43/43
+ ❯ src/lib/session.test.ts 6/6
+ ❯ src/pages/app/categories/category-dialog.test.tsx 2/2
+ ❯ src/pages/app/categories/delete-category-dialog.test.tsx 2/2
+ ❯ src/pages/app/profile/profile.test.tsx 0/7
+ ❯ src/routes.test.tsx 0/13
+
+ Test Files 12 passed (24)
+      Tests 147 passed (168)
+   Start at 17:46:46
+   Duration 3.12s
+ ✓ src/components/transaction-dialog.test.tsx (2 tests) 605ms
+   ✓ TransactionDialog (2)
+     ✓ não fecha com Esc nem com clique fora enquanto salva 371ms
+
+ ❯ src/lib/category-validation.test.ts 27/27
+ ❯ src/lib/format.test.ts 43/43
+ ❯ src/lib/pagination.test.ts [queued]
+ ❯ src/lib/session.test.ts 6/6
+ ❯ src/pages/app/categories/category-dialog.test.tsx 2/2
+ ❯ src/pages/app/profile/profile.test.tsx 0/7
+ ❯ src/routes.test.tsx 0/13
+
+ Test Files 13 passed (24)
+      Tests 148 passed (168)
+   Start at 17:46:46
+   Duration 3.22s
+ ✓ src/lib/pagination.test.ts (11 tests) 11ms
+
+ ❯ src/lib/category-validation.test.ts 27/27
+ ❯ src/lib/format.test.ts 43/43
+ ❯ src/lib/session.test.ts 6/6
+ ❯ src/pages/app/categories/category-dialog.test.tsx 2/2
+ ❯ src/pages/app/profile/profile.test.tsx 1/7
+ ❯ src/routes.test.tsx 3/13
+
+ Test Files 14 passed (24)
+      Tests 163 passed (179)
+   Start at 17:46:46
+   Duration 3.42s
+
+ ❯ src/lib/category-validation.test.ts 27/27
+ ❯ src/lib/format.test.ts 43/43
+ ❯ src/lib/session.test.ts 6/6
+ ❯ src/pages/app/categories/category-dialog.test.tsx 2/2
+ ❯ src/pages/app/profile/profile.test.tsx 3/7
+ ❯ src/routes.test.tsx 6/13
+
+ Test Files 14 passed (24)
+      Tests 168 passed (179)
+   Start at 17:46:46
+   Duration 3.52s
+
+ ❯ src/lib/category-validation.test.ts 27/27
+ ❯ src/lib/format.test.ts 43/43
+ ❯ src/lib/session.test.ts 6/6
+ ❯ src/pages/app/categories/category-dialog.test.tsx 2/2
+ ❯ src/pages/app/profile/profile.test.tsx 4/7
+ ❯ src/routes.test.tsx 6/13
+
+ Test Files 14 passed (24)
+      Tests 169 passed (179)
+   Start at 17:46:46
+   Duration 3.62s
+ ✓ src/pages/app/profile/profile.test.tsx (7 tests) 749ms
+   ✓ Profile — Sair da conta (1)
+     ✓ limpa a sessão, dispensa toasts e leva ao login ao clicar em "Sair da conta" 310ms
+
+ ❯ src/lib/category-validation.test.ts 27/27
+ ❯ src/lib/format.test.ts 43/43
+ ❯ src/lib/session.test.ts 6/6
+ ❯ src/pages/app/categories/category-dialog.test.tsx 2/2
+ ❯ src/routes.test.tsx 10/13
+
+ Test Files 15 passed (24)
+      Tests 176 passed (179)
+   Start at 17:46:46
+   Duration 3.82s
+ ✓ src/routes.test.tsx (13 tests) 888ms
+ ✓ src/lib/dates.test.ts (15 tests) 11ms
+
+ ❯ src/lib/auth-validation.test.ts [queued]
+ ❯ src/lib/category-validation.test.ts 27/27
+ ❯ src/lib/session-sync.test.ts [queued]
+
+ Test Files 17 passed (24)
+      Tests 194 passed (194)
+   Start at 17:46:46
+   Duration 3.92s
+ ✓ src/lib/auth-validation.test.ts (21 tests) 15ms
+
+
+ ❯ src/lib/session-sync.test.ts 1/4
+
+ Test Files 18 passed (24)
+      Tests 216 passed (219)
+   Start at 17:46:46
+   Duration 4.02s
+ ✓ src/lib/session-sync.test.ts (4 tests) 6ms
+ ✓ src/pages/app/categories/delete-category-message.test.ts (3 tests) 3ms
+ ✓ src/pages/app/profile/profile-helpers.test.ts (6 tests) 5ms
+ ✓ src/lib/amount-input.test.ts (19 tests) 7ms
+
+ ❯ src/lib/apollo.test.ts [queued]
+ ❯ src/pages/app/dashboard/dashboard-helpers.test.ts 0/3
+
+ Test Files 22 passed (24)
+      Tests 247 passed (250)
+   Start at 17:46:46
+   Duration 4.22s
+ ✓ src/pages/app/dashboard/dashboard-helpers.test.ts (3 tests) 4ms
+
+ ❯ src/lib/apollo.test.ts 0/2
+
+ Test Files 23 passed (24)
+      Tests 250 passed (252)
+   Start at 17:46:46
+   Duration 4.42s
+ ✓ src/lib/apollo.test.ts (2 tests) 6ms
+
+ Test Files  24 passed (24)
+      Tests  252 passed (252)
+   Start at  17:46:46
+   Duration  4.51s (environment 58%, import 28%, tests 10%, transform 3%)
+
+Environment  jsdom was created 24 times · 22.56s total, 58% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+```
+
+#### Frontend — `build`
+```text
+npm notice run financy-frontend@0.0.0 build
+npm notice run vite build
+vite v8.4.3 building client environment for production...
+transforming (67) node_modules/react-router/dist/production/lib/server-runtime/s
+transforming (576) node_modules/rxjs/dist/esm5/internal/operators/distinct.js
+transforming (783) node_modules/lucide-react/dist/esm/icons/rows-3.mjs
+transforming (1434) node_modules/lucide-react/dist/esm/icons/folder-input.mjs
+transforming (1435) node_modules/lucide-react/dist/esm/icons/folder-closed.mjs
+transforming (1436) node_modules/lucide-react/dist/esm/icons/funnel.mjs
+transforming (1437) node_modules/lucide-react/dist/esm/icons/chevrons-down-up-of
+transforming (1438) node_modules/lucide-react/dist/esm/icons/droplet.mjs
+transforming (1439) node_modules/lucide-react/dist/esm/icons/folder-code.mjs
+✓ 3150 modules transformed.
+rendering chunks (1)...
+computing gzip size...
+dist/index.html                                              0.46 kB │ gzip:   0.29 kB
+dist/assets/Logo-DqlRxsVm.svg                                6.19 kB │ gzip:   2.33 kB
+dist/assets/inter-vietnamese-wght-normal-DhWuCktV.woff2     10.30 kB
+dist/assets/inter-greek-ext-wght-normal-B3KD7d9_.woff2      11.33 kB
+dist/assets/inter-cyrillic-wght-normal-2agz58b6.woff2       18.78 kB
+dist/assets/inter-greek-wght-normal-Cya7PFu9.woff2          18.90 kB
+dist/assets/inter-cyrillic-ext-wght-normal-msQlbvh4.woff2   25.98 kB
+dist/assets/inter-latin-wght-normal-B-_oQOMI.woff2          48.36 kB
+dist/assets/inter-latin-ext-wght-normal-D1UEuuI2.woff2      85.16 kB
+dist/assets/index-DRFpmb3r.css                              61.50 kB │ gzip:  11.38 kB
+dist/assets/index-Dq1kw5UR.js                              940.18 kB │ gzip: 284.27 kB
+
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 936ms
+```
+(`ls -la frontend/dist/` confirmou `favicon.svg` copiado com 2171 bytes.)
+
+#### Frontend — `npx prettier --check .` (de dentro de `frontend/`)
+```text
+npm notice run financy-frontend@0.0.0 npx
+npm notice run 'prettier' --check .
+Checking formatting...
+.env.env.example.prettierignore.prettierrccomponents.jsoneslint.config.mjsindex.htmlpackage-lock.jsonpackage.jsonpublic/favicon.svgsrc/app.tsxsrc/assets/Logo.svgsrc/components/account-menu.tsxsrc/components/auth-checking-skeleton.tsxsrc/components/category-icon.tsxsrc/components/category-tag.tsxsrc/components/form-field.tsxsrc/components/header.tsxsrc/components/nav-link.test.tsxsrc/components/nav-link.tsxsrc/components/or-divider.tsxsrc/components/password-field.tsxsrc/components/query-error-state.test.tsxsrc/components/query-error-state.tsxsrc/components/transaction-dialog.test.tsxsrc/components/transaction-dialog.tsxsrc/components/transaction-type-badge.tsxsrc/components/transaction-type-toggle.tsxsrc/components/ui/alert-dialog.tsxsrc/components/ui/alert.tsxsrc/components/ui/avatar.tsxsrc/components/ui/button.tsxsrc/components/ui/card.tsxsrc/components/ui/checkbox.tsxsrc/components/ui/dialog.tsxsrc/components/ui/dropdown-menu.tsxsrc/components/ui/input.tsxsrc/components/ui/label.tsxsrc/components/ui/select.tsxsrc/components/ui/separator.tsxsrc/components/ui/skeleton.tsxsrc/components/ui/sonner.tsxsrc/components/ui/spinner.tsxsrc/components/uncategorized-tag.tsxsrc/graphql/categories.tssrc/graphql/create-category.tssrc/graphql/create-transaction.tssrc/graphql/dashboard.tssrc/graphql/delete-category.tssrc/graphql/delete-transaction.tssrc/graphql/login.tssrc/graphql/me.tssrc/graphql/register.tssrc/graphql/transactions.tssrc/graphql/types.tssrc/graphql/update-category.tssrc/graphql/update-profile.tssrc/graphql/update-transaction.tssrc/index.csssrc/lib/amount-input.test.tssrc/lib/amount-input.tssrc/lib/apollo.test.tssrc/lib/apollo.tssrc/lib/auth-validation.test.tssrc/lib/auth-validation.tssrc/lib/category-validation.test.tssrc/lib/category-validation.tssrc/lib/constants.tssrc/lib/dates.test.tssrc/lib/dates.tssrc/lib/env.tssrc/lib/format.test.tssrc/lib/format.tssrc/lib/graphql-errors.tssrc/lib/pagination.test.tssrc/lib/pagination.tssrc/lib/session-sync.test.tssrc/lib/session-sync.tssrc/lib/session.test.tssrc/lib/session.tssrc/lib/text-validation.tssrc/lib/transaction-filters.test.tssrc/lib/transaction-filters.tssrc/lib/transaction-validation.test.tssrc/lib/transaction-validation.tssrc/lib/use-sign-out.tssrc/lib/utils.test.tssrc/lib/utils.tssrc/main.tsxsrc/pages/_layouts/app.tsxsrc/pages/_layouts/auth.tsxsrc/pages/404.tsxsrc/pages/app/categories/categories-empty-state.tsxsrc/pages/app/categories/categories-skeleton.tsxsrc/pages/app/categories/categories.tsxsrc/pages/app/categories/category-appearance-pickers.tsxsrc/pages/app/categories/category-card.tsxsrc/pages/app/categories/category-dialog.test.tsxsrc/pages/app/categories/category-dialog.tsxsrc/pages/app/categories/category-summary-cards.tsxsrc/pages/app/categories/delete-category-dialog.test.tsxsrc/pages/app/categories/delete-category-dialog.tsxsrc/pages/app/categories/delete-category-message.test.tssrc/pages/app/categories/delete-category-message.tssrc/pages/app/dashboard/dashboard-categories-summary.tsxsrc/pages/app/dashboard/dashboard-helpers.test.tssrc/pages/app/dashboard/dashboard-helpers.tssrc/pages/app/dashboard/dashboard-recent-transactions.tsxsrc/pages/app/dashboard/dashboard-section-header.tsxsrc/pages/app/dashboard/dashboard-skeleton.tsxsrc/pages/app/dashboard/dashboard-summary-cards.tsxsrc/pages/app/dashboard/dashboard.tsxsrc/pages/app/profile/profile-header.tsxsrc/pages/app/profile/profile-helpers.test.tssrc/pages/app/profile/profile-helpers.tssrc/pages/app/profile/profile.test.tsxsrc/pages/app/profile/profile.tsxsrc/pages/app/transactions/delete-transaction-dialog.test.tsxsrc/pages/app/transactions/delete-transaction-dialog.tsxsrc/pages/app/transactions/transaction-filters-bar.tsxsrc/pages/app/transactions/transactions-empty-state.tsxsrc/pages/app/transactions/transactions-pagination.tsxsrc/pages/app/transactions/transactions-skeleton.tsxsrc/pages/app/transactions/transactions-table.tsxsrc/pages/app/transactions/transactions.tsxsrc/pages/auth/sign-in.tsxsrc/pages/auth/sign-up.tsxsrc/pages/error.tsxsrc/routes.test.tsxsrc/routes.tsxsrc/store/auth.test.tssrc/store/auth.tssrc/test-setup.tstsconfig.app.jsontsconfig.app.tsbuildinfotsconfig.jsontsconfig.node.jsontsconfig.node.tsbuildinfovite.config.tsvitest.config.tsAll matched files use Prettier code style!
+```
+
+## Tour final
+
+Executado no `navegador-teste` (`isolatedContext=tour-final`, conta nova `tour@financy.dev`, senha `TourFinancy123`, dados criados pela própria interface), com prints salvos fora do repositório em `/tmp/financy-tour/`. Nenhuma correção foi feita durante o tour.
+
+| Passo | Print | O que se vê | Status |
+|---|---|---|---|
+| Entrar — vazio | `01-login-vazio.png` | Logo no topo (48 px), card `Fazer login` com campos vazios, olho fechado, `Lembrar-me`, `Recuperar senha`, botão `Entrar` e `Criar conta` | OK |
+| Entrar — erro de campo | `02-login-erro-campo.png` | E-mail `invalido` e senha vazia com borda vermelha e mensagens `"Informe um e-mail válido."` e `"Campo obrigatório."` | OK |
+| Entrar — credenciais erradas | `03-login-erro-credenciais.png` | Alerta vermelho `"E-mail ou senha inválidos."` acima do formulário | OK |
+| Entrar — mostrar/ocultar senha | `04-login-senha-visivel.png` | Senha `Errada123` em texto aberto com ícone de olho aberto; ao clicar de novo, voltou a ocultar (`type="password"`) | OK |
+| Entrar — Recuperar senha | `05-login-recuperar-senha.png` | Toast `"Em breve."` no canto inferior direito | OK |
+| Entrar — Lembrar-me marcado | `06-login-lembrar-me.png` | Checkbox `Lembrar-me` marcado em verde | OK |
+| Cadastro — vazio | `07-cadastro-vazio.png` | Card `Criar conta` com campos vazios, dica `"A senha deve ter no mínimo 8 caracteres"`, `Cadastrar` e `Fazer login` | OK |
+| Cadastro — erros de campo | `08-cadastro-erros-campo.png` | Os 3 campos com borda vermelha e `"Campo obrigatório."`; barra de rolagem vertical aparece em 800 px de altura | OK (detalhe menor) |
+| Dashboard vazio | `09-dashboard-vazio.png` | Cabeçalho com `MT`, cartões em `R$ 0,00`, `"Nenhuma transação ainda."` + `Nova transação`, `"Nenhuma categoria ainda."` + `Criar categoria` | OK |
+| Categorias vazio | `10-categorias-vazio.png` | Resumo `0`, `0`, `—` (ícone tag cinza) e `"Nenhuma categoria ainda."` + `Nova categoria` | OK |
+| Modal Nova categoria — vazio | `11-categoria-modal-vazio.png` | Padrão maleta + cor Verde, contadores `0/40` e `0/120`, campo Descrição de 1 linha com `"Opcional"` abaixo | OK |
+| Modal Nova categoria — erros | `12-categoria-modal-erros.png` | Título vazio com borda vermelha e `"Campo obrigatório."` | OK |
+| Modal Nova categoria — preenchido/limite | `13-categoria-modal-preenchido-limite.png` | Contadores `38/40` e `115/120`, ícone `Talheres` e cor `Laranja` selecionados | OK |
+| Categoria — título duplicado | `14-categoria-titulo-duplicado.png` | Título `alimentacao` com borda vermelha e `"Você já tem uma categoria com esse título."` | OK |
+| Categorias — 5 na grade | `15-categorias-5-grade.png` | Grade 4 colunas no desktop (4 na primeira linha, 1 na segunda), resumo `5` categorias e toast `"Categoria salva."` | OK |
+| Modal Editar categoria | `16-categoria-modal-editar.png` | Modal `Editar categoria` pré-preenchido com `Lazer`, `Cinema, viagens e passeios` (`26/120`), ícone `Ingresso` e cor `Roxo` | OK |
+| Modal Nova transação — erros | `17-transacao-modal-erros.png` | 3 alertas: `"Campo obrigatório."`, `"Informe um valor maior que zero."` e `"Escolha uma categoria."` | OK |
+| Modal Nova transação — Despesa/máscara | `18-transacao-modal-despesa-mascara.png` | `Despesa` ativa, `Almoço no restaurante` (`21/100`), `18/12/2026`, `R$ 125,50`, `Alimentação` | OK |
+| Modal Nova transação — Receita | `19-transacao-modal-receita.png` | `Receita` ativa, `Salário mensal` (`14/100`), `05/12/2026`, `R$ 5.000,00`, `Salário` | OK |
+| Transações — lista e paginação | `20-transacoes-lista-paginacao.png` | 11 resultados de Dez/2026, tabela alinhada, valores em `gray-800` com sinal ASCII + espaço, `1 a 10 \| 11 resultados` e paginação `1` `2` | OK |
+| Dropdown Tipo aberto | `21-transacoes-dropdown-tipo.png` | Opções `Todos`, `Entrada`, `Saída` | OK |
+| Dropdown Categoria aberto | `22-transacoes-dropdown-categoria.png` | Opções `Todas`, `Sem categoria` e as 5 categorias | OK |
+| Dropdown Mês aberto | `23-transacoes-dropdown-mes.png` | Opção `Todos os períodos` + `Janeiro` a `Dezembro` | OK |
+| Dropdown Ano aberto | `24-transacoes-dropdown-ano.png` | Anos `2027` a `2016` | OK |
+| Transações — busca | `25-transacoes-busca.png` | Busca `Supermercado` filtra para `Supermercado semanal` (`1 a 1 \| 1 resultado`) | OK |
+| Transações — filtros sem resultado | `26-transacoes-filtros-sem-resultado.png` | Busca `zzzzinexistente` exibe `"Nada encontrado para esses filtros."` + `Limpar filtros` | OK |
+| Transações — Limpar filtros | `27-transacoes-limpar-filtros.png` | Retorna as 12 transações (`1 a 10 \| 12 resultados`), botão `Limpar filtros` desativado; select Mês corta `"Todos os períodos"` como `"Todos os p"` sem reticências | Problema |
+| Transações — página 2 | `28-transacoes-pagina-2.png` | Exibe `Salário mensal` e `Freelance projeto` (`11 a 12 \| 12 resultados`); select Mês mantém corte `"Todos os p"` | Problema (mesmo corte de `27`) |
+| Modal Editar transação | `29-transacao-modal-editar.png` | Modal pré-preenchido com `Almoço no restaurante`, `18/12/2026`, `R$ 125,50`, `Alimentação` | OK (ver nota abaixo) |
+| Modal Excluir transação | `30-transacao-modal-excluir.png` | Modal `"Excluir transação?"`, `"Esta ação não pode ser desfeita."`, `Cancelar` e `Excluir` | OK |
+| Dashboard com dados | `31-dashboard-com-dados.png` | `R$ 4.732,85`, `R$ 5.000,00`, `R$ 1.467,15`; 5 transações recentes e 5 categorias com totais corretos | OK |
+| Categorias — cartões de resumo | `32-categorias-cartoes-resumo.png` | `5` categorias, `11` transações e `Alimentação` com ícone `Talheres` laranja | OK |
+| Modal Excluir categoria com transações | `33-categoria-modal-excluir-com-transacoes.png` | Aviso sobre as 2 transações de `"Lazer"` que ficarão sem categoria sem alterar o saldo | OK |
+| Transações — "Sem categoria" | `34-transacoes-sem-categoria.png` | `Show ao vivo` e `Ingresso cinema` exibem tag cinza `Sem categoria`; select Mês corta `"Todos os p"` | Problema (mesmo corte de `27`) |
+| Menu da conta / avatar | `35-menu-conta-avatar.png` | Avatar `MT` no cabeçalho é `<Link to="/perfil">` direto (sem dropdown), conforme FSD 8.3; select Mês corta `"Todos os p"` | OK (sem dropdown por spec) / Problema de `27` |
+| Perfil — sem mudança | `36-perfil-sem-mudanca.png` | Avatar `MT`, `Maria Tour`, `tour@financy.dev`, e-mail desabilitado, `Salvar alterações` desativado e `Sair da conta` | OK |
+| Perfil — editar nome + toast | `37-perfil-editar-nome-toast.png` | Nome atualizado para `Maria Clara Tour`, toast `"Perfil atualizado."` e botão desativado novamente | OK |
+| Sair → login | `38-sair-login.png` | Sessão encerrada e retorno à tela de login (`/`) | OK |
+| `/transacoes` sem sessão → login | `39-transacoes-sem-sessao-login.png` | Redirecionamento automático de `/transacoes` para login (`/`) | OK |
+| `/qualquer` → 404 | `40-rota-inexistente-404.png` | Card `"Página não encontrada"` com botão `Ir para o login` | OK |
+| `768x900` — Entrar | `41-768x900-entrar.png` | Layout limpo, sem overflow (`scrollWidth: 768`) | OK |
+| `768x900` — Dashboard | `42-768x900-dashboard.png` | 2 primeiros cartões lado a lado e `DESPESAS DO MÊS` em largura total abaixo; rótulos em 1 linha, sem overflow (`scrollWidth: 753`) | OK |
+| `768x900` — Transações | `43-768x900-transacoes.png` | Sem overflow de página (`scrollWidth: 753`), mas a tabela exige rolagem horizontal interna e corta `VALOR` na borda e oculta a coluna `AÇÕES` | Problema |
+| `768x900` — Categorias | `44-768x900-categorias.png` | Resumo 2 + 1 (largura total) e grade 2x2 de categorias, sem overflow (`scrollWidth: 768`) | OK |
+| `768x900` — Modal aberto | `45-768x900-modal-aberto.png` | Modal `Nova categoria` centralizado e íntegro em `768x900` | OK |
+
+Notas do tour (nenhuma correção realizada):
+- **Corte no select de mês (`27`, `28`, `34`, `35`):** quando `"Todos os períodos"` está selecionado, o gatilho de largura fixa corta o texto como `"Todos os p"` sem reticências.
+- **Tabela em `768x900` (`43`):** embora a página não gere scroll horizontal (`scrollWidth: 753 <= 768`), o cabeçalho `VALOR` fica cortado na borda direita e a coluna `AÇÕES` fica escondida fora da dobra horizontal do container `overflow-x-auto`.
+- **Menu da conta (`35`):** conforme `docs/FSD.md` 8.3 e `frontend/src/components/account-menu.tsx`, o avatar `MT` leva diretamente para `/perfil` (não existe dropdown no desktop).
+- **Flash ao fechar `Editar transação` (`29`):** em um snapshot capturado imediatamente após clicar `Salvar`, o título e os campos do modal resetaram para `"Nova transação"` / vazios enquanto a animação de fechamento ainda acontecia.
+- **Observação de automação no passo `13`:** ao preencher `Descrição` com 115 caracteres via CDP `fill`, o contador permaneceu momentaneamente estagnado até um evento real de teclado (`press_key`), quando atualizou imediatamente para `116/120` (com `Backspace`, `115/120`). Não se confirmou como bug de aplicação.
+- **Console:** zero erros (`types: ["error"]` vazio) e 1 issue de acessibilidade não-erro: `[issue] No label associated with a form field (count: 2)`.
+- **Servidores:** ambos encerrados ao final do tour (`task-47` e `task-48` cancelados).
