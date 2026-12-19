@@ -16,6 +16,7 @@ interface SummaryStatCardProps {
   value: string | number;
   title?: string;
   tabular?: boolean;
+  className?: string;
 }
 
 const EMPTY_MOST_USED_LABEL = '—';
@@ -26,9 +27,10 @@ function SummaryStatCard({
   value,
   title,
   tabular = false,
+  className,
 }: SummaryStatCardProps) {
   return (
-    <Card className="gap-3 border border-gray-200 p-6 ring-0">
+    <Card className={cn('gap-3 border border-gray-200 p-6 ring-0', className)}>
       <div className="flex items-center gap-3">
         <Icon className="size-5 shrink-0 text-gray-500" aria-hidden="true" />
         <span className="text-xs font-medium tracking-wide text-gray-500 uppercase">{label}</span>
@@ -65,6 +67,7 @@ export function CategorySummaryCards({
         label="Categoria mais utilizada"
         value={mostUsed ? mostUsed.title : EMPTY_MOST_USED_LABEL}
         title={mostUsed?.title}
+        className="md:col-span-2 lg:col-span-1"
       />
     </section>
   );

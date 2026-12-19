@@ -15,11 +15,18 @@ interface DashboardStatCardProps {
   iconClassName: string;
   label: string;
   value: string;
+  className?: string;
 }
 
-function DashboardStatCard({ icon: Icon, iconClassName, label, value }: DashboardStatCardProps) {
+function DashboardStatCard({
+  icon: Icon,
+  iconClassName,
+  label,
+  value,
+  className,
+}: DashboardStatCardProps) {
   return (
-    <Card className="gap-3 border border-gray-200 p-6 ring-0">
+    <Card className={cn('gap-3 border border-gray-200 p-6 ring-0', className)}>
       <div className="flex items-center gap-3">
         <Icon className={cn('size-5 shrink-0', iconClassName)} aria-hidden="true" />
         <span className="text-xs font-medium tracking-wide text-gray-500 uppercase">{label}</span>
@@ -58,6 +65,7 @@ export function DashboardSummaryCards({
         iconClassName="text-danger"
         label="Despesas do mês"
         value={formatCurrency(monthExpenseCents)}
+        className="md:col-span-2 lg:col-span-1"
       />
     </section>
   );
