@@ -29,7 +29,7 @@ export function UncategorizedIcon({ className }: UncategorizedIconProps) {
   return (
     <div
       className={cn(
-        'flex size-10 shrink-0 items-center justify-center rounded-full bg-gray-100',
+        'flex size-10 shrink-0 items-center justify-center rounded-lg bg-gray-100',
         className,
       )}
     >

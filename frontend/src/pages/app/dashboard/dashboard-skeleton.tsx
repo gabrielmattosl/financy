@@ -29,7 +29,7 @@ export function DashboardSkeleton() {
             {LIST_ROW_KEYS.map((key) => (
               <div key={key} className="flex items-center justify-between gap-4 px-6 py-4">
                 <div className="flex items-center gap-3">
-                  <Skeleton className="size-10 rounded-full bg-gray-200" />
+                  <Skeleton className="size-10 rounded-lg bg-gray-200" />
                   <div className="space-y-1.5">
                     <Skeleton className="h-4 w-40 bg-gray-200" />
                     <Skeleton className="h-3 w-16 bg-gray-200" />

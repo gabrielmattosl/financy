@@ -20,7 +20,7 @@ export function CategoriesSkeleton() {
         {Array.from({ length: GRID_SKELETON_COUNT }, (_, index) => (
           <Card key={index} className="gap-4 border border-gray-200 p-6 ring-0">
             <div className="flex items-start justify-between">
-              <Skeleton className="size-10 rounded-full bg-gray-200" />
+              <Skeleton className="size-10 rounded-lg bg-gray-200" />
               <div className="flex gap-2">
                 <Skeleton className="size-8 rounded-lg bg-gray-200" />
                 <Skeleton className="size-8 rounded-lg bg-gray-200" />

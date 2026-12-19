@@ -16,7 +16,7 @@ export function CategoryIcon({ icon, color, className }: CategoryIconProps) {
   return (
     <div
       className={cn(
-        'flex size-10 shrink-0 items-center justify-center rounded-full',
+        'flex size-10 shrink-0 items-center justify-center rounded-lg',
         colorClasses.light,
         className,
       )}

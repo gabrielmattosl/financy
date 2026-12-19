@@ -89,7 +89,7 @@ Inter em tudo. Texto principal 16px (`text-base`) em subtítulos de página e do
 
 ## Elevação e forma
 
-Sem sombra nos cartões; borda `gray-200` de 1px, raio 8px. Sombra suave só em modal e dropdown (`0 8px 24px rgba(0,0,0,0.08)`) com overlay escuro 50%. Tag, avatar e ícone redondo usam raio total.
+Sem sombra nos cartões; borda `gray-200` de 1px, raio 8px. Sombra suave só em modal e dropdown (`0 8px 24px rgba(0,0,0,0.08)`) com overlay escuro 50% (sem desfoque). Tag e avatar usam raio total; ícone de categoria usa quadrado com raio 8px.
 
 ## Componentes
 

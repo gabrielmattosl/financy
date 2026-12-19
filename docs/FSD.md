@@ -472,7 +472,7 @@ Título "Criar conta", subtítulo "Comece a controlar suas finanças ainda hoje"
 ### 8.6 Categorias (`/categorias`)
 - Título "Categorias", subtítulo "Organize suas transações por categorias", botão **+ Nova categoria**.
 - Três cartões: **Total de categorias** (ícone `tag`), **Total de transações** (`arrow-up-down`), **Categoria mais utilizada** (`piggy-bank`; nome, ou "—" se não houver). Ícones estimados; o Figma manda.
-- Grade de cartões (3 colunas no desktop): ícone da categoria em círculo (fundo `light`, ícone `base`), título, descrição, tag, "N itens", ações lixeira e editar. Esses cartões **não** mostram valor em reais.
+- Grade de cartões (3 colunas no desktop): ícone da categoria em quadrado arredondado (fundo `light`, ícone `base`), título, descrição, tag, "N itens", ações lixeira e editar. Esses cartões **não** mostram valor em reais.
 - **Excluir:** ao clicar na lixeira, o botão **daquela linha** desativa e abre a confirmação; ele é reativado ao cancelar ou ao concluir. Texto com N > 1: *"Excluir categoria?" — "A categoria "{título}" será removida. As {N} transações dela ficarão sem categoria e não serão apagadas, então o saldo não muda. Para recategorizá-las, edite uma a uma."*; com N = 1: *"A categoria "{título}" será removida. A 1 transação dela ficará sem categoria e não será apagada, então o saldo não muda. Para recategorizá-la, edite-a."*; com N = 0: *"A categoria "{título}" será removida."* Botões **Cancelar** e **Excluir categoria** (vermelho); ambos desativados enquanto exclui, exceto Cancelar antes de confirmar. Toast "Categoria excluída."
 - Vazio: "Nenhuma categoria ainda." + botão **+ Nova categoria**.
 
