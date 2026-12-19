@@ -65,13 +65,7 @@ export function CategorySummaryCards({
       aria-label="Resumo de categorias"
       className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3"
     >
-      <SummaryStatCard
-        icon={Tag}
-        iconClassName="text-gray-700"
-        label="Total de categorias"
-        value={totalCategories}
-        tabular
-      />
+      <SummaryStatCard icon={Tag} label="Total de categorias" value={totalCategories} tabular />
       <SummaryStatCard
         icon={ArrowUpDown}
         iconClassName="text-purple-base"
