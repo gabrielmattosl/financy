@@ -23,16 +23,19 @@ const NAV_ITEMS = [
 export function Header() {
   return (
     <header className="sticky top-0 z-10 border-b border-gray-200 bg-white">
-      <div className="max-w-content mx-auto flex h-16 items-center justify-between px-6 lg:px-12">
+      <div className="max-w-content mx-auto grid h-16 grid-cols-[1fr_auto_1fr] items-center px-6 lg:px-12">
         <Link
           to={ROUTES.home}
           aria-label="Financy"
-          className="focus-visible:ring-brand-base rounded-md focus-visible:ring-2 focus-visible:outline-none"
+          className="focus-visible:ring-brand-base justify-self-start rounded-md focus-visible:ring-2 focus-visible:outline-none"
         >
           <img src={logo} alt="Financy" className="h-8 w-auto" />
         </Link>
 
-        <nav aria-label="Principal" className="hidden items-center gap-6 md:flex">
+        <nav
+          aria-label="Principal"
+          className="hidden items-center gap-4 justify-self-center md:flex"
+        >
           {NAV_ITEMS.map((item) => (
             <NavLink key={item.to} to={item.to}>
               {item.label}
@@ -40,7 +43,7 @@ export function Header() {
           ))}
         </nav>
 
-        <div className="flex items-center gap-3">
+        <div className="col-start-3 flex items-center gap-3 justify-self-end">
           <div className="md:hidden">
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
