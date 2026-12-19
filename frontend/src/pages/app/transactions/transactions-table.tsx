@@ -25,23 +25,23 @@ export function TransactionsTable({
     <div className="overflow-x-auto">
       <table className="w-full min-w-176 border-collapse text-left">
         <thead>
-          <tr className="border-b border-gray-200 text-xs font-medium tracking-wider text-gray-500 uppercase">
-            <th scope="col" className="px-6 py-4">
+          <tr className="border-b border-gray-200 text-xs tracking-wider text-gray-500 uppercase">
+            <th scope="col" className="px-6 py-4 font-normal">
               Descrição
             </th>
-            <th scope="col" className="px-4 py-4">
+            <th scope="col" className="px-4 py-4 text-center font-normal">
               Data
             </th>
-            <th scope="col" className="px-4 py-4">
+            <th scope="col" className="px-4 py-4 text-center font-normal">
               Categoria
             </th>
-            <th scope="col" className="px-4 py-4">
+            <th scope="col" className="px-4 py-4 text-center font-normal">
               Tipo
             </th>
-            <th scope="col" className="px-4 py-4 text-right">
+            <th scope="col" className="px-4 py-4 text-right font-normal">
               Valor
             </th>
-            <th scope="col" className="px-6 py-4 text-right">
+            <th scope="col" className="px-6 py-4 text-right font-normal">
               Ações
             </th>
           </tr>
@@ -65,15 +65,15 @@ export function TransactionsTable({
                     ) : (
                       <UncategorizedIcon />
                     )}
-                    <span className="text-sm font-medium text-gray-800">
+                    <span className="text-base font-medium text-gray-800">
                       {transaction.description}
                     </span>
                   </div>
                 </td>
-                <td className="px-4 py-4 text-sm whitespace-nowrap text-gray-500 tabular-nums">
+                <td className="px-4 py-4 text-center text-sm whitespace-nowrap text-gray-500 tabular-nums">
                   {formatCivilDate(transaction.date)}
                 </td>
-                <td className="px-4 py-4 whitespace-nowrap">
+                <td className="px-4 py-4 text-center whitespace-nowrap">
                   {transaction.category ? (
                     <CategoryTag
                       title={transaction.category.title}
@@ -83,7 +83,7 @@ export function TransactionsTable({
                     <UncategorizedTag />
                   )}
                 </td>
-                <td className="px-4 py-4 whitespace-nowrap">
+                <td className="px-4 py-4 text-center whitespace-nowrap">
                   <TransactionTypeBadge type={transaction.type} />
                 </td>
                 <td className="px-4 py-4 text-right text-sm font-semibold whitespace-nowrap text-gray-800 tabular-nums">

@@ -262,7 +262,7 @@ export function TransactionDialog({
               id="transaction-description"
               type="text"
               maxLength={TRANSACTION_DESCRIPTION_MAX_LENGTH}
-              placeholder="Ex.: Almoço no restaurante"
+              placeholder="Ex. Almoço no restaurante"
               disabled={isSaving}
               aria-invalid={Boolean(descriptionErrorMessage)}
               aria-describedby={

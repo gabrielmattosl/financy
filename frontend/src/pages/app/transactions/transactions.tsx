@@ -171,7 +171,7 @@ export function Transactions() {
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h1 className="text-2xl font-bold text-gray-800">Transações</h1>
-            <p className="text-sm text-gray-500">Gerencie todas as transações financeiras</p>
+            <p className="text-base text-gray-500">Gerencie todas as suas transações financeiras</p>
           </div>
           <Button
             type="button"
