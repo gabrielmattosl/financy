@@ -188,6 +188,7 @@ export function Transactions() {
           searchInput={searchInput}
           categories={categories}
           hasActiveFilters={hasActiveFilters}
+          isLoading={loading}
           onSearchInputChange={setSearchInput}
           onTypeChange={handleTypeChange}
           onCategoryChange={handleCategoryChange}
@@ -213,12 +214,14 @@ export function Transactions() {
                 pageSize={pageData.pageSize}
                 total={pageData.total}
                 totalPages={pageData.totalPages}
+                isLoading={loading}
                 onPageChange={handlePageChange}
               />
             </Card>
           ) : (
             <TransactionsEmptyState
               hasActiveFilters={hasActiveFilters}
+              isLoading={loading}
               onCreateClick={handleOpenCreateDialog}
               onClearFilters={handleClearFilters}
             />

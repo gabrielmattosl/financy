@@ -29,6 +29,7 @@ interface TransactionFiltersBarProps {
   searchInput: string;
   categories: Pick<Category, 'id' | 'title'>[];
   hasActiveFilters: boolean;
+  isLoading?: boolean;
   onSearchInputChange: (search: string) => void;
   onTypeChange: (type: TransactionTypeFilter) => void;
   onCategoryChange: (category: TransactionCategoryFilter) => void;
@@ -41,6 +42,7 @@ export function TransactionFiltersBar({
   searchInput,
   categories,
   hasActiveFilters,
+  isLoading = false,
   onSearchInputChange,
   onTypeChange,
   onCategoryChange,
@@ -168,7 +170,7 @@ export function TransactionFiltersBar({
             type="button"
             variant="outline"
             className="h-12 w-full"
-            disabled={!hasActiveFilters}
+            disabled={!hasActiveFilters || isLoading}
             onClick={onClearFilters}
           >
             Limpar filtros
