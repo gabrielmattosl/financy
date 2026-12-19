@@ -42,7 +42,7 @@ function buildPasswordSchema(requireMinLength: boolean): z.ZodString {
   });
 }
 
-export const nameSchema = z
+const nameSchema = z
   .string()
   .transform((val) => val.trim())
   .superRefine((val, ctx) => {
@@ -87,5 +87,10 @@ export const signInSchema = z.object({
   remember: z.boolean(),
 });
 
+export const profileFormSchema = z.object({
+  name: nameSchema,
+});
+
 export type SignUpFormData = z.infer<typeof signUpSchema>;
 export type SignInFormData = z.infer<typeof signInSchema>;
+export type ProfileFormData = z.infer<typeof profileFormSchema>;

@@ -12,7 +12,7 @@ import { Separator } from '@/components/ui/separator';
 import { Spinner } from '@/components/ui/spinner';
 import type { UpdateProfileMutationData, UpdateProfileMutationVariables } from '@/graphql/types';
 import { UPDATE_PROFILE_MUTATION } from '@/graphql/update-profile';
-import { NAME_MAX_LENGTH } from '@/lib/auth-validation';
+import { NAME_MAX_LENGTH, type ProfileFormData, profileFormSchema } from '@/lib/auth-validation';
 import { MESSAGES } from '@/lib/constants';
 import {
   applyValidationFieldErrors,
@@ -24,7 +24,7 @@ import { useSignOut } from '@/lib/use-sign-out';
 import { useAuthStore } from '@/store/auth';
 
 import { ProfileHeader } from './profile-header';
-import { hasNameChanged, type ProfileFormData, profileFormSchema } from './profile-helpers';
+import { hasNameChanged } from './profile-helpers';
 
 const PROFILE_FIELDS = new Set<'name'>(['name']);
 const EMAIL_READONLY_HINT = 'O e-mail não pode ser alterado';
@@ -159,7 +159,6 @@ export function Profile() {
                 value={currentEmail}
                 hint={EMAIL_READONLY_HINT}
                 disabled
-                readOnly
               />
 
               <div className="mt-2 flex flex-col gap-3">
