@@ -245,3 +245,608 @@ dist/assets/index-BQ_sCX_f.js                              938.73 kB │ gzip: 2
 - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 ✓ built in 705ms
 ```
+
+
+## Bloco 2 — Ajustes visuais (lista da revisão)
+
+### Resumo do que foi feito
+- **Item 14 em ciclo TDD** (sinal ASCII + espaço e cor `gray-800` nas listas):
+  - `test` (`2763534`): atualizadas as expectativas de `frontend/src/lib/format.test.ts` de `−` (U+2212) sem espaço para `-` / `+` ASCII com espaço (`- R$ 89,50`, `+ R$ 340,25`, `- R$ 1.234,56`). No vermelho, **15 testes falharam** e **28 já passaram** (justificativa: os 5 casos positivos/zero de `formatCurrency`, os 2 casos zero de `formatSignedCurrency` e os 21 casos das funções não afetadas `formatCivilDate`, `getInitials`, `formatItemCount` e `formatResultsRange` não levam sinal prefixado).
+  - `fix` (`dcc56c2`): atualizado `format.ts` (`MINUS_SIGN = '-'` e espaço após o sinal); valores das listas em `dashboard-recent-transactions.tsx`, `dashboard-categories-summary.tsx` e `transactions-table.tsx` passados para `text-gray-800` (cor mantida só no ícone de tipo); removidos os exports não usados `BalanceTone`/`getBalanceTone` e o `describe` correspondente em `dashboard-helpers.ts`/`dashboard-helpers.test.ts` (redução de 241 → 239 testes); atualizados `docs/FSD.md` (1.2, 8.0, 8.4, 8.5) e `docs/DESIGN.md` (Tipografia e Componentes).
+  - `refactor` (`8d4f09d`): extraídos `SIGN_SEPARATOR` e a função pura `prefixCurrencySign` em `format.ts` para eliminar repetição da template string entre `formatCurrency`, `formatSignedCurrency` e `formatTransactionAmount`, sem alterar testes nem comportamento.
+- **Demais ajustes visuais** em commits `fix(front)` por assunto (Prettier rodado só nos `.ts`/`.tsx`/`.css` alterados; `docs/*.md` atualizados nos mesmos commits sem Prettier):
+  - `53776ea`: itens 1 e 2 (tipografia base `16px`/`14px`, `--container-content: 1280px`, `lg:px-12 lg:py-12`, `profile` `lg:py-0`, `text-sm` nos botões compactos `h-10`, `pl-11` no campo Valor).
+  - `ba55611`: itens 3 e 12 (`CategoryIcon`/`UncategorizedIcon` e skeletons em `rounded-lg` 8 px; remoção de `supports-backdrop-filter:backdrop-blur-xs` em `DialogOverlay` e `AlertDialogOverlay`).
+  - `9693cb3`: itens 9, 10 e 1 de Auth (alinhamento ao topo com logo a 48 px, subtítulos `text-base`, `eye-closed` em `gray-700` quando oculta e `eye` quando visível).
+  - `5c34407`: itens 8 e 1 do Dashboard (coluna central alinhada para a tag nas recentes, remoção das divisórias na lista de Categorias, descrição `16px`, data e `"N itens"` `14px`, skeleton espelhado).
+  - `9a577de`: itens 6, 7, 13 e 1 de Transações (subtítulo alterado de `"Gerencie todas as transações financeiras"` para `"Gerencie todas as suas transações financeiras"` em `16px`, `<th>` com `font-normal` em cinza, Data/Categoria/Tipo centralizados em cabeçalho e células, descrição `16px`, placeholder `"Ex. Almoço no restaurante"`).
+  - `a2a43cb`: itens 4, 5, 11, 15 e 1 de Categorias (grade `lg:grid-cols-4`, `<div className="min-w-0">` na tag do card, cartões de resumo horizontais com ícone à esquerda, valor em cima e rótulo embaixo, "Categoria mais utilizada" com ícone/cor da própria categoria ou `tag` cinza/`—`, `CATEGORY_ICONS`/`CATEGORY_COLORS` na ordem do Figma, padrão `GREEN` e placeholder `"Ex. Alimentação"`, Descrição em `<Input>` de 1 linha com dica `"Opcional"` abaixo, remoção de `textarea.tsx`).
+- **Item 16 (mantidos como estão; vão para o README no Bloco 3)**: período em 2 selects + botão "Limpar filtros"; data de hoje já preenchida no modal de transação; contadores `N/40`, `N/120`, `N/100`.
+
+### Tabela de conferência — Bloco 2 (`navegador-teste`)
+
+| Item | Arquivo(s) | Conferido no navegador (antes/depois) |
+|---|---|---|
+| 1. Fonte (`16px` / `14px`) | `input.tsx`, `select.tsx`, `button.tsx`, `category-tag.tsx`, `uncategorized-tag.tsx`, `transaction-type-toggle.tsx`, `transaction-dialog.tsx`, `sign-in.tsx`, `sign-up.tsx`, `dashboard-recent-transactions.tsx`, `dashboard-categories-summary.tsx`, `transactions.tsx`, `transactions-table.tsx`, `categories.tsx`, `DESIGN.md` | Antes: `14px`/`12px`. Depois (1280 px): subtítulos, inputs, selects, botões 48 px, Despesa/Receita e descrições das listas em `16px`; tags, datas e `"N itens"` em `14px`. |
+| 2. Largura das páginas internas | `index.css`, `header.tsx`, `pages/_layouts/app.tsx`, `auth-checking-skeleton.tsx`, `profile.tsx`, `DESIGN.md` | Antes: largura útil `1072px` e `24px` no topo. Depois (1280 px): padding `48px` no cabeçalho e `<main>`, largura útil `1184px` e `48px` entre cabeçalho e conteúdo. |
+| 3. Ícone de categoria | `category-icon.tsx`, `uncategorized-tag.tsx`, `categories-skeleton.tsx`, `dashboard-skeleton.tsx`, `transactions-skeleton.tsx`, `FSD.md`, `DESIGN.md` | Antes: círculo (`rounded-full`). Depois (1280 px): quadrado arredondado `border-radius: 8px` em Categorias, Dashboard e Transações. |
+| 4. Grade de Categorias | `categories.tsx`, `categories-skeleton.tsx`, `category-card.tsx`, `FSD.md`, `DESIGN.md` | Antes: 3 colunas no desktop. Depois: 4 colunas em `1280x800` e `1024x800` sem overflow; 2 colunas em `768x900`. |
+| 5. Cartões de resumo de Categorias | `category-summary-cards.tsx`, `categories-skeleton.tsx`, `FSD.md`, `DESIGN.md` | Antes: rótulo em cima, ícone fixo `piggy-bank`. Depois (1280 px): `flex-row`, valor em cima (`y=218`) e rótulo embaixo (`y=254`); sem transações: `lucide-tag` em `rgb(107, 114, 128)` e `"—"`; com Alimentação mais usada: `lucide-utensils` em `rgb(234, 88, 12)`. |
+| 6. Subtítulo de Transações | `transactions.tsx`, `FSD.md` | Antes: `"Gerencie todas as transações financeiras"`. Depois (1280 px): `"Gerencie todas as suas transações financeiras"` em `16px`. |
+| 7. Cabeçalho da tabela de Transações | `transactions-table.tsx` | Antes: negrito e alinhado à esquerda. Depois (1280 px): todos `<th>` com `font-weight: 400` e `rgb(107, 114, 128)`; Data, Categoria e Tipo com `text-align: center` em cabeçalho e células. |
+| 8. Dashboard (tag central e sem divisória) | `dashboard-recent-transactions.tsx`, `dashboard-categories-summary.tsx`, `dashboard-skeleton.tsx` | Antes: tag junto do valor; linhas com divisória. Depois (1280 px): tag centralizada em `x=540` nas 3 linhas recentes; linhas da lista de Categorias com `border-top/bottom: 0px`. |
+| 9. Mostrar senha | `password-field.tsx` | Antes: `eye` em cinza claro. Depois (1280 px): oculta mostra `lucide-eye-closed` em `rgb(55, 65, 81)`; ao clicar vira `lucide-eye` com `type="text"`. |
+| 10. Entrar e Cadastro ao topo | `pages/_layouts/auth.tsx`, `auth-checking-skeleton.tsx`, `DESIGN.md` | Antes: centralizados verticalmente. Depois (`1280x800` e `768x900`): `logoTop: 48` em Entrar e Cadastro. |
+| 11. Modal de categoria | `category-dialog.tsx`, `constants.ts`, `textarea.tsx` (removido), `FSD.md`, `DESIGN.md` | Antes: `textarea` com `"(opcional)"` no rótulo e outra ordem. Depois (1280 px): `<input>` `48px`/`16px`, rótulo `"Descrição"`, dica `"Opcional"` abaixo, ordem exata dos 16 ícones (`briefcase-business` … `receipt-text`) e 7 cores (`Verde` … `Amarelo`). |
+| 12. Fundo dos modais | `dialog.tsx`, `alert-dialog.tsx`, `DESIGN.md` | Antes: escuro com desfoque. Depois (1280 px): `backdrop-filter: none` e overlay `oklab(0 0 0 / 0.5)` em `Dialog` (Nova categoria, Nova transação) e `AlertDialog` (exclusão). |
+| 13. Placeholder do modal de transação | `transaction-dialog.tsx`, `FSD.md` | Antes: `"Ex.: Almoço no restaurante"`. Depois (1280 px): `"Ex. Almoço no restaurante"`. |
+| 14. Valores com sinal | `format.ts`, `format.test.ts`, `dashboard-recent-transactions.tsx`, `dashboard-categories-summary.tsx`, `dashboard-helpers.ts`, `dashboard-helpers.test.ts`, `transactions-table.tsx`, `FSD.md`, `DESIGN.md` | Antes: `−R$` (U+2212) sem espaço, em verde/vermelho. Depois (1280 px): `"+ R$ 340,25"`, `"- R$ 89,50"`, `"- R$ 114,50"` em `rgb(17, 24, 39)` (`gray-800`); cor apenas no ícone de tipo (`rgb(25, 173, 112)` / `rgb(239, 68, 68)`). |
+| 15. Cor padrão e placeholder da categoria | `category-dialog.tsx`, `DESIGN.md`, `FSD.md` | Antes: azul e `"Ex.: Alimentação, Saúde, Transporte"`. Depois (1280 px): `Verde` selecionada por padrão e placeholder `"Ex. Alimentação"`. |
+| Responsivo `768x900` | Todas as telas ajustadas | Sem overflow horizontal em `/` (Dashboard `scrollW: 753`), `/transacoes` (`753`), `/categorias` (`768`, 2 colunas), `/` (Entrar `768`) e `/cadastro` (`768`). Rótulos dos cartões de resumo em 1 linha (`lines: 1`). Zero erros de console nas páginas internas. |
+
+### Saída literal das verificações — Bloco 2
+
+#### TDD Vermelho (`npm --prefix frontend run test -- src/lib/format.test.ts`, commit `2763534`)
+```text
+npm notice run financy-frontend@0.0.0 test
+npm notice run vitest run src/lib/format.test.ts
+
+ RUN  v5.1.2 /home/gabezin/projetos/financy/frontend
+
+
+ ❯ src/lib/format.test.ts [queued]
+
+ Test Files 0 passed (1)
+      Tests 0 passed (0)
+   Start at 11:17:31
+   Duration 703ms
+ ❯ src/lib/format.test.ts (43 tests | 15 failed) 22ms
+   ❯ formatCurrency (8)
+     ✓ formata 0 centavos como "R$ 0,00" 4ms
+     ✓ formata 0 centavos como "R$ 0,00" 1ms
+     ✓ formata 1 centavos como "R$ 0,01" 0ms
+     ✓ formata 123456 centavos como "R$ 1.234,56" 0ms
+     ✓ formata 2000000000 centavos como "R$ 20.000.000,00" 0ms
+     × formata -500 centavos como "- R$ 5,00" 6ms
+     × formata -123456 centavos como "- R$ 1.234,56" 1ms
+     × formata -3000000000 centavos como "- R$ 30.000.000,00" 1ms
+   ❯ formatSignedCurrency (7)
+     × formata saldo 100 centavos com sinal como "+ R$ 1,00" 1ms
+     × formata saldo 123456 centavos com sinal como "+ R$ 1.234,56" 1ms
+     × formata saldo 2000000000 centavos com sinal como "+ R$ 20.000.000,00" 0ms
+     × formata saldo -100 centavos com sinal como "- R$ 1,00" 0ms
+     × formata saldo -3000000000 centavos com sinal como "- R$ 30.000.000,00" 0ms
+     ✓ formata saldo 0 centavos com sinal como "R$ 0,00" 0ms
+     ✓ formata saldo 0 centavos com sinal como "R$ 0,00" 0ms
+   ❯ formatTransactionAmount (7)
+     × formata 1 centavos do tipo INCOME como "+ R$ 0,01" 0ms
+     × formata 34025 centavos do tipo INCOME como "+ R$ 340,25" 0ms
+     × formata 123456 centavos do tipo INCOME como "+ R$ 1.234,56" 0ms
+     × formata 2000000000 centavos do tipo INCOME como "+ R$ 20.000.000,00" 0ms
+     × formata 500 centavos do tipo EXPENSE como "- R$ 5,00" 0ms
+     × formata 8950 centavos do tipo EXPENSE como "- R$ 89,50" 0ms
+     × formata 123456 centavos do tipo EXPENSE como "- R$ 1.234,56" 0ms
+   ✓ formatCivilDate (4)
+     ✓ reordena a data civil "2026-12-14" para "14/12/26" sem conversão de fuso 0ms
+     ✓ reordena a data civil "2026-01-01" para "01/01/26" sem conversão de fuso 0ms
+     ✓ reordena a data civil "2000-02-29" para "29/02/00" sem conversão de fuso 0ms
+     ✓ reordena a data civil "2100-12-31" para "31/12/00" sem conversão de fuso 0ms
+   ✓ getInitials (6)
+     ✓ extrai as iniciais de "Ana" como "AN" 0ms
+     ✓ extrai as iniciais de "ana maria silva" como "AS" 0ms
+     ✓ extrai as iniciais de "  Ágata  Souza " como "ÁS" 0ms
+     ✓ extrai as iniciais de "João Silva" como "JS" 0ms
+     ✓ extrai as iniciais de "A" como "A" 0ms
+     ✓ extrai as iniciais de "   " como "" 0ms
+   ✓ formatItemCount (4)
+     ✓ formata 0 como "0 itens" 0ms
+     ✓ formata 1 como "1 item" 0ms
+     ✓ formata 2 como "2 itens" 0ms
+     ✓ formata 15 como "15 itens" 0ms
+   ✓ formatResultsRange (7)
+     ✓ formata página 1 (tamanho 10, total 1) como "1 a 1 | 1 resultado" 0ms
+     ✓ formata página 1 (tamanho 10, total 10) como "1 a 10 | 10 resultados" 0ms
+     ✓ formata página 1 (tamanho 10, total 27) como "1 a 10 | 27 resultados" 0ms
+     ✓ formata página 2 (tamanho 10, total 27) como "11 a 20 | 27 resultados" 0ms
+     ✓ formata página 3 (tamanho 10, total 27) como "21 a 27 | 27 resultados" 0ms
+     ✓ formata página 1 (tamanho 10, total 0) como "" 0ms
+     ✓ formata página 4 (tamanho 10, total 27) como "" 0ms
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯ Failed Tests 15 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lib/format.test.ts > formatCurrency > formata -500 centavos como "- R$ 5,00"
+AssertionError: expected '−R$ 5,00' to be '- R$ 5,00' // Object.is equality
+
+Expected: "- R$ 5,00"
+Received: "−R$ 5,00"
+
+ ❯ src/lib/format.test.ts:27:35
+     25|     [-3000000000, `- R$${NBSP}30.000.000,00`],
+     26|   ])('formata %i centavos como "%s"', (cents, expected) => {
+     27|     expect(formatCurrency(cents)).toBe(expected);
+       |                                   ^
+     28|   });
+     29| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/15]⎯
+
+ FAIL  src/lib/format.test.ts > formatCurrency > formata -123456 centavos como "- R$ 1.234,56"
+AssertionError: expected '−R$ 1.234,56' to be '- R$ 1.234,56' // Object.is equality
+
+Expected: "- R$ 1.234,56"
+Received: "−R$ 1.234,56"
+
+ ❯ src/lib/format.test.ts:27:35
+     25|     [-3000000000, `- R$${NBSP}30.000.000,00`],
+     26|   ])('formata %i centavos como "%s"', (cents, expected) => {
+     27|     expect(formatCurrency(cents)).toBe(expected);
+       |                                   ^
+     28|   });
+     29| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/15]⎯
+
+ FAIL  src/lib/format.test.ts > formatCurrency > formata -3000000000 centavos como "- R$ 30.000.000,00"
+AssertionError: expected '−R$ 30.000.000,00' to be '- R$ 30.000.000,00' // Object.is equality
+
+Expected: "- R$ 30.000.000,00"
+Received: "−R$ 30.000.000,00"
+
+ ❯ src/lib/format.test.ts:27:35
+     25|     [-3000000000, `- R$${NBSP}30.000.000,00`],
+     26|   ])('formata %i centavos como "%s"', (cents, expected) => {
+     27|     expect(formatCurrency(cents)).toBe(expected);
+       |                                   ^
+     28|   });
+     29| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/15]⎯
+
+ FAIL  src/lib/format.test.ts > formatSignedCurrency > formata saldo 100 centavos com sinal como "+ R$ 1,00"
+AssertionError: expected '+R$ 1,00' to be '+ R$ 1,00' // Object.is equality
+
+Expected: "+ R$ 1,00"
+Received: "+R$ 1,00"
+
+ ❯ src/lib/format.test.ts:41:41
+     39|     [-0, `R$${NBSP}0,00`],
+     40|   ])('formata saldo %i centavos com sinal como "%s"', (cents, expected…
+     41|     expect(formatSignedCurrency(cents)).toBe(expected);
+       |                                         ^
+     42|   });
+     43| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/15]⎯
+
+ FAIL  src/lib/format.test.ts > formatSignedCurrency > formata saldo 123456 centavos com sinal como "+ R$ 1.234,56"
+AssertionError: expected '+R$ 1.234,56' to be '+ R$ 1.234,56' // Object.is equality
+
+Expected: "+ R$ 1.234,56"
+Received: "+R$ 1.234,56"
+
+ ❯ src/lib/format.test.ts:41:41
+     39|     [-0, `R$${NBSP}0,00`],
+     40|   ])('formata saldo %i centavos com sinal como "%s"', (cents, expected…
+     41|     expect(formatSignedCurrency(cents)).toBe(expected);
+       |                                         ^
+     42|   });
+     43| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/15]⎯
+
+ FAIL  src/lib/format.test.ts > formatSignedCurrency > formata saldo 2000000000 centavos com sinal como "+ R$ 20.000.000,00"
+AssertionError: expected '+R$ 20.000.000,00' to be '+ R$ 20.000.000,00' // Object.is equality
+
+Expected: "+ R$ 20.000.000,00"
+Received: "+R$ 20.000.000,00"
+
+ ❯ src/lib/format.test.ts:41:41
+     39|     [-0, `R$${NBSP}0,00`],
+     40|   ])('formata saldo %i centavos com sinal como "%s"', (cents, expected…
+     41|     expect(formatSignedCurrency(cents)).toBe(expected);
+       |                                         ^
+     42|   });
+     43| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/15]⎯
+
+ FAIL  src/lib/format.test.ts > formatSignedCurrency > formata saldo -100 centavos com sinal como "- R$ 1,00"
+AssertionError: expected '−R$ 1,00' to be '- R$ 1,00' // Object.is equality
+
+Expected: "- R$ 1,00"
+Received: "−R$ 1,00"
+
+ ❯ src/lib/format.test.ts:41:41
+     39|     [-0, `R$${NBSP}0,00`],
+     40|   ])('formata saldo %i centavos com sinal como "%s"', (cents, expected…
+     41|     expect(formatSignedCurrency(cents)).toBe(expected);
+       |                                         ^
+     42|   });
+     43| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/15]⎯
+
+ FAIL  src/lib/format.test.ts > formatSignedCurrency > formata saldo -3000000000 centavos com sinal como "- R$ 30.000.000,00"
+AssertionError: expected '−R$ 30.000.000,00' to be '- R$ 30.000.000,00' // Object.is equality
+
+Expected: "- R$ 30.000.000,00"
+Received: "−R$ 30.000.000,00"
+
+ ❯ src/lib/format.test.ts:41:41
+     39|     [-0, `R$${NBSP}0,00`],
+     40|   ])('formata saldo %i centavos com sinal como "%s"', (cents, expected…
+     41|     expect(formatSignedCurrency(cents)).toBe(expected);
+       |                                         ^
+     42|   });
+     43| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/15]⎯
+
+ FAIL  src/lib/format.test.ts > formatTransactionAmount > formata 1 centavos do tipo INCOME como "+ R$ 0,01"
+AssertionError: expected '+R$ 0,01' to be '+ R$ 0,01' // Object.is equality
+
+Expected: "+ R$ 0,01"
+Received: "+R$ 0,01"
+
+ ❯ src/lib/format.test.ts:55:50
+     53|     [123456, 'EXPENSE', `- R$${NBSP}1.234,56`],
+     54|   ])('formata %i centavos do tipo %s como "%s"', (cents, type, expecte…
+     55|     expect(formatTransactionAmount(cents, type)).toBe(expected);
+       |                                                  ^
+     56|   });
+     57| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/15]⎯
+
+ FAIL  src/lib/format.test.ts > formatTransactionAmount > formata 34025 centavos do tipo INCOME como "+ R$ 340,25"
+AssertionError: expected '+R$ 340,25' to be '+ R$ 340,25' // Object.is equality
+
+Expected: "+ R$ 340,25"
+Received: "+R$ 340,25"
+
+ ❯ src/lib/format.test.ts:55:50
+     53|     [123456, 'EXPENSE', `- R$${NBSP}1.234,56`],
+     54|   ])('formata %i centavos do tipo %s como "%s"', (cents, type, expecte…
+     55|     expect(formatTransactionAmount(cents, type)).toBe(expected);
+       |                                                  ^
+     56|   });
+     57| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/15]⎯
+
+ FAIL  src/lib/format.test.ts > formatTransactionAmount > formata 123456 centavos do tipo INCOME como "+ R$ 1.234,56"
+AssertionError: expected '+R$ 1.234,56' to be '+ R$ 1.234,56' // Object.is equality
+
+Expected: "+ R$ 1.234,56"
+Received: "+R$ 1.234,56"
+
+ ❯ src/lib/format.test.ts:55:50
+     53|     [123456, 'EXPENSE', `- R$${NBSP}1.234,56`],
+     54|   ])('formata %i centavos do tipo %s como "%s"', (cents, type, expecte…
+     55|     expect(formatTransactionAmount(cents, type)).toBe(expected);
+       |                                                  ^
+     56|   });
+     57| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/15]⎯
+
+ FAIL  src/lib/format.test.ts > formatTransactionAmount > formata 2000000000 centavos do tipo INCOME como "+ R$ 20.000.000,00"
+AssertionError: expected '+R$ 20.000.000,00' to be '+ R$ 20.000.000,00' // Object.is equality
+
+Expected: "+ R$ 20.000.000,00"
+Received: "+R$ 20.000.000,00"
+
+ ❯ src/lib/format.test.ts:55:50
+     53|     [123456, 'EXPENSE', `- R$${NBSP}1.234,56`],
+     54|   ])('formata %i centavos do tipo %s como "%s"', (cents, type, expecte…
+     55|     expect(formatTransactionAmount(cents, type)).toBe(expected);
+       |                                                  ^
+     56|   });
+     57| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/15]⎯
+
+ FAIL  src/lib/format.test.ts > formatTransactionAmount > formata 500 centavos do tipo EXPENSE como "- R$ 5,00"
+AssertionError: expected '−R$ 5,00' to be '- R$ 5,00' // Object.is equality
+
+Expected: "- R$ 5,00"
+Received: "−R$ 5,00"
+
+ ❯ src/lib/format.test.ts:55:50
+     53|     [123456, 'EXPENSE', `- R$${NBSP}1.234,56`],
+     54|   ])('formata %i centavos do tipo %s como "%s"', (cents, type, expecte…
+     55|     expect(formatTransactionAmount(cents, type)).toBe(expected);
+       |                                                  ^
+     56|   });
+     57| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/15]⎯
+
+ FAIL  src/lib/format.test.ts > formatTransactionAmount > formata 8950 centavos do tipo EXPENSE como "- R$ 89,50"
+AssertionError: expected '−R$ 89,50' to be '- R$ 89,50' // Object.is equality
+
+Expected: "- R$ 89,50"
+Received: "−R$ 89,50"
+
+ ❯ src/lib/format.test.ts:55:50
+     53|     [123456, 'EXPENSE', `- R$${NBSP}1.234,56`],
+     54|   ])('formata %i centavos do tipo %s como "%s"', (cents, type, expecte…
+     55|     expect(formatTransactionAmount(cents, type)).toBe(expected);
+       |                                                  ^
+     56|   });
+     57| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/15]⎯
+
+ FAIL  src/lib/format.test.ts > formatTransactionAmount > formata 123456 centavos do tipo EXPENSE como "- R$ 1.234,56"
+AssertionError: expected '−R$ 1.234,56' to be '- R$ 1.234,56' // Object.is equality
+
+Expected: "- R$ 1.234,56"
+Received: "−R$ 1.234,56"
+
+ ❯ src/lib/format.test.ts:55:50
+     53|     [123456, 'EXPENSE', `- R$${NBSP}1.234,56`],
+     54|   ])('formata %i centavos do tipo %s como "%s"', (cents, type, expecte…
+     55|     expect(formatTransactionAmount(cents, type)).toBe(expected);
+       |                                                  ^
+     56|   });
+     57| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/15]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  15 failed | 28 passed (43)
+   Start at  11:17:31
+   Duration  879ms (environment 88%, transform 5%, import 3%, tests 3%, setup 1%, worker 1%)
+```
+
+#### Frontend — `lint`
+```text
+npm notice run financy-frontend@0.0.0 lint
+npm notice run eslint .
+```
+
+#### Frontend — `typecheck`
+```text
+npm notice run financy-frontend@0.0.0 typecheck
+npm notice run tsc -p tsconfig.app.json --noEmit && tsc -p tsconfig.node.json --noEmit
+```
+
+#### Frontend — `test`
+```text
+npm notice run financy-frontend@0.0.0 test
+npm notice run vitest run
+
+ RUN  v5.1.2 /home/gabezin/projetos/financy/frontend
+
+
+ Test Files 0 passed (19)
+      Tests 0 passed (0)
+   Start at 12:05:00
+   Duration 907ms
+
+ ❯ src/store/auth.test.ts [queued]
+
+ Test Files 0 passed (19)
+      Tests 0 passed (0)
+   Start at 12:05:00
+   Duration 1.32s
+
+ ❯ src/components/nav-link.test.tsx [queued]
+ ❯ src/components/query-error-state.test.tsx [queued]
+ ❯ src/lib/auth-validation.test.ts [queued]
+ ❯ src/lib/category-validation.test.ts [queued]
+ ❯ src/lib/format.test.ts 1/43
+ ❯ src/lib/session.test.ts [queued]
+ ❯ src/lib/transaction-filters.test.ts [queued]
+ ❯ src/lib/transaction-validation.test.ts [queued]
+ ❯ src/pages/app/profile/profile.test.tsx [queued]
+ ❯ src/routes.test.tsx [queued]
+ ❯ src/store/auth.test.ts [queued]
+
+ Test Files 0 passed (19)
+      Tests 1 passed (43)
+   Start at 12:05:00
+   Duration 1.42s
+ ✓ src/lib/format.test.ts (43 tests) 17ms
+ ✓ src/lib/auth-validation.test.ts (21 tests) 20ms
+ ✓ src/lib/transaction-filters.test.ts (21 tests) 24ms
+ ✓ src/store/auth.test.ts (13 tests) 25ms
+
+ ❯ src/components/nav-link.test.tsx [queued]
+ ❯ src/components/query-error-state.test.tsx [queued]
+ ❯ src/lib/auth-validation.test.ts 21/21
+ ❯ src/lib/category-validation.test.ts [queued]
+ ❯ src/lib/format.test.ts 43/43
+ ❯ src/lib/session.test.ts [queued]
+ ❯ src/lib/transaction-filters.test.ts 21/21
+ ❯ src/lib/transaction-validation.test.ts 1/20
+ ❯ src/pages/app/profile/profile.test.tsx [queued]
+ ❯ src/routes.test.tsx [queued]
+ ❯ src/store/auth.test.ts 13/13
+
+ Test Files 4 passed (19)
+      Tests 99 passed (118)
+   Start at 12:05:00
+   Duration 1.52s
+ ✓ src/lib/transaction-validation.test.ts (20 tests) 27ms
+
+ ❯ src/components/nav-link.test.tsx [queued]
+ ❯ src/components/query-error-state.test.tsx [queued]
+ ❯ src/lib/auth-validation.test.ts 21/21
+ ❯ src/lib/category-validation.test.ts 0/27
+ ❯ src/lib/format.test.ts 43/43
+ ❯ src/lib/session.test.ts [queued]
+ ❯ src/lib/transaction-filters.test.ts 21/21
+ ❯ src/lib/transaction-validation.test.ts 20/20
+ ❯ src/pages/app/profile/profile.test.tsx [queued]
+ ❯ src/routes.test.tsx [queued]
+ ❯ src/store/auth.test.ts 13/13
+
+ Test Files 5 passed (19)
+      Tests 118 passed (145)
+   Start at 12:05:00
+   Duration 1.62s
+ ✓ src/lib/category-validation.test.ts (27 tests) 26ms
+ ✓ src/lib/session.test.ts (6 tests) 19ms
+
+ ❯ src/components/nav-link.test.tsx 1/2
+ ❯ src/components/query-error-state.test.tsx [queued]
+ ❯ src/lib/auth-validation.test.ts 21/21
+ ❯ src/lib/category-validation.test.ts 27/27
+ ❯ src/lib/format.test.ts 43/43
+ ❯ src/lib/session.test.ts 6/6
+ ❯ src/lib/transaction-filters.test.ts 21/21
+ ❯ src/lib/transaction-validation.test.ts 20/20
+ ❯ src/pages/app/profile/profile.test.tsx [queued]
+ ❯ src/routes.test.tsx [queued]
+ ❯ src/store/auth.test.ts 13/13
+
+ Test Files 7 passed (19)
+      Tests 152 passed (153)
+   Start at 12:05:00
+   Duration 1.82s
+ ✓ src/components/nav-link.test.tsx (2 tests) 167ms
+
+ ❯ src/components/query-error-state.test.tsx 0/3
+ ❯ src/lib/auth-validation.test.ts 21/21
+ ❯ src/lib/category-validation.test.ts 27/27
+ ❯ src/lib/format.test.ts 43/43
+ ❯ src/lib/session.test.ts 6/6
+ ❯ src/lib/transaction-filters.test.ts 21/21
+ ❯ src/lib/transaction-validation.test.ts 20/20
+ ❯ src/pages/app/profile/profile.test.tsx [queued]
+ ❯ src/routes.test.tsx [queued]
+ ❯ src/store/auth.test.ts 13/13
+
+ Test Files 8 passed (19)
+      Tests 153 passed (156)
+   Start at 12:05:00
+   Duration 2.02s
+
+ ❯ src/components/query-error-state.test.tsx 1/3
+ ❯ src/lib/auth-validation.test.ts 21/21
+ ❯ src/lib/category-validation.test.ts 27/27
+ ❯ src/lib/format.test.ts 43/43
+ ❯ src/lib/session.test.ts 6/6
+ ❯ src/lib/transaction-filters.test.ts 21/21
+ ❯ src/lib/transaction-validation.test.ts 20/20
+ ❯ src/pages/app/profile/profile.test.tsx [queued]
+ ❯ src/routes.test.tsx [queued]
+ ❯ src/store/auth.test.ts 13/13
+
+ Test Files 8 passed (19)
+      Tests 154 passed (156)
+   Start at 12:05:00
+   Duration 2.22s
+ ✓ src/components/query-error-state.test.tsx (3 tests) 187ms
+
+ ❯ src/lib/dates.test.ts [queued]
+ ❯ src/lib/session.test.ts 6/6
+ ❯ src/pages/app/profile/profile.test.tsx [queued]
+ ❯ src/routes.test.tsx [queued]
+
+ Test Files 9 passed (19)
+      Tests 156 passed (156)
+   Start at 12:05:00
+   Duration 2.62s
+ ✓ src/lib/pagination.test.ts (11 tests) 11ms
+ ✓ src/lib/dates.test.ts (15 tests) 11ms
+ ✓ src/lib/amount-input.test.ts (19 tests) 10ms
+
+ ❯ src/lib/apollo.test.ts [queued]
+ ❯ src/lib/session-sync.test.ts 0/4
+ ❯ src/pages/app/profile/profile.test.tsx [queued]
+ ❯ src/routes.test.tsx [queued]
+
+ Test Files 12 passed (19)
+      Tests 201 passed (205)
+   Start at 12:05:00
+   Duration 2.82s
+ ✓ src/lib/session-sync.test.ts (4 tests) 10ms
+ ✓ src/pages/app/profile/profile-helpers.test.ts (6 tests) 6ms
+ ✓ src/pages/app/categories/delete-category-message.test.ts (3 tests) 5ms
+
+ ❯ src/lib/apollo.test.ts [queued]
+ ❯ src/pages/app/profile/profile.test.tsx [queued]
+ ❯ src/routes.test.tsx [queued]
+
+ Test Files 15 passed (19)
+      Tests 214 passed (221)
+   Start at 12:05:00
+   Duration 2.92s
+
+ ❯ src/lib/apollo.test.ts [queued]
+ ❯ src/pages/app/dashboard/dashboard-helpers.test.ts 0/3
+ ❯ src/pages/app/profile/profile.test.tsx [queued]
+ ❯ src/routes.test.tsx [queued]
+
+ Test Files 15 passed (19)
+      Tests 214 passed (237)
+   Start at 12:05:00
+   Duration 3.12s
+ ✓ src/pages/app/dashboard/dashboard-helpers.test.ts (3 tests) 4ms
+
+ ❯ src/lib/apollo.test.ts 0/2
+ ❯ src/pages/app/profile/profile.test.tsx 0/7
+ ❯ src/routes.test.tsx 0/13
+
+ Test Files 16 passed (19)
+      Tests 217 passed (239)
+   Start at 12:05:00
+   Duration 3.22s
+ ✓ src/lib/apollo.test.ts (2 tests) 7ms
+
+ ❯ src/pages/app/profile/profile.test.tsx 3/7
+ ❯ src/routes.test.tsx 6/13
+
+ Test Files 17 passed (19)
+      Tests 228 passed (239)
+   Start at 12:05:00
+   Duration 3.32s
+ ✓ src/pages/app/profile/profile.test.tsx (7 tests) 409ms
+
+ ❯ src/routes.test.tsx 10/13
+
+ Test Files 18 passed (19)
+      Tests 236 passed (239)
+   Start at 12:05:00
+   Duration 3.42s
+ ✓ src/routes.test.tsx (13 tests) 484ms
+
+ Test Files  19 passed (19)
+      Tests  239 passed (239)
+   Start at  12:05:00
+   Duration  3.49s (environment 71%, import 21%, tests 5%, transform 2%, setup 1%)
+
+Environment  jsdom was created 19 times · 20.24s total, 71% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+```
+
+#### Frontend — `build`
+```text
+npm notice run financy-frontend@0.0.0 build
+npm notice run vite build
+vite v8.4.3 building client environment for production...
+✓ 3150 modules transformed.
+dist/index.html                                              0.39 kB │ gzip:   0.26 kB
+dist/assets/Logo-DqlRxsVm.svg                                6.19 kB │ gzip:   2.33 kB
+dist/assets/inter-vietnamese-wght-normal-DhWuCktV.woff2     10.30 kB
+dist/assets/inter-greek-ext-wght-normal-B3KD7d9_.woff2      11.33 kB
+dist/assets/inter-cyrillic-wght-normal-2agz58b6.woff2       18.78 kB
+dist/assets/inter-greek-wght-normal-Cya7PFu9.woff2          18.90 kB
+dist/assets/inter-cyrillic-ext-wght-normal-msQlbvh4.woff2   25.98 kB
+dist/assets/inter-latin-wght-normal-B-_oQOMI.woff2          48.36 kB
+dist/assets/inter-latin-ext-wght-normal-D1UEuuI2.woff2      85.16 kB
+dist/assets/index-fDQ-MLgN.css                              60.85 kB │ gzip:  11.30 kB
+dist/assets/index-B6SaNY17.js                              939.08 kB │ gzip: 284.03 kB
+
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 831ms
+```
