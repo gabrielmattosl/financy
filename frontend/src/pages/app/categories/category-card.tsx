@@ -34,7 +34,7 @@ export function CategoryCard({
               onClick={onDelete ? () => onDelete(category) : undefined}
               aria-label={`Excluir categoria ${category.title}`}
             >
-              <Trash className="size-4 text-danger" aria-hidden="true" />
+              <Trash className="text-danger size-4" aria-hidden="true" />
             </Button>
             <Button
               type="button"

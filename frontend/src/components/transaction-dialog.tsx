@@ -214,7 +214,7 @@ export function TransactionDialog({
         onEscapeKeyDown={preventCloseWhileSaving}
         onPointerDownOutside={preventCloseWhileSaving}
         onInteractOutside={preventCloseWhileSaving}
-        className="max-h-[calc(100vh-2rem)] overflow-y-auto rounded-lg border border-gray-200 bg-white p-6 shadow-overlay ring-0 sm:max-w-auth"
+        className="shadow-overlay sm:max-w-auth max-h-[calc(100vh-2rem)] overflow-y-auto rounded-lg border border-gray-200 bg-white p-6 ring-0"
       >
         <div className="flex items-start justify-between gap-4">
           <DialogHeader className="gap-1 text-left">
@@ -252,7 +252,7 @@ export function TransactionDialog({
               <span
                 className={cn(
                   'text-xs tabular-nums',
-                  isDescriptionAtLimit ? 'font-medium text-danger' : 'text-gray-500',
+                  isDescriptionAtLimit ? 'text-danger font-medium' : 'text-gray-500',
                 )}
               >
                 {descriptionLength}/{TRANSACTION_DESCRIPTION_MAX_LENGTH}
@@ -271,7 +271,7 @@ export function TransactionDialog({
               {...register('description')}
             />
             {descriptionErrorMessage && (
-              <p id="transaction-description-error" role="alert" className="text-xs text-danger">
+              <p id="transaction-description-error" role="alert" className="text-danger text-xs">
                 {descriptionErrorMessage}
               </p>
             )}
@@ -293,7 +293,7 @@ export function TransactionDialog({
                 {...register('date')}
               />
               {errors.date && (
-                <p id="transaction-date-error" role="alert" className="text-xs text-danger">
+                <p id="transaction-date-error" role="alert" className="text-danger text-xs">
                   {errors.date.message}
                 </p>
               )}
@@ -323,7 +323,7 @@ export function TransactionDialog({
                 />
               </div>
               {errors.amountCents && (
-                <p id="transaction-amount-error" role="alert" className="text-xs text-danger">
+                <p id="transaction-amount-error" role="alert" className="text-danger text-xs">
                   {errors.amountCents.message}
                 </p>
               )}
@@ -360,14 +360,14 @@ export function TransactionDialog({
                 <Link
                   to={ROUTES.categories}
                   onClick={onClose}
-                  className="font-medium text-brand-base underline underline-offset-2 hover:text-brand-dark"
+                  className="text-brand-base hover:text-brand-dark font-medium underline underline-offset-2"
                 >
                   {MESSAGES.createCategoryFirst}
                 </Link>
               </p>
             )}
             {errors.categoryId && (
-              <p id="transaction-category-error" role="alert" className="text-xs text-danger">
+              <p id="transaction-category-error" role="alert" className="text-danger text-xs">
                 {errors.categoryId.message}
               </p>
             )}

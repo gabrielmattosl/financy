@@ -99,7 +99,7 @@ export function TransactionsTable({
                       onClick={() => onDelete(transaction)}
                       aria-label={`Excluir transação ${transaction.description}`}
                     >
-                      <Trash className="size-4 text-danger" aria-hidden="true" />
+                      <Trash className="text-danger size-4" aria-hidden="true" />
                     </Button>
                     <Button
                       type="button"

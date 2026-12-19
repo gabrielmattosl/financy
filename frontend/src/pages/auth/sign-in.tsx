@@ -142,7 +142,7 @@ export function SignIn() {
           <button
             type="button"
             onClick={() => toast.info(MESSAGES.comingSoon)}
-            className="rounded-sm text-sm font-medium text-brand-base hover:text-brand-dark focus-visible:ring-2 focus-visible:ring-brand-base focus-visible:outline-none"
+            className="text-brand-base hover:text-brand-dark focus-visible:ring-brand-base rounded-sm text-sm font-medium focus-visible:ring-2 focus-visible:outline-none"
           >
             Recuperar senha
           </button>

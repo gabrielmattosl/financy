@@ -104,7 +104,7 @@ export function DashboardRecentTransactions({
               type="button"
               variant="ghost"
               onClick={onCreateTransaction}
-              className="h-auto px-2 py-1 text-sm font-medium text-brand-base hover:bg-transparent hover:text-brand-dark"
+              className="text-brand-base hover:text-brand-dark h-auto px-2 py-1 text-sm font-medium hover:bg-transparent"
             >
               <Plus className="size-4" aria-hidden="true" />
               Nova transação

@@ -198,7 +198,7 @@ export function CategoryDialog({ open, category, onClose }: CategoryDialogProps)
         onEscapeKeyDown={preventCloseWhileSaving}
         onPointerDownOutside={preventCloseWhileSaving}
         onInteractOutside={preventCloseWhileSaving}
-        className="max-h-[calc(100vh-2rem)] overflow-y-auto rounded-lg border border-gray-200 bg-white p-6 shadow-overlay ring-0 sm:max-w-auth"
+        className="shadow-overlay sm:max-w-auth max-h-[calc(100vh-2rem)] overflow-y-auto rounded-lg border border-gray-200 bg-white p-6 ring-0"
       >
         <div className="flex items-start justify-between gap-4">
           <DialogHeader className="gap-1 text-left">
@@ -230,7 +230,7 @@ export function CategoryDialog({ open, category, onClose }: CategoryDialogProps)
               <span
                 className={cn(
                   'text-xs tabular-nums',
-                  isTitleAtLimit ? 'font-medium text-danger' : 'text-gray-500',
+                  isTitleAtLimit ? 'text-danger font-medium' : 'text-gray-500',
                 )}
               >
                 {titleLength}/{CATEGORY_TITLE_MAX_LENGTH}
@@ -247,7 +247,7 @@ export function CategoryDialog({ open, category, onClose }: CategoryDialogProps)
               {...register('title')}
             />
             {titleErrorMessage && (
-              <p id="category-title-error" role="alert" className="text-xs text-danger">
+              <p id="category-title-error" role="alert" className="text-danger text-xs">
                 {titleErrorMessage}
               </p>
             )}
@@ -261,7 +261,7 @@ export function CategoryDialog({ open, category, onClose }: CategoryDialogProps)
               <span
                 className={cn(
                   'text-xs tabular-nums',
-                  isDescriptionAtLimit ? 'font-medium text-danger' : 'text-gray-500',
+                  isDescriptionAtLimit ? 'text-danger font-medium' : 'text-gray-500',
                 )}
               >
                 {descriptionLength}/{CATEGORY_DESCRIPTION_MAX_LENGTH}
@@ -280,7 +280,7 @@ export function CategoryDialog({ open, category, onClose }: CategoryDialogProps)
               {...register('description')}
             />
             {descriptionErrorMessage ? (
-              <p id="category-description-error" role="alert" className="text-xs text-danger">
+              <p id="category-description-error" role="alert" className="text-danger text-xs">
                 {descriptionErrorMessage}
               </p>
             ) : (

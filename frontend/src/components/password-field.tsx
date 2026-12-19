@@ -19,7 +19,7 @@ export function PasswordField(props: PasswordFieldProps) {
           type="button"
           onClick={() => setIsVisible((prev) => !prev)}
           aria-label={isVisible ? 'Ocultar senha' : 'Mostrar senha'}
-          className="absolute top-1/2 right-3 -translate-y-1/2 rounded-sm p-1 text-gray-700 transition-colors hover:text-gray-800 focus-visible:ring-2 focus-visible:ring-brand-base focus-visible:outline-none"
+          className="focus-visible:ring-brand-base absolute top-1/2 right-3 -translate-y-1/2 rounded-sm p-1 text-gray-700 transition-colors hover:text-gray-800 focus-visible:ring-2 focus-visible:outline-none"
         >
           {isVisible ? (
             <Eye className="size-4" aria-hidden="true" />

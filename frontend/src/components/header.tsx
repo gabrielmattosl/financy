@@ -23,11 +23,11 @@ const NAV_ITEMS = [
 export function Header() {
   return (
     <header className="sticky top-0 z-10 border-b border-gray-200 bg-white">
-      <div className="mx-auto flex h-16 max-w-content items-center justify-between px-6 lg:px-12">
+      <div className="max-w-content mx-auto flex h-16 items-center justify-between px-6 lg:px-12">
         <Link
           to={ROUTES.home}
           aria-label="Financy"
-          className="rounded-md focus-visible:ring-2 focus-visible:ring-brand-base focus-visible:outline-none"
+          className="focus-visible:ring-brand-base rounded-md focus-visible:ring-2 focus-visible:outline-none"
         >
           <img src={logo} alt="Financy" className="h-8 w-auto" />
         </Link>

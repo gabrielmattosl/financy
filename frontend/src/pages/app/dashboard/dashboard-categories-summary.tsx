@@ -58,7 +58,7 @@ export function DashboardCategoriesSummary({
           {totalCategories <= 0 && (
             <Link
               to={ROUTES.categories}
-              className="text-sm font-medium text-brand-base underline underline-offset-2 hover:text-brand-dark focus-visible:ring-2 focus-visible:ring-brand-base focus-visible:outline-none"
+              className="text-brand-base hover:text-brand-dark focus-visible:ring-brand-base text-sm font-medium underline underline-offset-2 focus-visible:ring-2 focus-visible:outline-none"
             >
               Criar categoria
             </Link>
