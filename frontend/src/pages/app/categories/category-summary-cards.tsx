@@ -1,7 +1,8 @@
-import { ArrowUpDown, type LucideIcon, PiggyBank, Tag } from 'lucide-react';
+import { ArrowUpDown, type LucideIcon, Tag } from 'lucide-react';
 
 import { Card } from '@/components/ui/card';
 import type { CategoriesOverview } from '@/graphql/types';
+import { CATEGORY_COLOR_MAP, CATEGORY_ICON_MAP } from '@/lib/constants';
 import { cn } from '@/lib/utils';
 
 interface CategorySummaryCardsProps {
@@ -12,6 +13,7 @@ interface CategorySummaryCardsProps {
 
 interface SummaryStatCardProps {
   icon: LucideIcon;
+  iconClassName?: string;
   label: string;
   value: string | number;
   title?: string;
@@ -23,6 +25,7 @@ const EMPTY_MOST_USED_LABEL = '—';
 
 function SummaryStatCard({
   icon: Icon,
+  iconClassName = 'text-gray-500',
   label,
   value,
   title,
@@ -30,17 +33,19 @@ function SummaryStatCard({
   className,
 }: SummaryStatCardProps) {
   return (
-    <Card className={cn('gap-3 border border-gray-200 p-6 ring-0', className)}>
-      <div className="flex items-center gap-3">
-        <Icon className="size-5 shrink-0 text-gray-500" aria-hidden="true" />
-        <span className="text-xs font-medium tracking-wide text-gray-500 uppercase">{label}</span>
+    <Card className={cn('flex-row items-start gap-4 border border-gray-200 p-6 ring-0', className)}>
+      <Icon className={cn('mt-1 size-5 shrink-0', iconClassName)} aria-hidden="true" />
+      <div className="min-w-0 flex-1 space-y-1">
+        <p
+          className={cn('truncate text-2xl font-bold text-gray-800', tabular && 'tabular-nums')}
+          title={title}
+        >
+          {value}
+        </p>
+        <span className="block text-xs font-medium tracking-wide text-gray-500 uppercase">
+          {label}
+        </span>
       </div>
-      <p
-        className={cn('truncate text-2xl font-bold text-gray-800', tabular && 'tabular-nums')}
-        title={title}
-      >
-        {value}
-      </p>
     </Card>
   );
 }
@@ -50,6 +55,11 @@ export function CategorySummaryCards({
   totalTransactions,
   mostUsed,
 }: CategorySummaryCardsProps) {
+  const MostUsedIcon = mostUsed ? CATEGORY_ICON_MAP[mostUsed.icon] : Tag;
+  const mostUsedIconClassName = mostUsed
+    ? CATEGORY_COLOR_MAP[mostUsed.color].base
+    : 'text-gray-500';
+
   return (
     <section
       aria-label="Resumo de categorias"
@@ -63,7 +73,8 @@ export function CategorySummaryCards({
         tabular
       />
       <SummaryStatCard
-        icon={PiggyBank}
+        icon={MostUsedIcon}
+        iconClassName={mostUsedIconClassName}
         label="Categoria mais utilizada"
         value={mostUsed ? mostUsed.title : EMPTY_MOST_USED_LABEL}
         title={mostUsed?.title}

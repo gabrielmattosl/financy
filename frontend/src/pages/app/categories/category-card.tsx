@@ -34,7 +34,7 @@ export function CategoryCard({
               onClick={onDelete ? () => onDelete(category) : undefined}
               aria-label={`Excluir categoria ${category.title}`}
             >
-              <Trash className="text-danger size-4" aria-hidden="true" />
+              <Trash className="size-4 text-danger" aria-hidden="true" />
             </Button>
             <Button
               type="button"
@@ -55,7 +55,9 @@ export function CategoryCard({
       </div>
 
       <div className="flex items-center justify-between gap-2 pt-2">
-        <CategoryTag title={category.title} color={category.color} />
+        <div className="min-w-0">
+          <CategoryTag title={category.title} color={category.color} />
+        </div>
         <span className="shrink-0 text-sm text-gray-500 tabular-nums">
           {formatItemCount(category.transactionCount)}
         </span>

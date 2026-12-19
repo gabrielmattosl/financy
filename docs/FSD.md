@@ -471,8 +471,8 @@ Título "Criar conta", subtítulo "Comece a controlar suas finanças ainda hoje"
 
 ### 8.6 Categorias (`/categorias`)
 - Título "Categorias", subtítulo "Organize suas transações por categorias", botão **+ Nova categoria**.
-- Três cartões: **Total de categorias** (ícone `tag`), **Total de transações** (`arrow-up-down`), **Categoria mais utilizada** (`piggy-bank`; nome, ou "—" se não houver). Ícones estimados; o Figma manda.
-- Grade de cartões (3 colunas no desktop): ícone da categoria em quadrado arredondado (fundo `light`, ícone `base`), título, descrição, tag, "N itens", ações lixeira e editar. Esses cartões **não** mostram valor em reais.
+- Três cartões (ícone à esquerda, valor grande em cima e rótulo em maiúsculas embaixo): **Total de categorias** (ícone `tag`), **Total de transações** (`arrow-up-down`), **Categoria mais utilizada** (ícone e cor da própria categoria; se nenhuma tiver transação, ícone `tag` cinza e "—").
+- Grade de cartões (4 colunas no desktop): ícone da categoria em quadrado arredondado (fundo `light`, ícone `base`), título, descrição, tag, "N itens", ações lixeira e editar. Esses cartões **não** mostram valor em reais.
 - **Excluir:** ao clicar na lixeira, o botão **daquela linha** desativa e abre a confirmação; ele é reativado ao cancelar ou ao concluir. Texto com N > 1: *"Excluir categoria?" — "A categoria "{título}" será removida. As {N} transações dela ficarão sem categoria e não serão apagadas, então o saldo não muda. Para recategorizá-las, edite uma a uma."*; com N = 1: *"A categoria "{título}" será removida. A 1 transação dela ficará sem categoria e não será apagada, então o saldo não muda. Para recategorizá-la, edite-a."*; com N = 0: *"A categoria "{título}" será removida."* Botões **Cancelar** e **Excluir categoria** (vermelho); ambos desativados enquanto exclui, exceto Cancelar antes de confirmar. Toast "Categoria excluída."
 - Vazio: "Nenhuma categoria ainda." + botão **+ Nova categoria**.
 
@@ -495,7 +495,7 @@ Título "Nova categoria" (ou "Editar categoria"), subtítulo "Organize suas tran
 | Educação | book-open | green |
 | Salário | briefcase-business | green |
 
-Campos: **Título** (placeholder "Ex.: Alimentação"), **Descrição** (opcional), **Ícone** (grade com os 16, um selecionado), **Cor** (7 amostras, uma selecionada). Botão **Salvar**. `CATEGORY_DUPLICATE` aparece no campo título. Título e descrição têm limite rígido (`maxLength` 40/120), contador "N/40" ou "N/120" junto ao campo atualizado a cada tecla e repetem a regra de texto do servidor (6.1); ao atingir o limite (ou ao colar texto maior, cortado no limite), borda e contador ficam em vermelho com a mensagem de "longo" da seção 6.2.
+Campos: **Título** (placeholder "Ex. Alimentação"), **Descrição** (campo de 1 linha com a dica "Opcional" abaixo), **Ícone** (grade com os 16, um selecionado), **Cor** (7 amostras, uma selecionada). Botão **Salvar**. `CATEGORY_DUPLICATE` aparece no campo título. Título e descrição têm limite rígido (`maxLength` 40/120), contador "N/40" ou "N/120" junto ao campo atualizado a cada tecla e repetem a regra de texto do servidor (6.1); ao atingir o limite (ou ao colar texto maior, cortado no limite), borda e contador ficam em vermelho com a mensagem de "longo" da seção 6.2.
 
 ---
 

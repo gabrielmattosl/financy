@@ -61,7 +61,7 @@ export function Categories() {
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h1 className="text-2xl font-bold text-gray-800">Categorias</h1>
-            <p className="text-sm text-gray-500">Organize suas transações por categorias</p>
+            <p className="text-base text-gray-500">Organize suas transações por categorias</p>
           </div>
           <Button
             type="button"
@@ -88,7 +88,7 @@ export function Categories() {
             {hasCategories ? (
               <section
                 aria-label="Lista de categorias"
-                className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3"
+                className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4"
               >
                 {overview.categories.map((category) => (
                   <CategoryCard

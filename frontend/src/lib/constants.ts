@@ -59,13 +59,13 @@ export const CATEGORY_ICONS: readonly [CategoryIcon, ...CategoryIcon[]] = [
   'TICKET',
   'TOOL_CASE',
   'UTENSILS',
-  'BAGGAGE_CLAIM',
-  'BOOK_OPEN',
-  'DUMBBELL',
-  'GIFT',
-  'HOUSE',
-  'MAILBOX',
   'PAW_PRINT',
+  'HOUSE',
+  'GIFT',
+  'DUMBBELL',
+  'BOOK_OPEN',
+  'BAGGAGE_CLAIM',
+  'MAILBOX',
   'RECEIPT_TEXT',
 ];
 
@@ -118,13 +118,13 @@ export const CATEGORY_COLOR_LABELS: Record<CategoryColor, string> = {
 };
 
 export const CATEGORY_COLORS: readonly [CategoryColor, ...CategoryColor[]] = [
+  'GREEN',
   'BLUE',
   'PURPLE',
   'PINK',
   'RED',
   'ORANGE',
   'YELLOW',
-  'GREEN',
 ];
 
 export interface CategoryColorClasses {

@@ -84,7 +84,7 @@ Inter em tudo. Texto principal 16px (`text-base`) em subtítulos de página e do
 
 - Header fixo no topo: logo à esquerda, links "Dashboard · Transações · Categorias" (ativo em `brand-base` e peso 600), avatar redondo com iniciais à direita (leva ao Perfil).
 - Conteúdo centralizado, largura máxima `1280px` (`--container-content`), margem lateral `48px` no desktop (largura útil `1184px` em `1280px`; `24px` abaixo de `1024px`), `48px` entre cabeçalho e conteúdo no desktop e espaçamento vertical entre blocos `24px`.
-- Grades: dashboard com 3 cards de resumo; categorias com 3 cards de resumo e grid de cartões (3 colunas).
+- Grades: dashboard com 3 cards de resumo; categorias com 3 cards de resumo e grid de cartões (4 colunas no desktop).
 - Páginas de login e cadastro: logo e card central (448px, padding 32px, medido no Figma) alinhados ao topo (logo a 48px do topo) sobre o fundo `gray-100`.
 
 ## Elevação e forma
@@ -104,10 +104,10 @@ Sem sombra nos cartões; borda `gray-200` de 1px, raio 8px. Sombra suave só em 
 - **Atalhos de sugestão de categoria**: fileira de pílulas clicáveis no topo do modal "Nova categoria" (ícone + nome, com a cor da categoria); ao clicar, preenche título, ícone e cor.
 - **Modal de confirmação de exclusão**: título, texto explicativo (para categoria: nº de transações que ficarão sem categoria e que o saldo não muda), botão "Cancelar" (secundário) e botão de excluir em vermelho; ambos seguem a regra de desativar durante a ação.
 - **Tipo da transação**: _Entrada_ verde com `circle-arrow-up`; _Saída_ vermelho com `circle-arrow-down`.
-- **Card de resumo**: ícone no topo (wallet, circle-arrow-up, circle-arrow-down; na tela Categorias: tag, arrow-up-down e piggy-bank, estimados), rótulo `gray-500`, valor grande `gray-800`.
+- **Card de resumo**: no Dashboard, ícone no topo (wallet, circle-arrow-up, circle-arrow-down), rótulo `gray-500`, valor grande `gray-800`. Na tela Categorias, layout horizontal: ícone à esquerda, valor grande `gray-800` em cima e rótulo em maiúsculas `gray-500` embaixo (`tag`, `arrow-up-down` e, em "Categoria mais utilizada", ícone e cor da própria categoria; sem categoria usada, `tag` cinza e "—").
 - **Tabela**: cabeçalho `gray-500` em caixa baixa ou 12–14px, linhas separadas por borda `gray-200`, ações à direita.
 - **Modal (Dialog)**: centralizado, título + subtítulo, botão fechar `x`, rodapé com botão "Salvar" de largura total. Alternância Despesa/Receita em controle segmentado.
-- **Seletor de ícone** (16 opções) e **seletor de cor** (7 cores): grade de botões quadrados; selecionado com borda `brand-base`. No modal de categoria, o placeholder do título é `"Ex.: Alimentação, Saúde, Transporte"` (decisão do usuário, mais exemplos que o Figma) e o padrão ao criar é ícone maleta (`briefcase-business`) e cor azul (`blue`).
+- **Seletor de ícone** (16 opções) e **seletor de cor** (7 cores): grade de botões quadrados; selecionado com borda `brand-base`. No modal de categoria (decisão do usuário em 19/12 de seguir o Figma, substituindo a decisão de 15/12): placeholder do título `"Ex. Alimentação"`, descrição em `Input` de 1 linha (48px) com dica `"Opcional"` abaixo, padrão ao criar é ícone maleta (`briefcase-business`) e cor verde (`green`), ordem dos ícones `briefcase-business, car-front, heart-pulse, piggy-bank, shopping-cart, ticket, tool-case, utensils, paw-print, house, gift, dumbbell, book-open, baggage-claim, mailbox, receipt-text` e ordem das cores `GREEN, BLUE, PURPLE, PINK, RED, ORANGE, YELLOW`.
 
 ## Estados que o Figma não traz (definidos aqui)
 
