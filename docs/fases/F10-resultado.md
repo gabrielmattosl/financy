@@ -850,3 +850,684 @@ dist/assets/index-B6SaNY17.js                              939.08 kB │ gzip: 2
 - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 ✓ built in 831ms
 ```
+
+### Ajuste do Bloco 2
+
+| Item | Commit | Conferido no navegador |
+|---|---|---|
+| 1. Largura dos modais (448 px) em TDD (`utils.test.ts` → `utils.ts` + `data-[size=default]:sm:max-w-auth` nos modais de exclusão) | `ed05032` (`test`), `4d9454a` (`fix`) | Sim (`1280x800`): `CategoryDialog` `448 px`, `DeleteCategoryDialog` `448 px`, `TransactionDialog` `448 px`, `DeleteTransactionDialog` `448 px` (com `shadow-overlay`); cartão de Entrar `448 px`, cabeçalho `1280`/`1184 px` e `<main>` `1280`/`1184 px` inalterados |
+| 2. Ícones dos cartões de resumo de Categorias (`size-6`, `gray-700`, `purple-base`), skeleton e `docs/DESIGN.md` | `6ef2e9a` (`fix`) | Sim (`1280x800`): vazio (`lucide-tag` `24x24` `rgb(55, 65, 81)`, `lucide-arrow-up-down` `24x24` `rgb(147, 51, 234)`, sem categoria `lucide-tag` `24x24` `rgb(55, 65, 81)`); populado com Alimentação/Talheres/Laranja (`lucide-utensils` `24x24` `rgb(234, 88, 12)`) |
+| 3. Testes de caracterização dos 4 modais + prova de mutação | `0cbe300` (`test`) | Não se aplica (somente testes; prova de mutação vermelha registrada abaixo) |
+| 4. Formatação Prettier do projeto nos arquivos do Bloco 2 | `7655ac7` (`style`) | Não se aplica (`prettier --check .` verde nos 20 arquivos corrigidos: 2 em `4d9454a` e 18 em `7655ac7`) |
+| 5. `docs/PRD.md` linha 71 (saldo de categorias em cinza escuro) | `1e5fa7f` (`docs`) | Não se aplica (documentação) |
+
+Notas do ajuste:
+- **Item 1 (TDD):** no commit vermelho (`ed05032`), 4 testes falharam e 1 caso de controle (`cn('text-sm', 'text-gray-500')`) já passou porque tamanho de fonte e cor não conflitam no `tailwind-merge`. No commit verde (`4d9454a`), `AlertDialogContent` usa `data-[size=default]:sm:max-w-sm`; além do `extendTailwindMerge`, foi necessário usar `data-[size=default]:sm:max-w-auth` nos dois modais de exclusão para vencer a especificidade. Na etapa Refatorar, `utils.ts` foi conferido contra o checklist de estilo (14 linhas, puro e mínimo), sem necessidade de alteração adicional.
+- **Item 3 (prova de mutação):** para provar que os 4 testes mordem, foram removidas temporariamente as proteções de fechamento (`preventCloseWhileSaving` + `!isSaving` no `handleOpenChange` nos modais de formulário, que possuem proteção dupla; `!isDeleting` no `handleOpenChange` nos modais de exclusão). Todos os 4 arquivos falharam (`4 failed | 4 passed`). As alterações temporárias nos 4 arquivos de produção foram desfeitas com `git checkout -- ...` e o `git status` confirmou que nenhum arquivo de produção foi modificado.
+
+#### TDD Vermelho — Item 1 (`npm --prefix frontend run test -- src/lib/utils.test.ts`, commit `ed05032`)
+```text
+npm notice run financy-frontend@0.0.0 test
+npm notice run vitest run src/lib/utils.test.ts
+
+ RUN  v5.1.2 /home/gabezin/projetos/financy/frontend
+
+
+ ❯ src/lib/utils.test.ts [queued]
+
+ Test Files 0 passed (1)
+      Tests 0 passed (0)
+   Start at 16:30:21
+   Duration 703ms
+ ❯ src/lib/utils.test.ts (5 tests | 4 failed) 17ms
+   ❯ cn (5)
+     × resolve conflito entre "sm:max-w-sm" e "sm:max-w-auth" mantendo "sm:max-w-auth" 13ms
+     × resolve conflito entre "max-w-sm" e "max-w-content" mantendo "max-w-content" 1ms
+     × resolve conflito entre "shadow-lg" e "shadow-overlay" mantendo "shadow-overlay" 1ms
+     × resolve conflito entre "data-[size=default]:sm:max-w-sm" e "data-[size=default]:sm:max-w-auth" mantendo "data-[size=default]:sm:max-w-auth" 1ms
+     ✓ mantém classes que não conflitam (controle) 0ms
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lib/utils.test.ts > cn > resolve conflito entre "sm:max-w-sm" e "sm:max-w-auth" mantendo "sm:max-w-auth"
+AssertionError: expected 'sm:max-w-sm sm:max-w-auth' to be 'sm:max-w-auth' // Object.is equality
+
+Expected: "sm:max-w-auth"
+Received: "sm:max-w-sm sm:max-w-auth"
+
+ ❯ src/lib/utils.test.ts:16:42
+     14|     ],
+     15|   ])('resolve conflito entre "%s" e "%s" mantendo "%s"', (baseClass, o…
+     16|     expect(cn(baseClass, overrideClass)).toBe(expected);
+       |                                          ^
+     17|   });
+     18|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  src/lib/utils.test.ts > cn > resolve conflito entre "max-w-sm" e "max-w-content" mantendo "max-w-content"
+AssertionError: expected 'max-w-sm max-w-content' to be 'max-w-content' // Object.is equality
+
+Expected: "max-w-content"
+Received: "max-w-sm max-w-content"
+
+ ❯ src/lib/utils.test.ts:16:42
+     14|     ],
+     15|   ])('resolve conflito entre "%s" e "%s" mantendo "%s"', (baseClass, o…
+     16|     expect(cn(baseClass, overrideClass)).toBe(expected);
+       |                                          ^
+     17|   });
+     18|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  src/lib/utils.test.ts > cn > resolve conflito entre "shadow-lg" e "shadow-overlay" mantendo "shadow-overlay"
+AssertionError: expected 'shadow-lg shadow-overlay' to be 'shadow-overlay' // Object.is equality
+
+Expected: "shadow-overlay"
+Received: "shadow-lg shadow-overlay"
+
+ ❯ src/lib/utils.test.ts:16:42
+     14|     ],
+     15|   ])('resolve conflito entre "%s" e "%s" mantendo "%s"', (baseClass, o…
+     16|     expect(cn(baseClass, overrideClass)).toBe(expected);
+       |                                          ^
+     17|   });
+     18|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  src/lib/utils.test.ts > cn > resolve conflito entre "data-[size=default]:sm:max-w-sm" e "data-[size=default]:sm:max-w-auth" mantendo "data-[size=default]:sm:max-w-auth"
+AssertionError: expected 'data-[size=default]:sm:max-w-sm data-…' to be 'data-[size=default]:sm:max-w-auth' // Object.is equality
+
+Expected: "data-[size=default]:sm:max-w-auth"
+Received: "data-[size=default]:sm:max-w-sm data-[size=default]:sm:max-w-auth"
+
+ ❯ src/lib/utils.test.ts:16:42
+     14|     ],
+     15|   ])('resolve conflito entre "%s" e "%s" mantendo "%s"', (baseClass, o…
+     16|     expect(cn(baseClass, overrideClass)).toBe(expected);
+       |                                          ^
+     17|   });
+     18|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 1 passed (5)
+   Start at  16:30:21
+   Duration  835ms (environment 90%, transform 5%, tests 2%, import 1%, setup 1%, worker 1%)
+```
+
+#### Vermelho provocado — Item 3 (proteções de fechamento removidas temporariamente)
+```text
+npm notice run financy-frontend@0.0.0 test
+npm notice run vitest run src/pages/app/categories/category-dialog.test.tsx src/pages/app/categories/delete-category-dialog.test.tsx src/components/transaction-dialog.test.tsx src/pages/app/transactions/delete-transaction-dialog.test.tsx
+
+ RUN  v5.1.2 /home/gabezin/projetos/financy/frontend
+
+
+ ❯ src/components/transaction-dialog.test.tsx [queued]
+
+ Test Files 0 passed (4)
+      Tests 0 passed (0)
+   Start at 16:32:02
+   Duration 601ms
+
+ ❯ src/components/transaction-dialog.test.tsx [queued]
+ ❯ src/pages/app/categories/category-dialog.test.tsx [queued]
+ ❯ src/pages/app/categories/delete-category-dialog.test.tsx [queued]
+ ❯ src/pages/app/transactions/delete-transaction-dialog.test.tsx [queued]
+
+ Test Files 0 passed (4)
+      Tests 0 passed (0)
+   Start at 16:32:02
+   Duration 901ms
+
+ ❯ src/components/transaction-dialog.test.tsx [queued]
+ ❯ src/pages/app/categories/category-dialog.test.tsx [queued]
+ ❯ src/pages/app/categories/delete-category-dialog.test.tsx [queued]
+ ❯ src/pages/app/transactions/delete-transaction-dialog.test.tsx 0/2
+
+ Test Files 0 passed (4)
+      Tests 0 passed (2)
+   Start at 16:32:02
+   Duration 1.42s
+
+ ❯ src/components/transaction-dialog.test.tsx 0/2
+ ❯ src/pages/app/categories/category-dialog.test.tsx 0/2
+ ❯ src/pages/app/categories/delete-category-dialog.test.tsx 0/2
+ ❯ src/pages/app/transactions/delete-transaction-dialog.test.tsx 0/2
+
+ Test Files 0 passed (4)
+      Tests 0 passed (8)
+   Start at 16:32:02
+   Duration 1.52s
+ ❯ src/pages/app/categories/delete-category-dialog.test.tsx (2 tests | 1 failed) 195ms
+   ❯ DeleteCategoryDialog (2)
+     × não fecha com Esc nem com clique fora enquanto exclui 168ms
+     ✓ fecha com Esc sem excluir 25ms
+
+ ❯ src/components/transaction-dialog.test.tsx 0/2
+ ❯ src/pages/app/categories/category-dialog.test.tsx 0/2
+ ❯ src/pages/app/transactions/delete-transaction-dialog.test.tsx 1/2
+
+ Test Files 1 failed | 0 passed (4)
+      Tests 2 failed | 1 passed (8)
+   Start at 16:32:02
+   Duration 1.62s
+ ❯ src/pages/app/transactions/delete-transaction-dialog.test.tsx (2 tests | 1 failed) 190ms
+   ❯ DeleteTransactionDialog (2)
+     × não fecha com Esc nem com clique fora enquanto exclui 164ms
+     ✓ fecha com Esc sem excluir 25ms
+
+ ❯ src/components/transaction-dialog.test.tsx 0/2
+ ❯ src/pages/app/categories/category-dialog.test.tsx 1/2
+
+ Test Files 2 failed | 0 passed (4)
+      Tests 3 failed | 2 passed (8)
+   Start at 16:32:02
+   Duration 1.82s
+ ❯ src/pages/app/categories/category-dialog.test.tsx (2 tests | 1 failed) 317ms
+   ❯ CategoryDialog (2)
+     × não fecha com Esc nem com clique fora enquanto salva 234ms
+     ✓ fecha com Esc sem salvar e reabre com os campos limpos 82ms
+ ❯ src/components/transaction-dialog.test.tsx (2 tests | 1 failed) 336ms
+   ❯ TransactionDialog (2)
+     × não fecha com Esc nem com clique fora enquanto salva 236ms
+     ✓ fecha com Esc sem salvar e reabre com os campos limpos 98ms
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/components/transaction-dialog.test.tsx > TransactionDialog > não fecha com Esc nem com clique fora enquanto salva
+AssertionError: expected "vi.fn()" to not be called at all, but actually been called 1 times
+
+Received:
+
+  1st vi.fn() call:
+
+    Array []
+
+
+Number of calls: 1
+
+ ❯ src/components/transaction-dialog.test.tsx:97:25
+     95|     fireEvent.click(overlay);
+     96|
+     97|     expect(onClose).not.toHaveBeenCalled();
+       |                         ^
+     98|     expect(screen.getByRole('dialog')).toBeTruthy();
+     99|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  src/pages/app/categories/category-dialog.test.tsx > CategoryDialog > não fecha com Esc nem com clique fora enquanto salva
+AssertionError: expected "vi.fn()" to not be called at all, but actually been called 1 times
+
+Received:
+
+  1st vi.fn() call:
+
+    Array []
+
+
+Number of calls: 1
+
+ ❯ src/pages/app/categories/category-dialog.test.tsx:66:25
+     64|     fireEvent.click(overlay);
+     65|
+     66|     expect(onClose).not.toHaveBeenCalled();
+       |                         ^
+     67|     expect(screen.getByRole('dialog')).toBeTruthy();
+     68|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  src/pages/app/categories/delete-category-dialog.test.tsx > DeleteCategoryDialog > não fecha com Esc nem com clique fora enquanto exclui
+AssertionError: expected "vi.fn()" to not be called at all, but actually been called 1 times
+
+Received:
+
+  1st vi.fn() call:
+
+    Array []
+
+
+Number of calls: 1
+
+ ❯ src/pages/app/categories/delete-category-dialog.test.tsx:71:25
+     69|     fireEvent.click(overlay);
+     70|
+     71|     expect(onClose).not.toHaveBeenCalled();
+       |                         ^
+     72|     expect(screen.getByRole('alertdialog')).toBeTruthy();
+     73|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  src/pages/app/transactions/delete-transaction-dialog.test.tsx > DeleteTransactionDialog > não fecha com Esc nem com clique fora enquanto exclui
+AssertionError: expected "vi.fn()" to not be called at all, but actually been called 1 times
+
+Received:
+
+  1st vi.fn() call:
+
+    Array []
+
+
+Number of calls: 1
+
+ ❯ src/pages/app/transactions/delete-transaction-dialog.test.tsx:87:25
+     85|     fireEvent.click(overlay);
+     86|
+     87|     expect(onClose).not.toHaveBeenCalled();
+       |                         ^
+     88|     expect(onDeleted).not.toHaveBeenCalled();
+     89|     expect(screen.getByRole('alertdialog')).toBeTruthy();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  4 failed (4)
+      Tests  4 failed | 4 passed (8)
+   Start at  16:32:02
+   Duration  1.90s (import 44%, environment 32%, tests 16%, transform 7%)
+```
+
+#### Frontend — `lint`
+```text
+npm notice run financy-frontend@0.0.0 lint
+npm notice run eslint .
+```
+
+#### Frontend — `typecheck`
+```text
+npm notice run financy-frontend@0.0.0 typecheck
+npm notice run tsc -p tsconfig.app.json --noEmit && tsc -p tsconfig.node.json --noEmit
+```
+
+#### Frontend — `test`
+```text
+npm notice run financy-frontend@0.0.0 test
+npm notice run vitest run
+
+ RUN  v5.1.2 /home/gabezin/projetos/financy/frontend
+
+
+ Test Files 0 passed (24)
+      Tests 0 passed (0)
+   Start at 16:55:46
+   Duration 908ms
+
+ ❯ src/lib/session.test.ts [queued]
+
+ Test Files 0 passed (24)
+      Tests 0 passed (0)
+   Start at 16:55:46
+   Duration 1.11s
+
+ ❯ src/components/nav-link.test.tsx [queued]
+ ❯ src/components/query-error-state.test.tsx [queued]
+ ❯ src/components/transaction-dialog.test.tsx [queued]
+ ❯ src/lib/category-validation.test.ts [queued]
+ ❯ src/lib/session.test.ts [queued]
+ ❯ src/lib/transaction-filters.test.ts 0/21
+ ❯ src/pages/app/categories/category-dialog.test.tsx [queued]
+ ❯ src/pages/app/categories/delete-category-dialog.test.tsx [queued]
+ ❯ src/pages/app/profile/profile.test.tsx [queued]
+ ❯ src/pages/app/transactions/delete-transaction-dialog.test.tsx [queued]
+ ❯ src/routes.test.tsx [queued]
+
+ Test Files 0 passed (24)
+      Tests 0 passed (21)
+   Start at 16:55:46
+   Duration 1.33s
+ ✓ src/lib/transaction-filters.test.ts (21 tests) 27ms
+
+ ❯ src/components/nav-link.test.tsx 0/2
+ ❯ src/components/query-error-state.test.tsx [queued]
+ ❯ src/components/transaction-dialog.test.tsx [queued]
+ ❯ src/lib/category-validation.test.ts [queued]
+ ❯ src/lib/session.test.ts [queued]
+ ❯ src/lib/transaction-filters.test.ts 21/21
+ ❯ src/pages/app/categories/category-dialog.test.tsx [queued]
+ ❯ src/pages/app/categories/delete-category-dialog.test.tsx [queued]
+ ❯ src/pages/app/profile/profile.test.tsx [queued]
+ ❯ src/pages/app/transactions/delete-transaction-dialog.test.tsx [queued]
+ ❯ src/routes.test.tsx [queued]
+
+ Test Files 1 passed (24)
+      Tests 21 passed (23)
+   Start at 16:55:46
+   Duration 1.53s
+ ✓ src/lib/category-validation.test.ts (27 tests) 21ms
+
+ ❯ src/components/nav-link.test.tsx 0/2
+ ❯ src/components/query-error-state.test.tsx [queued]
+ ❯ src/components/transaction-dialog.test.tsx [queued]
+ ❯ src/lib/category-validation.test.ts 27/27
+ ❯ src/lib/session.test.ts 1/6
+ ❯ src/lib/transaction-filters.test.ts 21/21
+ ❯ src/pages/app/categories/category-dialog.test.tsx [queued]
+ ❯ src/pages/app/categories/delete-category-dialog.test.tsx [queued]
+ ❯ src/pages/app/profile/profile.test.tsx [queued]
+ ❯ src/pages/app/transactions/delete-transaction-dialog.test.tsx [queued]
+ ❯ src/routes.test.tsx [queued]
+
+ Test Files 2 passed (24)
+      Tests 49 passed (56)
+   Start at 16:55:46
+   Duration 1.63s
+ ✓ src/lib/session.test.ts (6 tests) 26ms
+ ✓ src/components/nav-link.test.tsx (2 tests) 161ms
+
+ ❯ src/components/nav-link.test.tsx 2/2
+ ❯ src/components/query-error-state.test.tsx 0/3
+ ❯ src/components/transaction-dialog.test.tsx [queued]
+ ❯ src/lib/category-validation.test.ts 27/27
+ ❯ src/lib/session.test.ts 6/6
+ ❯ src/lib/transaction-filters.test.ts 21/21
+ ❯ src/pages/app/categories/category-dialog.test.tsx [queued]
+ ❯ src/pages/app/categories/delete-category-dialog.test.tsx [queued]
+ ❯ src/pages/app/profile/profile.test.tsx [queued]
+ ❯ src/pages/app/transactions/delete-transaction-dialog.test.tsx [queued]
+ ❯ src/routes.test.tsx [queued]
+
+ Test Files 4 passed (24)
+      Tests 56 passed (59)
+   Start at 16:55:46
+   Duration 1.83s
+
+ ❯ src/components/nav-link.test.tsx 2/2
+ ❯ src/components/query-error-state.test.tsx 1/3
+ ❯ src/components/transaction-dialog.test.tsx [queued]
+ ❯ src/lib/category-validation.test.ts 27/27
+ ❯ src/lib/session.test.ts 6/6
+ ❯ src/lib/transaction-filters.test.ts 21/21
+ ❯ src/pages/app/categories/category-dialog.test.tsx [queued]
+ ❯ src/pages/app/categories/delete-category-dialog.test.tsx [queued]
+ ❯ src/pages/app/profile/profile.test.tsx [queued]
+ ❯ src/pages/app/transactions/delete-transaction-dialog.test.tsx [queued]
+ ❯ src/routes.test.tsx [queued]
+
+ Test Files 4 passed (24)
+      Tests 57 passed (59)
+   Start at 16:55:46
+   Duration 2.03s
+ ✓ src/components/query-error-state.test.tsx (3 tests) 201ms
+
+ ❯ src/components/nav-link.test.tsx 2/2
+ ❯ src/components/query-error-state.test.tsx 3/3
+ ❯ src/components/transaction-dialog.test.tsx [queued]
+ ❯ src/lib/category-validation.test.ts 27/27
+ ❯ src/lib/session.test.ts 6/6
+ ❯ src/lib/transaction-filters.test.ts 21/21
+ ❯ src/pages/app/categories/category-dialog.test.tsx [queued]
+ ❯ src/pages/app/categories/delete-category-dialog.test.tsx [queued]
+ ❯ src/pages/app/profile/profile.test.tsx [queued]
+ ❯ src/pages/app/transactions/delete-transaction-dialog.test.tsx 0/2
+ ❯ src/routes.test.tsx [queued]
+
+ Test Files 5 passed (24)
+      Tests 59 passed (61)
+   Start at 16:55:46
+   Duration 2.33s
+
+
+ ❯ src/components/nav-link.test.tsx 2/2
+ ❯ src/components/query-error-state.test.tsx 3/3
+ ❯ src/components/transaction-dialog.test.tsx [queued]
+ ❯ src/lib/category-validation.test.ts 27/27
+ ❯ src/lib/session.test.ts 6/6
+ ❯ src/pages/app/categories/category-dialog.test.tsx 0/2
+ ❯ src/pages/app/categories/delete-category-dialog.test.tsx 0/2
+ ❯ src/pages/app/profile/profile.test.tsx [queued]
+ ❯ src/pages/app/transactions/delete-transaction-dialog.test.tsx 0/2
+ ❯ src/routes.test.tsx [queued]
+
+ Test Files 5 passed (24)
+      Tests 59 passed (65)
+   Start at 16:55:46
+   Duration 2.53s
+
+
+
+ ❯ src/components/nav-link.test.tsx 2/2
+ ❯ src/components/query-error-state.test.tsx 3/3
+ ❯ src/components/transaction-dialog.test.tsx 0/2
+ ❯ src/lib/transaction-validation.test.ts [queued]
+ ❯ src/pages/app/categories/category-dialog.test.tsx 0/2
+ ❯ src/pages/app/categories/delete-category-dialog.test.tsx 0/2
+ ❯ src/pages/app/profile/profile.test.tsx [queued]
+ ❯ src/pages/app/transactions/delete-transaction-dialog.test.tsx 0/2
+ ❯ src/routes.test.tsx [queued]
+
+ Test Files 5 passed (24)
+      Tests 59 passed (67)
+   Start at 16:55:46
+   Duration 2.63s
+ ✓ src/pages/app/categories/delete-category-dialog.test.tsx (2 tests) 287ms
+ ✓ src/pages/app/transactions/delete-transaction-dialog.test.tsx (2 tests) 288ms
+
+
+ ❯ src/components/transaction-dialog.test.tsx 0/2
+ ❯ src/lib/format.test.ts [queued]
+ ❯ src/lib/transaction-validation.test.ts [queued]
+ ❯ src/pages/app/categories/category-dialog.test.tsx 0/2
+ ❯ src/pages/app/categories/delete-category-dialog.test.tsx 2/2
+ ❯ src/pages/app/profile/profile.test.tsx [queued]
+ ❯ src/pages/app/transactions/delete-transaction-dialog.test.tsx 2/2
+ ❯ src/routes.test.tsx [queued]
+
+ Test Files 7 passed (24)
+      Tests 63 passed (67)
+   Start at 16:55:46
+   Duration 2.73s
+ ✓ src/lib/transaction-validation.test.ts (20 tests) 25ms
+
+ ❯ src/components/transaction-dialog.test.tsx 0/2
+ ❯ src/lib/format.test.ts [queued]
+ ❯ src/lib/transaction-validation.test.ts 20/20
+ ❯ src/pages/app/categories/category-dialog.test.tsx 0/2
+ ❯ src/pages/app/profile/profile.test.tsx [queued]
+ ❯ src/routes.test.tsx [queued]
+ ❯ src/store/auth.test.ts [queued]
+
+ Test Files 8 passed (24)
+      Tests 83 passed (87)
+   Start at 16:55:46
+   Duration 2.83s
+ ✓ src/lib/format.test.ts (43 tests) 16ms
+
+ ❯ src/components/transaction-dialog.test.tsx 0/2
+ ❯ src/lib/auth-validation.test.ts [queued]
+ ❯ src/lib/format.test.ts 43/43
+ ❯ src/lib/transaction-validation.test.ts 20/20
+ ❯ src/pages/app/categories/category-dialog.test.tsx 0/2
+ ❯ src/pages/app/profile/profile.test.tsx [queued]
+ ❯ src/routes.test.tsx [queued]
+ ❯ src/store/auth.test.ts [queued]
+
+ Test Files 9 passed (24)
+      Tests 126 passed (130)
+   Start at 16:55:46
+   Duration 2.93s
+
+ ❯ src/components/transaction-dialog.test.tsx 0/2
+ ❯ src/lib/auth-validation.test.ts [queued]
+ ❯ src/lib/format.test.ts 43/43
+ ❯ src/lib/transaction-validation.test.ts 20/20
+ ❯ src/pages/app/categories/category-dialog.test.tsx 1/2
+ ❯ src/pages/app/profile/profile.test.tsx [queued]
+ ❯ src/routes.test.tsx [queued]
+ ❯ src/store/auth.test.ts 0/13
+
+ Test Files 9 passed (24)
+      Tests 127 passed (143)
+   Start at 16:55:46
+   Duration 3.03s
+ ✓ src/store/auth.test.ts (13 tests) 22ms
+ ✓ src/pages/app/categories/category-dialog.test.tsx (2 tests) 580ms
+   ✓ CategoryDialog (2)
+     ✓ não fecha com Esc nem com clique fora enquanto salva 395ms
+ ✓ src/lib/auth-validation.test.ts (21 tests) 21ms
+
+ ❯ src/components/transaction-dialog.test.tsx 1/2
+ ❯ src/lib/auth-validation.test.ts 21/21
+ ❯ src/lib/format.test.ts 43/43
+ ❯ src/lib/transaction-validation.test.ts 20/20
+ ❯ src/pages/app/categories/category-dialog.test.tsx 2/2
+ ❯ src/pages/app/profile/profile.test.tsx [queued]
+ ❯ src/routes.test.tsx [queued]
+ ❯ src/store/auth.test.ts 13/13
+
+ Test Files 12 passed (24)
+      Tests 163 passed (164)
+   Start at 16:55:46
+   Duration 3.13s
+ ✓ src/components/transaction-dialog.test.tsx (2 tests) 558ms
+   ✓ TransactionDialog (2)
+     ✓ não fecha com Esc nem com clique fora enquanto salva 367ms
+
+ ❯ src/lib/auth-validation.test.ts 21/21
+ ❯ src/lib/dates.test.ts [queued]
+ ❯ src/lib/format.test.ts 43/43
+ ❯ src/pages/app/categories/category-dialog.test.tsx 2/2
+ ❯ src/pages/app/profile/profile.test.tsx [queued]
+ ❯ src/routes.test.tsx [queued]
+ ❯ src/store/auth.test.ts 13/13
+
+ Test Files 13 passed (24)
+      Tests 164 passed (164)
+   Start at 16:55:46
+   Duration 3.23s
+ ✓ src/lib/dates.test.ts (15 tests) 15ms
+
+ ❯ src/lib/auth-validation.test.ts 21/21
+ ❯ src/lib/format.test.ts 43/43
+ ❯ src/pages/app/categories/category-dialog.test.tsx 2/2
+ ❯ src/pages/app/profile/profile.test.tsx 0/7
+ ❯ src/routes.test.tsx [queued]
+ ❯ src/store/auth.test.ts 13/13
+
+ Test Files 14 passed (24)
+      Tests 179 passed (186)
+   Start at 16:55:46
+   Duration 3.54s
+
+ ❯ src/lib/auth-validation.test.ts 21/21
+ ❯ src/lib/pagination.test.ts [queued]
+ ❯ src/pages/app/categories/category-dialog.test.tsx 2/2
+ ❯ src/pages/app/profile/profile.test.tsx 0/7
+ ❯ src/routes.test.tsx 0/13
+ ❯ src/store/auth.test.ts 13/13
+
+ Test Files 14 passed (24)
+      Tests 179 passed (199)
+   Start at 16:55:46
+   Duration 3.74s
+ ✓ src/lib/pagination.test.ts (11 tests) 11ms
+ ✓ src/lib/amount-input.test.ts (19 tests) 9ms
+
+ ❯ src/lib/auth-validation.test.ts 21/21
+ ❯ src/pages/app/categories/category-dialog.test.tsx 2/2
+ ❯ src/pages/app/profile/profile.test.tsx 0/7
+ ❯ src/routes.test.tsx 1/13
+
+ Test Files 16 passed (24)
+      Tests 210 passed (229)
+   Start at 16:55:46
+   Duration 3.84s
+ ✓ src/lib/utils.test.ts (5 tests) 16ms
+
+ ❯ src/lib/session-sync.test.ts [queued]
+ ❯ src/pages/app/profile/profile.test.tsx 2/7
+ ❯ src/routes.test.tsx 4/13
+
+ Test Files 17 passed (24)
+      Tests 220 passed (234)
+   Start at 16:55:46
+   Duration 3.94s
+ ✓ src/lib/session-sync.test.ts (4 tests) 10ms
+
+ ❯ src/lib/apollo.test.ts [queued]
+ ❯ src/pages/app/categories/delete-category-message.test.ts [queued]
+ ❯ src/pages/app/profile/profile.test.tsx 2/7
+ ❯ src/routes.test.tsx 6/13
+
+ Test Files 18 passed (24)
+      Tests 226 passed (238)
+   Start at 16:55:46
+   Duration 4.04s
+ ✓ src/pages/app/categories/delete-category-message.test.ts (3 tests) 4ms
+ ✓ src/pages/app/profile/profile-helpers.test.ts (6 tests) 5ms
+ ✓ src/pages/app/profile/profile.test.tsx (7 tests) 577ms
+
+ ❯ src/lib/apollo.test.ts [queued]
+ ❯ src/pages/app/dashboard/dashboard-helpers.test.ts [queued]
+ ❯ src/routes.test.tsx 7/13
+
+ Test Files 21 passed (24)
+      Tests 241 passed (247)
+   Start at 16:55:46
+   Duration 4.14s
+ ✓ src/routes.test.tsx (13 tests) 657ms
+ ✓ src/pages/app/dashboard/dashboard-helpers.test.ts (3 tests) 5ms
+
+ ❯ src/lib/apollo.test.ts 0/2
+
+ Test Files 23 passed (24)
+      Tests 250 passed (252)
+   Start at 16:55:46
+   Duration 4.44s
+ ✓ src/lib/apollo.test.ts (2 tests) 6ms
+
+ Test Files  24 passed (24)
+      Tests  252 passed (252)
+   Start at  16:55:46
+   Duration  4.54s (environment 55%, import 27%, tests 9%, transform 8%, setup 1%)
+
+Environment  jsdom was created 24 times · 21.90s total, 55% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+```
+
+#### Frontend — `build`
+```text
+npm notice run financy-frontend@0.0.0 build
+npm notice run vite build
+vite v8.4.3 building client environment for production...
+transforming (1055) node_modules/lucide-react/dist/esm/icons/check-line.mjs
+transforming (2522) node_modules/lucide-react/dist/esm/icons/equal-not.mjs
+transforming (3149) src/assets/Logo.svg
+✓ 3150 modules transformed.
+rendering chunks (1)...
+computing gzip size...
+dist/index.html                                              0.39 kB │ gzip:   0.26 kB
+dist/assets/Logo-DqlRxsVm.svg                                6.19 kB │ gzip:   2.33 kB
+dist/assets/inter-vietnamese-wght-normal-DhWuCktV.woff2     10.30 kB
+dist/assets/inter-greek-ext-wght-normal-B3KD7d9_.woff2      11.33 kB
+dist/assets/inter-cyrillic-wght-normal-2agz58b6.woff2       18.78 kB
+dist/assets/inter-greek-wght-normal-Cya7PFu9.woff2          18.90 kB
+dist/assets/inter-cyrillic-ext-wght-normal-msQlbvh4.woff2   25.98 kB
+dist/assets/inter-latin-wght-normal-B-_oQOMI.woff2          48.36 kB
+dist/assets/inter-latin-ext-wght-normal-D1UEuuI2.woff2      85.16 kB
+dist/assets/index-DRFpmb3r.css                              61.50 kB │ gzip:  11.38 kB
+dist/assets/index-CIlrCtMq.js                              940.21 kB │ gzip: 284.27 kB
+
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 758ms
+```
+
+#### Frontend — `prettier --check .`
+```text
+npm notice run financy-frontend@0.0.0 npx
+npm notice run 'prettier' --check .
+Checking formatting...
+.env.env.example.prettierignore.prettierrccomponents.jsoneslint.config.mjsindex.htmlpackage-lock.jsonpackage.jsonsrc/app.tsxsrc/assets/Logo.svgsrc/components/account-menu.tsxsrc/components/auth-checking-skeleton.tsxsrc/components/category-icon.tsxsrc/components/category-tag.tsxsrc/components/form-field.tsxsrc/components/header.tsxsrc/components/nav-link.test.tsxsrc/components/nav-link.tsxsrc/components/or-divider.tsxsrc/components/password-field.tsxsrc/components/query-error-state.test.tsxsrc/components/query-error-state.tsxsrc/components/transaction-dialog.test.tsxsrc/components/transaction-dialog.tsxsrc/components/transaction-type-badge.tsxsrc/components/transaction-type-toggle.tsxsrc/components/ui/alert-dialog.tsxsrc/components/ui/alert.tsxsrc/components/ui/avatar.tsxsrc/components/ui/button.tsxsrc/components/ui/card.tsxsrc/components/ui/checkbox.tsxsrc/components/ui/dialog.tsxsrc/components/ui/dropdown-menu.tsxsrc/components/ui/input.tsxsrc/components/ui/label.tsxsrc/components/ui/select.tsxsrc/components/ui/separator.tsxsrc/components/ui/skeleton.tsxsrc/components/ui/sonner.tsxsrc/components/ui/spinner.tsxsrc/components/uncategorized-tag.tsxsrc/graphql/categories.tssrc/graphql/create-category.tssrc/graphql/create-transaction.tssrc/graphql/dashboard.tssrc/graphql/delete-category.tssrc/graphql/delete-transaction.tssrc/graphql/login.tssrc/graphql/me.tssrc/graphql/register.tssrc/graphql/transactions.tssrc/graphql/types.tssrc/graphql/update-category.tssrc/graphql/update-profile.tssrc/graphql/update-transaction.tssrc/index.csssrc/lib/amount-input.test.tssrc/lib/amount-input.tssrc/lib/apollo.test.tssrc/lib/apollo.tssrc/lib/auth-validation.test.tssrc/lib/auth-validation.tssrc/lib/category-validation.test.tssrc/lib/category-validation.tssrc/lib/constants.tssrc/lib/dates.test.tssrc/lib/dates.tssrc/lib/env.tssrc/lib/format.test.tssrc/lib/format.tssrc/lib/graphql-errors.tssrc/lib/pagination.test.tssrc/lib/pagination.tssrc/lib/session-sync.test.tssrc/lib/session-sync.tssrc/lib/session.test.tssrc/lib/session.tssrc/lib/text-validation.tssrc/lib/transaction-filters.test.tssrc/lib/transaction-filters.tssrc/lib/transaction-validation.test.tssrc/lib/transaction-validation.tssrc/lib/use-sign-out.tssrc/lib/utils.test.tssrc/lib/utils.tssrc/main.tsxsrc/pages/_layouts/app.tsxsrc/pages/_layouts/auth.tsxsrc/pages/404.tsxsrc/pages/app/categories/categories-empty-state.tsxsrc/pages/app/categories/categories-skeleton.tsxsrc/pages/app/categories/categories.tsxsrc/pages/app/categories/category-appearance-pickers.tsxsrc/pages/app/categories/category-card.tsxsrc/pages/app/categories/category-dialog.test.tsxsrc/pages/app/categories/category-dialog.tsxsrc/pages/app/categories/category-summary-cards.tsxsrc/pages/app/categories/delete-category-dialog.test.tsxsrc/pages/app/categories/delete-category-dialog.tsxsrc/pages/app/categories/delete-category-message.test.tssrc/pages/app/categories/delete-category-message.tssrc/pages/app/dashboard/dashboard-categories-summary.tsxsrc/pages/app/dashboard/dashboard-helpers.test.tssrc/pages/app/dashboard/dashboard-helpers.tssrc/pages/app/dashboard/dashboard-recent-transactions.tsxsrc/pages/app/dashboard/dashboard-section-header.tsxsrc/pages/app/dashboard/dashboard-skeleton.tsxsrc/pages/app/dashboard/dashboard-summary-cards.tsxsrc/pages/app/dashboard/dashboard.tsxsrc/pages/app/profile/profile-header.tsxsrc/pages/app/profile/profile-helpers.test.tssrc/pages/app/profile/profile-helpers.tssrc/pages/app/profile/profile.test.tsxsrc/pages/app/profile/profile.tsxsrc/pages/app/transactions/delete-transaction-dialog.test.tsxsrc/pages/app/transactions/delete-transaction-dialog.tsxsrc/pages/app/transactions/transaction-filters-bar.tsxsrc/pages/app/transactions/transactions-empty-state.tsxsrc/pages/app/transactions/transactions-pagination.tsxsrc/pages/app/transactions/transactions-skeleton.tsxsrc/pages/app/transactions/transactions-table.tsxsrc/pages/app/transactions/transactions.tsxsrc/pages/auth/sign-in.tsxsrc/pages/auth/sign-up.tsxsrc/pages/error.tsxsrc/routes.test.tsxsrc/routes.tsxsrc/store/auth.test.tssrc/store/auth.tssrc/test-setup.tstsconfig.app.jsontsconfig.app.tsbuildinfotsconfig.jsontsconfig.node.jsontsconfig.node.tsbuildinfovite.config.tsvitest.config.tsAll matched files use Prettier code style!
+```

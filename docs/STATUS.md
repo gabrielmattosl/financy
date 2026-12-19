@@ -4,7 +4,7 @@ Atualizado pelo agente ao fim de cada sessão.
 
 ## Resumo
 - Fase atual: F10 (Revisão final) — Blocos 1 e 2 concluídos em `chore/revisao-final` (aguardando Bloco 3)
-- Última tarefa concluída: F10 Bloco 2 — ajustes visuais do Figma (itens 1 a 15, com item 14 em TDD), conferência no `navegador-teste` em 1280, 1024 e 768 px, e atualização de `FSD.md`, `DESIGN.md` e `ERROS.md`
+- Última tarefa concluída: F10 Bloco 2 + ajuste do Bloco 2 — correções de largura dos modais (448 px, TDD), ícones de resumo de Categorias (24 px, `gray-700` e `purple-base`), testes de caracterização dos 4 modais, formatação Prettier do projeto e `PRD.md` linha 71, conferidos no `navegador-teste` em 1280 px
 - Próxima tarefa: F10 Bloco 3 (`README.md`, checklist do desafio e prova do zero) na branch `chore/revisao-final`
 
 ## Tarefas
@@ -37,4 +37,4 @@ Atualizado pelo agente ao fim de cada sessão.
 | F9 Brief (dashboard e perfil) | `docs/f9-brief` | #32 | concluída | Brief dos 2 blocos da F9 em `docs/fases/F9-brief.md` |
 | F9 Dashboard e Perfil | `feat/front-dashboard-perfil` | #33 | concluída | Blocos 1 (Dashboard) e 2 (Perfil) concluídos e conferidos no `navegador-teste` com isolamento entre contas; 238 testes no front e 369 no back verdes |
 | F10 Brief (revisão final) | `docs/f10-brief` | #34 | concluída | Brief dos 3 blocos da F10 em `docs/fases/F10-brief.md` |
-| F10 Revisão final | `chore/revisao-final` | — | em andamento | Blocos 1 e 2 concluídos e conferidos no `navegador-teste` (239 testes no front e 369 no back verdes); aguardando Bloco 3 |
+| F10 Revisão final | `chore/revisao-final` | — | em andamento | Blocos 1 e 2 (com ajuste) concluídos e conferidos no `navegador-teste` (252 testes no front e 369 no back verdes); aguardando Bloco 3 |
