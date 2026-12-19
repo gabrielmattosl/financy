@@ -1531,3 +1531,1298 @@ npm notice run 'prettier' --check .
 Checking formatting...
 .env.env.example.prettierignore.prettierrccomponents.jsoneslint.config.mjsindex.htmlpackage-lock.jsonpackage.jsonsrc/app.tsxsrc/assets/Logo.svgsrc/components/account-menu.tsxsrc/components/auth-checking-skeleton.tsxsrc/components/category-icon.tsxsrc/components/category-tag.tsxsrc/components/form-field.tsxsrc/components/header.tsxsrc/components/nav-link.test.tsxsrc/components/nav-link.tsxsrc/components/or-divider.tsxsrc/components/password-field.tsxsrc/components/query-error-state.test.tsxsrc/components/query-error-state.tsxsrc/components/transaction-dialog.test.tsxsrc/components/transaction-dialog.tsxsrc/components/transaction-type-badge.tsxsrc/components/transaction-type-toggle.tsxsrc/components/ui/alert-dialog.tsxsrc/components/ui/alert.tsxsrc/components/ui/avatar.tsxsrc/components/ui/button.tsxsrc/components/ui/card.tsxsrc/components/ui/checkbox.tsxsrc/components/ui/dialog.tsxsrc/components/ui/dropdown-menu.tsxsrc/components/ui/input.tsxsrc/components/ui/label.tsxsrc/components/ui/select.tsxsrc/components/ui/separator.tsxsrc/components/ui/skeleton.tsxsrc/components/ui/sonner.tsxsrc/components/ui/spinner.tsxsrc/components/uncategorized-tag.tsxsrc/graphql/categories.tssrc/graphql/create-category.tssrc/graphql/create-transaction.tssrc/graphql/dashboard.tssrc/graphql/delete-category.tssrc/graphql/delete-transaction.tssrc/graphql/login.tssrc/graphql/me.tssrc/graphql/register.tssrc/graphql/transactions.tssrc/graphql/types.tssrc/graphql/update-category.tssrc/graphql/update-profile.tssrc/graphql/update-transaction.tssrc/index.csssrc/lib/amount-input.test.tssrc/lib/amount-input.tssrc/lib/apollo.test.tssrc/lib/apollo.tssrc/lib/auth-validation.test.tssrc/lib/auth-validation.tssrc/lib/category-validation.test.tssrc/lib/category-validation.tssrc/lib/constants.tssrc/lib/dates.test.tssrc/lib/dates.tssrc/lib/env.tssrc/lib/format.test.tssrc/lib/format.tssrc/lib/graphql-errors.tssrc/lib/pagination.test.tssrc/lib/pagination.tssrc/lib/session-sync.test.tssrc/lib/session-sync.tssrc/lib/session.test.tssrc/lib/session.tssrc/lib/text-validation.tssrc/lib/transaction-filters.test.tssrc/lib/transaction-filters.tssrc/lib/transaction-validation.test.tssrc/lib/transaction-validation.tssrc/lib/use-sign-out.tssrc/lib/utils.test.tssrc/lib/utils.tssrc/main.tsxsrc/pages/_layouts/app.tsxsrc/pages/_layouts/auth.tsxsrc/pages/404.tsxsrc/pages/app/categories/categories-empty-state.tsxsrc/pages/app/categories/categories-skeleton.tsxsrc/pages/app/categories/categories.tsxsrc/pages/app/categories/category-appearance-pickers.tsxsrc/pages/app/categories/category-card.tsxsrc/pages/app/categories/category-dialog.test.tsxsrc/pages/app/categories/category-dialog.tsxsrc/pages/app/categories/category-summary-cards.tsxsrc/pages/app/categories/delete-category-dialog.test.tsxsrc/pages/app/categories/delete-category-dialog.tsxsrc/pages/app/categories/delete-category-message.test.tssrc/pages/app/categories/delete-category-message.tssrc/pages/app/dashboard/dashboard-categories-summary.tsxsrc/pages/app/dashboard/dashboard-helpers.test.tssrc/pages/app/dashboard/dashboard-helpers.tssrc/pages/app/dashboard/dashboard-recent-transactions.tsxsrc/pages/app/dashboard/dashboard-section-header.tsxsrc/pages/app/dashboard/dashboard-skeleton.tsxsrc/pages/app/dashboard/dashboard-summary-cards.tsxsrc/pages/app/dashboard/dashboard.tsxsrc/pages/app/profile/profile-header.tsxsrc/pages/app/profile/profile-helpers.test.tssrc/pages/app/profile/profile-helpers.tssrc/pages/app/profile/profile.test.tsxsrc/pages/app/profile/profile.tsxsrc/pages/app/transactions/delete-transaction-dialog.test.tsxsrc/pages/app/transactions/delete-transaction-dialog.tsxsrc/pages/app/transactions/transaction-filters-bar.tsxsrc/pages/app/transactions/transactions-empty-state.tsxsrc/pages/app/transactions/transactions-pagination.tsxsrc/pages/app/transactions/transactions-skeleton.tsxsrc/pages/app/transactions/transactions-table.tsxsrc/pages/app/transactions/transactions.tsxsrc/pages/auth/sign-in.tsxsrc/pages/auth/sign-up.tsxsrc/pages/error.tsxsrc/routes.test.tsxsrc/routes.tsxsrc/store/auth.test.tssrc/store/auth.tssrc/test-setup.tstsconfig.app.jsontsconfig.app.tsbuildinfotsconfig.jsontsconfig.node.jsontsconfig.node.tsbuildinfovite.config.tsvitest.config.tsAll matched files use Prettier code style!
 ```
+
+
+## Bloco 3 — README, checklist e fechamento
+
+### Resumo do que foi feito
+- **Ajuste pequeno (`refactor(front)`, commit `3a43535`)**: removido `iconClassName="text-gray-700"` redundante do cartão "Total de categorias" em `frontend/src/pages/app/categories/category-summary-cards.tsx` (igual ao padrão de `SummaryStatCard`); formatado apenas esse arquivo com `npx prettier --write` de dentro de `frontend/` e validado com `npx prettier --check .`, `typecheck` e `test`.
+- **`README.md` e `docs/fases/README.md` (commit `88708cc`)**:
+  - `README.md` substituído com as 11 seções (+ `1b`) na ordem exigida pelo brief, versões reais de `.nvmrc`, `backend/package.json` e `frontend/package.json`, tabela `Requisitos → código` conferida contra os arquivos e testes reais (26 linhas, 81 caminhos de arquivo verificados e 0 nomes de teste ausentes), exemplos GraphQL copiáveis conforme `backend/schema.graphql`, mapa Figma → Tailwind conforme `docs/DESIGN.md`/`frontend/src/index.css`, glossário e tabela das 15 decisões além do Figma.
+  - `docs/fases/README.md` criado com a nota de que os documentos de histórico não substituem o código atual.
+- **Registros obrigatórios**:
+  - `docs/DECISOES_TECNICAS.md`: registrado "Banco sem CHECK (18/12, aceito pelo usuário)..." e conferência das migrations.
+  - `docs/ERROS.md`: registrada linha `[processo]` F10 (Bloco 2) sobre abas abertas do editor gravando versão sem proteção em `category-dialog.tsx` e `transaction-dialog.tsx` após vermelho provocado e `git checkout` (com prevenção).
+  - `docs/PLANO.md`: atualizada dívida da busca ASCII para "documentada no `README.md`" e adicionada dívida de `frontend/.prettierrc` sem `tailwindStylesheet`.
+  - `docs/STATUS.md`: F9 mantida como concluída (`PR #33`); F10 marcada como `pronta para PR` após conferência no navegador e prova do zero.
+- **Nota fora do escopo**: durante a prova do zero, o `navegador-teste` registrou `GET http://localhost:5173/favicon.ico [404]` (não há favicon definido no `index.html`; nenhum erro de aplicação).
+
+### Checklist do desafio (FSD 12.1 — 22 itens + T1–T4)
+
+| ID | Requisito | Onde está | Evidência |
+| --- | --- | --- | --- |
+| BE1 | Criar conta e fazer login (API) | `backend/src/modules/auth/auth.resolver.ts`, `auth.service.ts` | `backend/tests/integration/auth.test.ts` (14 testes verdes) |
+| BE2 | Ver/gerenciar só as próprias transações e categorias (API) | `backend/src/context.ts`, `backend/src/lib/auth-guard.ts`, `backend/src/modules/*/*.service.ts` | `category.test.ts`, `category-overview.test.ts`, `transaction.test.ts`, `transaction-list.test.ts`, `dashboard.test.ts`, `profile.test.ts` (acesso cruzado `NOT_FOUND`) |
+| BE3 | Criar transação (API) | `backend/src/modules/transaction/transaction.resolver.ts`, `transaction.service.ts` | `backend/tests/integration/transaction.test.ts` (`createTransaction`) |
+| BE4 | Deletar transação (API) | `backend/src/modules/transaction/transaction.resolver.ts`, `transaction.service.ts` | `backend/tests/integration/transaction.test.ts` (`deleteTransaction`) |
+| BE5 | Editar transação (API) | `backend/src/modules/transaction/transaction.resolver.ts`, `transaction.service.ts` | `backend/tests/integration/transaction.test.ts` (`updateTransaction`) |
+| BE6 | Listar transações (API) | `backend/src/modules/transaction/transaction.resolver.ts`, `transaction.service.ts`, `dashboard.service.ts` | `backend/tests/integration/transaction-list.test.ts` (15 testes verdes) e `dashboard.test.ts` (14 testes verdes) |
+| BE7 | Criar categoria (API) | `backend/src/modules/category/category.resolver.ts`, `category.service.ts` | `backend/tests/integration/category.test.ts` (`createCategory`) |
+| BE8 | Deletar categoria (API) | `backend/src/modules/category/category.resolver.ts`, `category.service.ts` | `backend/tests/integration/category.test.ts` (`deleteCategory`) |
+| BE9 | Editar categoria (API) | `backend/src/modules/category/category.resolver.ts`, `category.service.ts` | `backend/tests/integration/category.test.ts` (`updateCategory`) |
+| BE10 | Listar categorias (API) | `backend/src/modules/category/category.resolver.ts`, `category.service.ts`, `dashboard.service.ts` | `backend/tests/integration/category-overview.test.ts` (12 testes verdes) |
+| FE1 | Criar conta e fazer login (front) | `frontend/src/pages/auth/sign-in.tsx`, `sign-up.tsx`, `store/auth.ts`, `lib/auth-validation.ts` | `auth.test.ts` (13), `auth-validation.test.ts` (21), `routes.test.tsx` (13) + prova do zero no `navegador-teste` |
+| FE2 | Ver/gerenciar só as próprias transações e categorias (front) | `frontend/src/lib/apollo.ts`, `session-sync.ts`, `use-sign-out.ts`, `transaction-filters.ts` | `session-sync.test.ts` (4), `transaction-filters.test.ts` (21), `profile.test.tsx` (7) + conferências com duas contas (F7–F9) |
+| FE3 | Criar transação (front) | `frontend/src/components/transaction-dialog.tsx`, `graphql/create-transaction.ts`, `lib/transaction-validation.ts` | `transaction-dialog.test.tsx` (2), `transaction-validation.test.ts` (20), `amount-input.test.ts` (19) |
+| FE4 | Deletar transação (front) | `frontend/src/pages/app/transactions/delete-transaction-dialog.tsx`, `graphql/delete-transaction.ts` | `delete-transaction-dialog.test.tsx` (2) |
+| FE5 | Editar transação (front) | `frontend/src/components/transaction-dialog.tsx`, `graphql/update-transaction.ts` | `transaction-dialog.test.tsx` (2), `transaction-validation.test.ts` (20) |
+| FE6 | Listar transações (front) | `frontend/src/pages/app/transactions/transactions.tsx`, `transactions-table.tsx`, `transaction-filters-bar.tsx`, `transactions-pagination.tsx`, `dashboard-recent-transactions.tsx` | `transaction-filters.test.ts` (21), `pagination.test.ts` (11), `format.test.ts` (43) |
+| FE7 | Criar categoria (front) | `frontend/src/pages/app/categories/category-dialog.tsx`, `category-appearance-pickers.tsx`, `graphql/create-category.ts` | `category-dialog.test.tsx` (2), `category-validation.test.ts` (27) |
+| FE8 | Deletar categoria (front) | `frontend/src/pages/app/categories/delete-category-dialog.tsx`, `delete-category-message.ts`, `graphql/delete-category.ts` | `delete-category-dialog.test.tsx` (2), `delete-category-message.test.ts` (3) |
+| FE9 | Editar categoria (front) | `frontend/src/pages/app/categories/category-dialog.tsx`, `graphql/update-category.ts` | `category-dialog.test.tsx` (2), `category-validation.test.ts` (27) |
+| FE10 | Listar categorias (front) | `frontend/src/pages/app/categories/categories.tsx`, `category-summary-cards.tsx`, `category-card.tsx`, `dashboard-categories-summary.tsx` | `dashboard-helpers.test.ts` (3), `query-error-state.test.tsx` (3) + conferência Bloco 2 |
+| FE11 | React + GraphQL + Vite, sem framework | `frontend/package.json`, `vite.config.ts`, `src/lib/apollo.ts` | `apollo.test.ts` (2) + `npm --prefix frontend run build` verde |
+| FE12 | Seguir o Figma o mais fielmente possível | `frontend/src/index.css`, `lib/utils.ts`, `lib/constants.ts`, `docs/DESIGN.md` | Conferência tela a tela em 1280 px no Bloco 2 (15 itens + 2 ajustes) e `utils.test.ts` (5) |
+| T1 | TypeScript, GraphQL, Prisma, SQLite | `backend/tsconfig.json`, `prisma/schema.prisma`, `src/graphql/schema.ts`, `schema.graphql` | `prisma.test.ts` (5), `graphql.test.ts` (8) e `schema:emit` + `git diff --exit-code` |
+| T2 | CORS habilitado | `backend/src/app.ts`, `src/env.ts` | `backend/tests/integration/app.test.ts` (`cors`, 7 testes no arquivo) |
+| T3 | `.env.example` (`JWT_SECRET`, `DATABASE_URL`; `VITE_BACKEND_URL`) | `backend/.env.example`, `frontend/.env.example` | `backend/tests/unit/env.test.ts` (11) + prova do zero copiando apenas `.env.example` |
+| T4 | Repositório público com `backend/` e `frontend/`; extras só em outra branch | `backend/`, `frontend/`, `.github/workflows/ci.yml`, `.gitignore` | `git branch -a` sem `extras`; nenhum `.env` versionado; prova do zero concluída |
+
+### Critérios gerais (FSD 12.2)
+
+- [x] Todos os itens do mapa acima atendidos e demonstráveis (tabela acima e `README.md` seção 1b).
+- [x] `npm ci && npm run db:deploy && npm run dev` (back) e `npm ci && npm run dev` (front) funcionam seguindo só o README (prova do zero em `/tmp/financy-clone` abaixo).
+- [x] Dois usuários não veem nem alteram dados um do outro (testes de acesso cruzado em todas as operações no backend e isolamento de sessão/filtros no frontend).
+- [x] Todo botão de ação desativa durante a ação; formulários mostram erros no campo (tabela de botões no Bloco 1 + testes de formulários e modais).
+- [x] Páginas internas redirecionam visitantes; sessão expirada volta à entrada com aviso (`routes.test.tsx` e `apollo.test.ts`).
+- [x] Excluir categoria preserva as transações como "Sem categoria"; o saldo não muda (`category.test.ts` e `prisma.test.ts`).
+- [x] Valores e datas formatados em pt-BR sem mudança de dia por fuso (`format.test.ts`, `dates.test.ts` e `transaction.test.ts`).
+- [x] Telas conferidas contra o Figma no desktop; em tela pequena nada quebra (conferências Bloco 1 e Bloco 2 em 768, 900, 1023, 1024 e 1280 px).
+- [x] CI verde na `main`; nenhum segredo versionado; lockfiles versionados (`backend/package-lock.json`, `frontend/package-lock.json`; `git ls-files "*.env"` vazio; PR de `chore/revisao-final` ainda a ser aberto pelo usuário).
+- [x] Nada implementado fora deste FSD (FSD 13 respeitado; adições documentadas na seção 11 do `README.md`).
+
+### Prova do zero (`/tmp/financy-clone`)
+
+Portas `4000` e `5173` conferidas livres antes (`ss -tlnp` sem listeners) e depois de encerrar os servidores do clone. A pasta `/tmp/financy-clone` **não foi apagada** (mantida para a revisão).
+
+**Comandos e saídas:**
+
+1. `git clone /home/gabezin/projetos/financy /tmp/financy-clone`
+```text
+Clonando em '/tmp/financy-clone'...
+concluído.
+```
+
+2. `git -C /tmp/financy-clone checkout chore/revisao-final`
+```text
+Já em 'chore/revisao-final'
+Seu branch está atualizado com 'origin/chore/revisao-final'.
+```
+
+3. `cp /tmp/financy-clone/backend/.env.example /tmp/financy-clone/backend/.env` (exit code 0, sem saída)
+4. `cp /tmp/financy-clone/frontend/.env.example /tmp/financy-clone/frontend/.env` (exit code 0, sem saída)
+
+5. `npm --prefix /tmp/financy-clone/backend ci`
+```text
+npm warn deprecated lodash.get@4.4.2: This package is deprecated. Use the optional chaining (?.) operator instead.
+npm notice run financy-backend@0.0.0 postinstall
+npm notice run prisma generate
+Environment variables loaded from .env
+Prisma schema loaded from prisma/schema.prisma
+
+✔ Generated Prisma Client (v6.19.3) to ./node_modules/@prisma/client in 45ms
+
+added 375 packages in 4s
+
+99 packages are looking for funding
+  run `npm fund` for details
+```
+
+6. `npm --prefix /tmp/financy-clone/frontend ci`
+```text
+npm warn deprecated eslint@9.39.5: This version is no longer supported. Please see https://eslint.org/version-support for other options.
+
+added 626 packages in 5s
+
+222 packages are looking for funding
+  run `npm fund` for details
+```
+
+7. `npm --prefix /tmp/financy-clone/backend run db:deploy`
+```text
+npm notice run financy-backend@0.0.0 db:deploy
+npm notice run prisma migrate deploy
+Environment variables loaded from .env
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "dev.db" at "file:./dev.db"
+
+SQLite database dev.db created at file:./dev.db
+
+1 migration found in prisma/migrations
+
+Applying migration `20261209175216_init`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20261209175216_init/
+    └─ migration.sql
+      
+All migrations have been successfully applied.
+```
+
+8. `npm --prefix /tmp/financy-clone/backend run dev`
+```text
+npm notice run financy-backend@0.0.0 dev
+npm notice run cross-env NODE_ENV=development tsx watch src/server.ts
+{"level":"info","time":"2026-12-19T21:25:49.937Z","event":"server.started","port":4000,"env":"development"}
+```
+
+9. `npm --prefix /tmp/financy-clone/frontend run dev`
+```text
+npm notice run financy-frontend@0.0.0 dev
+npm notice run vite
+
+  VITE v8.4.3  ready in 257 ms
+
+  ➜  Local:   http://localhost:5173/
+  ➜  Network: use --host to expose
+  ➜  press h + enter to show help
+```
+
+10. `curl -sS -i http://localhost:4000/health`
+```text
+HTTP/1.1 200 OK
+Cross-Origin-Opener-Policy: same-origin
+Cross-Origin-Resource-Policy: same-origin
+Origin-Agent-Cluster: ?1
+Referrer-Policy: no-referrer
+Strict-Transport-Security: max-age=31536000; includeSubDomains
+X-Content-Type-Options: nosniff
+X-DNS-Prefetch-Control: off
+X-Download-Options: noopen
+X-Frame-Options: SAMEORIGIN
+X-Permitted-Cross-Domain-Policies: none
+X-XSS-Protection: 0
+Access-Control-Allow-Origin: *
+Content-Type: application/json; charset=utf-8
+Content-Length: 15
+ETag: W/"f-VaSQ4oDUiZblZNAEkkN+sX+q3Sg"
+Date: Sat, 19 Dec 2026 21:26:17 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{"status":"ok"}
+```
+
+11. `navegador-teste` em `http://localhost:5173` (`isolatedContext: "prova-do-zero"`):
+```text
+## Latest page snapshot
+uid=29_0 RootWebArea "Fazer login | Financy" url="http://localhost:5173/"
+  uid=29_1 region "Notifications alt+T" live="polite" relevant="additions text"
+  uid=29_2 image "Financy" url="http://localhost:5173/src/assets/Logo.svg"
+  uid=29_3 heading "Fazer login" level="1"
+  uid=29_4 "Entre na sua conta para continuar"
+  uid=29_5 form
+    uid=29_6 "E-mail"
+    uid=29_7 textbox "E-mail"
+    uid=29_8 "Senha"
+    uid=29_9 textbox "Senha"
+    uid=29_10 button "Mostrar senha"
+    uid=29_11 checkbox "Lembrar-me"
+    uid=29_12 "Lembrar-me"
+    uid=29_13 button "Recuperar senha"
+    uid=29_14 button "Entrar"
+  uid=29_15 "ou"
+  uid=29_16 "Ainda não tem uma conta?"
+  uid=29_17 link "Criar conta" url="http://localhost:5173/cadastro"
+```
+Console: apenas `[debug]`/`[info]`/`[log]` do Vite/React/Apollo DevTools e 1 `[error]` referente a `GET http://localhost:5173/favicon.ico [404]`. Servidores encerrados ao final (`ss -tlnp` sem listeners nas portas 4000 e 5173).
+
+### Saída literal das verificações — Bloco 3
+
+#### Backend — `lint`
+```text
+npm notice run financy-backend@0.0.0 lint
+npm notice run eslint .
+```
+
+#### Backend — `typecheck`
+```text
+npm notice run financy-backend@0.0.0 typecheck
+npm notice run tsc --noEmit && tsc -p tests/tsconfig.json --noEmit
+```
+
+#### Backend — `build`
+```text
+npm notice run financy-backend@0.0.0 build
+npm notice run tsc -p tsconfig.json
+```
+
+#### Backend — `schema:emit` + `git diff --exit-code backend/schema.graphql`
+```text
+npm notice run financy-backend@0.0.0 schema:emit
+npm notice run cross-env NODE_ENV=test tsx src/graphql/emit-schema.ts
+```
+(`git diff --exit-code backend/schema.graphql` saiu com código 0, sem saída.)
+
+#### Backend — `test`
+```text
+npm notice run financy-backend@0.0.0 test
+npm notice run cross-env NODE_ENV=test vitest run
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/gabezin/projetos/financy/backend
+
+
+ ❯ tests/integration/transaction.test.ts [queued]
+
+ Test Files 0 passed (27)
+      Tests 0 passed (0)
+   Start at 17:26:50
+   Duration 203ms
+
+ ❯ tests/integration/auth-context.test.ts [queued]
+ ❯ tests/integration/category-overview.test.ts [queued]
+ ❯ tests/integration/category.test.ts [queued]
+ ❯ tests/integration/dashboard.test.ts [queued]
+ ❯ tests/integration/graphql.test.ts [queued]
+ ❯ tests/integration/prisma.test.ts [queued]
+ ❯ tests/integration/profile.test.ts [queued]
+ ❯ tests/integration/transaction-list.test.ts [queued]
+ ❯ tests/integration/transaction.test.ts [queued]
+ ❯ tests/unit/password.test.ts [queued]
+
+ Test Files 0 passed (27)
+      Tests 0 passed (0)
+   Start at 17:26:50
+   Duration 309ms
+
+ ❯ tests/integration/auth-context.test.ts [queued]
+ ❯ tests/integration/auth.test.ts [queued]
+ ❯ tests/integration/category-overview.test.ts [queued]
+ ❯ tests/integration/category.test.ts [queued]
+ ❯ tests/integration/dashboard.test.ts [queued]
+ ❯ tests/integration/graphql.test.ts [queued]
+ ❯ tests/integration/prisma.test.ts [queued]
+ ❯ tests/integration/profile.test.ts [queued]
+ ❯ tests/integration/transaction-list.test.ts [queued]
+ ❯ tests/integration/transaction.test.ts [queued]
+ ❯ tests/unit/password.test.ts 0/4
+
+ Test Files 0 passed (27)
+      Tests 0 passed (4)
+   Start at 17:26:50
+   Duration 548ms
+
+ ❯ tests/integration/auth-context.test.ts [queued]
+ ❯ tests/integration/auth.test.ts [queued]
+ ❯ tests/integration/category-overview.test.ts [queued]
+ ❯ tests/integration/category.test.ts [queued]
+ ❯ tests/integration/dashboard.test.ts [queued]
+ ❯ tests/integration/graphql.test.ts [queued]
+ ❯ tests/integration/prisma.test.ts 0/5
+ ❯ tests/integration/profile.test.ts [queued]
+ ❯ tests/integration/transaction-list.test.ts [queued]
+ ❯ tests/integration/transaction.test.ts [queued]
+ ❯ tests/unit/password.test.ts 1/4
+
+ Test Files 0 passed (27)
+      Tests 1 passed (9)
+   Start at 17:26:50
+   Duration 749ms
+
+ ❯ tests/integration/auth-context.test.ts [queued]
+ ❯ tests/integration/auth.test.ts [queued]
+ ❯ tests/integration/category-overview.test.ts [queued]
+ ❯ tests/integration/category.test.ts [queued]
+ ❯ tests/integration/dashboard.test.ts [queued]
+ ❯ tests/integration/graphql.test.ts [queued]
+ ❯ tests/integration/prisma.test.ts 0/5
+ ❯ tests/integration/profile.test.ts [queued]
+ ❯ tests/integration/transaction-list.test.ts [queued]
+ ❯ tests/integration/transaction.test.ts [queued]
+ ❯ tests/unit/password.test.ts 2/4
+
+ Test Files 0 passed (27)
+      Tests 2 passed (9)
+   Start at 17:26:50
+   Duration 953ms
+
+ ❯ tests/integration/auth-context.test.ts [queued]
+ ❯ tests/integration/auth.test.ts [queued]
+ ❯ tests/integration/category-overview.test.ts [queued]
+ ❯ tests/integration/category.test.ts [queued]
+ ❯ tests/integration/dashboard.test.ts [queued]
+ ❯ tests/integration/graphql.test.ts [queued]
+ ❯ tests/integration/prisma.test.ts 0/5
+ ❯ tests/integration/profile.test.ts [queued]
+ ❯ tests/integration/transaction-list.test.ts [queued]
+ ❯ tests/integration/transaction.test.ts [queued]
+ ❯ tests/unit/password.test.ts 3/4
+
+ Test Files 0 passed (27)
+      Tests 3 passed (9)
+   Start at 17:26:50
+   Duration 1.15s
+ ✓ tests/unit/password.test.ts (4 tests) 720ms
+
+ ❯ tests/integration/app.test.ts [queued]
+ ❯ tests/integration/auth-context.test.ts [queued]
+ ❯ tests/integration/auth.test.ts [queued]
+ ❯ tests/integration/category-overview.test.ts [queued]
+ ❯ tests/integration/category.test.ts [queued]
+ ❯ tests/integration/dashboard.test.ts [queued]
+ ❯ tests/integration/graphql.test.ts [queued]
+ ❯ tests/integration/prisma.test.ts 0/5
+ ❯ tests/integration/profile.test.ts [queued]
+ ❯ tests/integration/transaction-list.test.ts [queued]
+ ❯ tests/integration/transaction.test.ts [queued]
+
+ Test Files 1 passed (27)
+      Tests 4 passed (9)
+   Start at 17:26:50
+   Duration 1.46s
+
+ ❯ tests/integration/app.test.ts [queued]
+ ❯ tests/integration/auth-context.test.ts [queued]
+ ❯ tests/integration/auth.test.ts [queued]
+ ❯ tests/integration/category-overview.test.ts [queued]
+ ❯ tests/integration/category.test.ts [queued]
+ ❯ tests/integration/dashboard.test.ts [queued]
+ ❯ tests/integration/graphql.test.ts [queued]
+ ❯ tests/integration/prisma.test.ts 0/5
+ ❯ tests/integration/profile.test.ts [queued]
+ ❯ tests/integration/transaction-list.test.ts [queued]
+ ❯ tests/integration/transaction.test.ts [queued]
+
+ Test Files 1 passed (27)
+      Tests 4 passed (9)
+   Start at 17:26:50
+   Duration 1.96s
+
+ ❯ tests/integration/app.test.ts [queued]
+ ❯ tests/integration/auth-context.test.ts [queued]
+ ❯ tests/integration/auth.test.ts [queued]
+ ❯ tests/integration/category-overview.test.ts [queued]
+ ❯ tests/integration/category.test.ts [queued]
+ ❯ tests/integration/dashboard.test.ts [queued]
+ ❯ tests/integration/graphql.test.ts 0/8
+ ❯ tests/integration/prisma.test.ts 0/5
+ ❯ tests/integration/profile.test.ts [queued]
+ ❯ tests/integration/transaction-list.test.ts [queued]
+ ❯ tests/integration/transaction.test.ts [queued]
+
+ Test Files 1 passed (27)
+      Tests 4 passed (17)
+   Start at 17:26:50
+   Duration 2.06s
+
+ ❯ tests/integration/app.test.ts [queued]
+ ❯ tests/integration/auth-context.test.ts 0/9
+ ❯ tests/integration/auth.test.ts 0/14
+ ❯ tests/integration/category-overview.test.ts 0/12
+ ❯ tests/integration/category.test.ts 0/24
+ ❯ tests/integration/dashboard.test.ts 0/14
+ ❯ tests/integration/graphql.test.ts 0/8
+ ❯ tests/integration/prisma.test.ts 0/5
+ ❯ tests/integration/profile.test.ts 0/10
+ ❯ tests/integration/transaction-list.test.ts [queued]
+ ❯ tests/integration/transaction.test.ts [queued]
+
+ Test Files 1 passed (27)
+      Tests 4 passed (100)
+   Start at 17:26:50
+   Duration 2.26s
+
+ ❯ tests/integration/app.test.ts [queued]
+ ❯ tests/integration/auth-context.test.ts 0/9
+ ❯ tests/integration/auth.test.ts 0/14
+ ❯ tests/integration/category-overview.test.ts 0/12
+ ❯ tests/integration/category.test.ts 0/24
+ ❯ tests/integration/dashboard.test.ts 0/14
+ ❯ tests/integration/graphql.test.ts 4/8
+ ❯ tests/integration/prisma.test.ts 0/5
+ ❯ tests/integration/profile.test.ts 0/10
+ ❯ tests/integration/transaction-list.test.ts 0/15
+ ❯ tests/integration/transaction.test.ts 0/21
+
+ Test Files 1 passed (27)
+      Tests 8 passed (136)
+   Start at 17:26:50
+   Duration 2.46s
+ ✓ tests/integration/graphql.test.ts (8 tests) 347ms
+
+ ❯ tests/integration/app.test.ts 0/7
+ ❯ tests/integration/auth-context.test.ts 0/9
+ ❯ tests/integration/auth.test.ts 0/14
+ ❯ tests/integration/category-overview.test.ts 0/12
+ ❯ tests/integration/category.test.ts 0/24
+ ❯ tests/integration/dashboard.test.ts 0/14
+ ❯ tests/integration/graphql.test.ts 8/8
+ ❯ tests/integration/prisma.test.ts 0/5
+ ❯ tests/integration/profile.test.ts 0/10
+ ❯ tests/integration/transaction-list.test.ts 0/15
+ ❯ tests/integration/transaction.test.ts 0/21
+
+ Test Files 2 passed (27)
+      Tests 12 passed (143)
+   Start at 17:26:50
+   Duration 2.77s
+
+ ❯ tests/integration/app.test.ts 4/7
+ ❯ tests/integration/auth-context.test.ts 0/9
+ ❯ tests/integration/auth.test.ts 0/14
+ ❯ tests/integration/category-overview.test.ts 0/12
+ ❯ tests/integration/category.test.ts 0/24
+ ❯ tests/integration/dashboard.test.ts 0/14
+ ❯ tests/integration/prisma.test.ts 0/5
+ ❯ tests/integration/profile.test.ts 0/10
+ ❯ tests/integration/transaction-list.test.ts 0/15
+ ❯ tests/integration/transaction.test.ts 0/21
+ ❯ tests/unit/category-validation.test.ts [queued]
+
+ Test Files 2 passed (27)
+      Tests 16 passed (143)
+   Start at 17:26:50
+   Duration 2.97s
+ ✓ tests/integration/app.test.ts (7 tests) 152ms
+
+ ❯ tests/integration/auth-context.test.ts 0/9
+ ❯ tests/integration/auth.test.ts 0/14
+ ❯ tests/integration/category-overview.test.ts 0/12
+ ❯ tests/integration/category.test.ts 0/24
+ ❯ tests/integration/dashboard.test.ts 0/14
+ ❯ tests/integration/prisma.test.ts 0/5
+ ❯ tests/integration/profile.test.ts 0/10
+ ❯ tests/integration/transaction-list.test.ts 0/15
+ ❯ tests/integration/transaction.test.ts 0/21
+ ❯ tests/unit/category-validation.test.ts [queued]
+ ❯ tests/unit/env.test.ts [queued]
+
+ Test Files 3 passed (27)
+      Tests 19 passed (143)
+   Start at 17:26:50
+   Duration 3.28s
+
+ ❯ tests/integration/auth-context.test.ts 0/9
+ ❯ tests/integration/auth.test.ts 0/14
+ ❯ tests/integration/category-overview.test.ts 0/12
+ ❯ tests/integration/category.test.ts 0/24
+ ❯ tests/integration/dashboard.test.ts 0/14
+ ❯ tests/integration/prisma.test.ts 0/5
+ ❯ tests/integration/profile.test.ts 0/10
+ ❯ tests/integration/transaction-list.test.ts 0/15
+ ❯ tests/integration/transaction.test.ts 0/21
+ ❯ tests/unit/category-validation.test.ts [queued]
+ ❯ tests/unit/env.test.ts 0/11
+
+ Test Files 3 passed (27)
+      Tests 19 passed (154)
+   Start at 17:26:50
+   Duration 3.48s
+ ✓ tests/unit/env.test.ts (11 tests) 21ms
+
+ ❯ tests/integration/auth-context.test.ts 0/9
+ ❯ tests/integration/auth.test.ts 0/14
+ ❯ tests/integration/category-overview.test.ts 0/12
+ ❯ tests/integration/category.test.ts 0/24
+ ❯ tests/integration/dashboard.test.ts 0/14
+ ❯ tests/integration/prisma.test.ts 0/5
+ ❯ tests/integration/profile.test.ts 0/10
+ ❯ tests/integration/transaction-list.test.ts 0/15
+ ❯ tests/integration/transaction.test.ts 0/21
+ ❯ tests/unit/category-validation.test.ts 0/45
+ ❯ tests/unit/env.test.ts 11/11
+
+ Test Files 4 passed (27)
+      Tests 30 passed (199)
+   Start at 17:26:50
+   Duration 3.68s
+ ✓ tests/unit/category-validation.test.ts (45 tests) 36ms
+
+ ❯ tests/integration/auth-context.test.ts 0/9
+ ❯ tests/integration/auth.test.ts 0/14
+ ❯ tests/integration/category-overview.test.ts 0/12
+ ❯ tests/integration/category.test.ts 0/24
+ ❯ tests/integration/dashboard.test.ts 0/14
+ ❯ tests/integration/prisma.test.ts 0/5
+ ❯ tests/integration/profile.test.ts 0/10
+ ❯ tests/integration/transaction-list.test.ts 0/15
+ ❯ tests/integration/transaction.test.ts 0/21
+ ❯ tests/unit/category-validation.test.ts 45/45
+ ❯ tests/unit/format-error.test.ts [queued]
+
+ Test Files 5 passed (27)
+      Tests 75 passed (199)
+   Start at 17:26:50
+   Duration 3.78s
+
+ ❯ tests/integration/auth-context.test.ts 0/9
+ ❯ tests/integration/auth.test.ts 0/14
+ ❯ tests/integration/category-overview.test.ts 0/12
+ ❯ tests/integration/category.test.ts 0/24
+ ❯ tests/integration/dashboard.test.ts 0/14
+ ❯ tests/integration/prisma.test.ts 0/5
+ ❯ tests/integration/profile.test.ts 0/10
+ ❯ tests/integration/transaction-list.test.ts 0/15
+ ❯ tests/integration/transaction.test.ts 0/21
+ ❯ tests/unit/format-error.test.ts [queued]
+ ❯ tests/unit/transaction-validation.test.ts [queued]
+
+ Test Files 5 passed (27)
+      Tests 75 passed (199)
+   Start at 17:26:50
+   Duration 3.98s
+
+ ❯ tests/integration/auth-context.test.ts 0/9
+ ❯ tests/integration/auth.test.ts 0/14
+ ❯ tests/integration/category-overview.test.ts 0/12
+ ❯ tests/integration/category.test.ts 0/24
+ ❯ tests/integration/dashboard.test.ts 0/14
+ ❯ tests/integration/prisma.test.ts 0/5
+ ❯ tests/integration/profile.test.ts 0/10
+ ❯ tests/integration/transaction-list.test.ts 0/15
+ ❯ tests/integration/transaction.test.ts 0/21
+ ❯ tests/unit/format-error.test.ts 0/10
+ ❯ tests/unit/transaction-validation.test.ts [queued]
+
+ Test Files 5 passed (27)
+      Tests 75 passed (209)
+   Start at 17:26:50
+   Duration 4.18s
+ ✓ tests/unit/format-error.test.ts (10 tests) 26ms
+
+ ❯ tests/integration/auth-context.test.ts 0/9
+ ❯ tests/integration/auth.test.ts 0/14
+ ❯ tests/integration/category-overview.test.ts 0/12
+ ❯ tests/integration/category.test.ts 0/24
+ ❯ tests/integration/dashboard.test.ts 0/14
+ ❯ tests/integration/prisma.test.ts 0/5
+ ❯ tests/integration/profile.test.ts 0/10
+ ❯ tests/integration/transaction-list.test.ts 0/15
+ ❯ tests/integration/transaction.test.ts 0/21
+ ❯ tests/unit/format-error.test.ts 10/10
+ ❯ tests/unit/transaction-validation.test.ts 1/41
+
+ Test Files 6 passed (27)
+      Tests 86 passed (250)
+   Start at 17:26:50
+   Duration 4.28s
+ ✓ tests/unit/transaction-validation.test.ts (41 tests) 34ms
+
+ ❯ tests/integration/auth-context.test.ts 0/9
+ ❯ tests/integration/auth.test.ts 0/14
+ ❯ tests/integration/category-overview.test.ts 0/12
+ ❯ tests/integration/category.test.ts 0/24
+ ❯ tests/integration/dashboard.test.ts 0/14
+ ❯ tests/integration/prisma.test.ts 0/5
+ ❯ tests/integration/profile.test.ts 0/10
+ ❯ tests/integration/transaction-list.test.ts 0/15
+ ❯ tests/integration/transaction.test.ts 0/21
+ ❯ tests/unit/auth-validation.test.ts [queued]
+ ❯ tests/unit/transaction-validation.test.ts 41/41
+
+ Test Files 7 passed (27)
+      Tests 126 passed (250)
+   Start at 17:26:50
+   Duration 4.48s
+
+ ❯ tests/integration/auth-context.test.ts 0/9
+ ❯ tests/integration/auth.test.ts 0/14
+ ❯ tests/integration/category-overview.test.ts 0/12
+ ❯ tests/integration/category.test.ts 0/24
+ ❯ tests/integration/dashboard.test.ts 0/14
+ ❯ tests/integration/prisma.test.ts 0/5
+ ❯ tests/integration/profile.test.ts 0/10
+ ❯ tests/integration/transaction-list.test.ts 0/15
+ ❯ tests/integration/transaction.test.ts 0/21
+ ❯ tests/unit/auth-validation.test.ts [queued]
+ ❯ tests/unit/validation-rules.test.ts 0/7
+
+ Test Files 7 passed (27)
+      Tests 126 passed (257)
+   Start at 17:26:50
+   Duration 4.79s
+ ✓ tests/unit/validation-rules.test.ts (7 tests) 20ms
+
+ ❯ tests/integration/auth-context.test.ts 0/9
+ ❯ tests/integration/auth.test.ts 1/14
+ ❯ tests/integration/category-overview.test.ts 0/12
+ ❯ tests/integration/category.test.ts 0/24
+ ❯ tests/integration/dashboard.test.ts 0/14
+ ❯ tests/integration/prisma.test.ts 1/5
+ ❯ tests/integration/profile.test.ts 0/10
+ ❯ tests/integration/transaction-list.test.ts 0/15
+ ❯ tests/integration/transaction.test.ts 0/21
+ ❯ tests/unit/auth-validation.test.ts 0/20
+ ❯ tests/unit/validation-rules.test.ts 7/7
+
+ Test Files 8 passed (27)
+      Tests 135 passed (277)
+   Start at 17:26:50
+   Duration 4.89s
+ ✓ tests/unit/auth-validation.test.ts (20 tests) 32ms
+
+ ❯ tests/integration/auth-context.test.ts 0/9
+ ❯ tests/integration/auth.test.ts 2/14
+ ❯ tests/integration/category-overview.test.ts 0/12
+ ❯ tests/integration/category.test.ts 0/24
+ ❯ tests/integration/dashboard.test.ts 0/14
+ ❯ tests/integration/prisma.test.ts 1/5
+ ❯ tests/integration/profile.test.ts 0/10
+ ❯ tests/integration/transaction-list.test.ts 0/15
+ ❯ tests/integration/transaction.test.ts 0/21
+ ❯ tests/unit/auth-validation.test.ts 20/20
+ ❯ tests/unit/validation-rules.test.ts 7/7
+
+ Test Files 9 passed (27)
+      Tests 156 passed (277)
+   Start at 17:26:50
+   Duration 5.09s
+
+ ❯ tests/integration/auth-context.test.ts 0/9
+ ❯ tests/integration/auth.test.ts 3/14
+ ❯ tests/integration/category-overview.test.ts 0/12
+ ❯ tests/integration/category.test.ts 2/24
+ ❯ tests/integration/dashboard.test.ts 1/14
+ ❯ tests/integration/prisma.test.ts 1/5
+ ❯ tests/integration/profile.test.ts 0/10
+ ❯ tests/integration/transaction-list.test.ts 0/15
+ ❯ tests/integration/transaction.test.ts 1/21
+ ❯ tests/unit/dashboard-validation.test.ts [queued]
+ ❯ tests/unit/jwt.test.ts [queued]
+
+ Test Files 9 passed (27)
+      Tests 161 passed (277)
+   Start at 17:26:50
+   Duration 5.19s
+ ✓ tests/integration/auth-context.test.ts (9 tests) 3095ms
+ ✓ tests/unit/jwt.test.ts (7 tests) 23ms
+ ✓ tests/integration/profile.test.ts (10 tests) 3176ms
+
+ ❯ tests/integration/auth-context.test.ts 9/9
+ ❯ tests/integration/auth.test.ts 8/14
+ ❯ tests/integration/category-overview.test.ts 2/12
+ ❯ tests/integration/category.test.ts 11/24
+ ❯ tests/integration/dashboard.test.ts 2/14
+ ❯ tests/integration/prisma.test.ts 1/5
+ ❯ tests/integration/profile.test.ts 10/10
+ ❯ tests/integration/transaction-list.test.ts 1/15
+ ❯ tests/integration/transaction.test.ts 2/21
+ ❯ tests/unit/dashboard-validation.test.ts 0/12
+ ❯ tests/unit/jwt.test.ts 7/7
+
+ Test Files 12 passed (27)
+      Tests 206 passed (296)
+   Start at 17:26:50
+   Duration 5.29s
+ ✓ tests/unit/dashboard-validation.test.ts (12 tests) 35ms
+
+ ❯ tests/integration/auth-context.test.ts 9/9
+ ❯ tests/integration/auth.test.ts 8/14
+ ❯ tests/integration/category-overview.test.ts 5/12
+ ❯ tests/integration/category.test.ts 14/24
+ ❯ tests/integration/dashboard.test.ts 3/14
+ ❯ tests/integration/prisma.test.ts 1/5
+ ❯ tests/integration/profile.test.ts 10/10
+ ❯ tests/integration/transaction-list.test.ts 1/15
+ ❯ tests/integration/transaction.test.ts 2/21
+ ❯ tests/unit/dashboard-validation.test.ts 12/12
+ ❯ tests/unit/jwt.test.ts 7/7
+
+ Test Files 13 passed (27)
+      Tests 225 passed (296)
+   Start at 17:26:50
+   Duration 5.39s
+ ✓ tests/integration/category.test.ts (24 tests) 3334ms
+
+ ❯ tests/integration/auth.test.ts 9/14
+ ❯ tests/integration/category-overview.test.ts 7/12
+ ❯ tests/integration/category.test.ts 24/24
+ ❯ tests/integration/dashboard.test.ts 3/14
+ ❯ tests/integration/prisma.test.ts 1/5
+ ❯ tests/integration/transaction-list.test.ts 2/15
+ ❯ tests/integration/transaction.test.ts 3/21
+ ❯ tests/unit/context.test.ts [queued]
+ ❯ tests/unit/dashboard-validation.test.ts 12/12
+ ❯ tests/unit/dates.test.ts [queued]
+ ❯ tests/unit/transaction-filter-validation.test.ts [queued]
+
+ Test Files 14 passed (27)
+      Tests 240 passed (296)
+   Start at 17:26:50
+   Duration 5.59s
+ ✓ tests/integration/category-overview.test.ts (12 tests) 3441ms
+ ✓ tests/unit/dates.test.ts (28 tests) 24ms
+ ✓ tests/unit/logger.test.ts (2 tests) 12ms
+ ✓ tests/unit/context.test.ts (19 tests) 17ms
+
+ ❯ tests/integration/auth.test.ts 9/14
+ ❯ tests/integration/category-overview.test.ts 12/12
+ ❯ tests/integration/dashboard.test.ts 4/14
+ ❯ tests/integration/prisma.test.ts 1/5
+ ❯ tests/integration/transaction-list.test.ts 3/15
+ ❯ tests/integration/transaction.test.ts 4/21
+ ❯ tests/unit/transaction-filter-validation.test.ts [queued]
+ ❯ tests/unit/transaction-service.test.ts [queued]
+
+ Test Files 18 passed (27)
+      Tests 297 passed (345)
+   Start at 17:26:50
+   Duration 5.69s
+ ✓ tests/integration/auth.test.ts (14 tests) 3585ms
+   ✓ Autenticação GraphQL (register e login) (14)
+     ✓ devolve INVALID_CREDENTIALS com a mesma mensagem para e-mail inexistente e senha errada, e loga sem senha nem e-mail completo 309ms
+ ✓ tests/unit/transaction-filter-validation.test.ts (17 tests) 20ms
+
+ ❯ tests/integration/dashboard.test.ts 5/14
+ ❯ tests/integration/prisma.test.ts 1/5
+ ❯ tests/integration/transaction-list.test.ts 3/15
+ ❯ tests/integration/transaction.test.ts 5/21
+ ❯ tests/unit/auth-guard.test.ts [queued]
+ ❯ tests/unit/smoke.test.ts [queued]
+ ❯ tests/unit/transaction-service.test.ts [queued]
+
+ Test Files 20 passed (27)
+      Tests 321 passed (362)
+   Start at 17:26:50
+   Duration 5.79s
+ ✓ tests/unit/smoke.test.ts (1 test) 4ms
+ ✓ tests/unit/auth-guard.test.ts (4 tests) 7ms
+
+ ❯ tests/integration/dashboard.test.ts 6/14
+ ❯ tests/integration/prisma.test.ts 1/5
+ ❯ tests/integration/transaction-list.test.ts 5/15
+ ❯ tests/integration/transaction.test.ts 6/21
+ ❯ tests/unit/transaction-service.test.ts [queued]
+
+ Test Files 22 passed (27)
+      Tests 330 passed (367)
+   Start at 17:26:50
+   Duration 5.89s
+
+ ❯ tests/integration/dashboard.test.ts 6/14
+ ❯ tests/integration/prisma.test.ts 1/5
+ ❯ tests/integration/transaction-list.test.ts 5/15
+ ❯ tests/integration/transaction.test.ts 7/21
+ ❯ tests/unit/transaction-service.test.ts 0/2
+
+ Test Files 22 passed (27)
+      Tests 331 passed (369)
+   Start at 17:26:50
+   Duration 6.09s
+ ✓ tests/unit/transaction-service.test.ts (2 tests) 14ms
+
+ ❯ tests/integration/dashboard.test.ts 7/14
+ ❯ tests/integration/prisma.test.ts 1/5
+ ❯ tests/integration/transaction-list.test.ts 6/15
+ ❯ tests/integration/transaction.test.ts 9/21
+
+ Test Files 23 passed (27)
+      Tests 337 passed (369)
+   Start at 17:26:50
+   Duration 6.19s
+
+ ❯ tests/integration/dashboard.test.ts 8/14
+ ❯ tests/integration/prisma.test.ts 2/5
+ ❯ tests/integration/transaction-list.test.ts 7/15
+ ❯ tests/integration/transaction.test.ts 10/21
+
+ Test Files 23 passed (27)
+      Tests 341 passed (369)
+   Start at 17:26:50
+   Duration 6.30s
+
+ ❯ tests/integration/dashboard.test.ts 10/14
+ ❯ tests/integration/prisma.test.ts 2/5
+ ❯ tests/integration/transaction-list.test.ts 8/15
+ ❯ tests/integration/transaction.test.ts 10/21
+
+ Test Files 23 passed (27)
+      Tests 344 passed (369)
+   Start at 17:26:50
+   Duration 6.40s
+
+ ❯ tests/integration/dashboard.test.ts 11/14
+ ❯ tests/integration/prisma.test.ts 2/5
+ ❯ tests/integration/transaction-list.test.ts 9/15
+ ❯ tests/integration/transaction.test.ts 11/21
+
+ Test Files 23 passed (27)
+      Tests 347 passed (369)
+   Start at 17:26:50
+   Duration 6.50s
+ ✓ tests/integration/dashboard.test.ts (14 tests) 4367ms
+
+ ❯ tests/integration/prisma.test.ts 2/5
+ ❯ tests/integration/transaction-list.test.ts 10/15
+ ❯ tests/integration/transaction.test.ts 12/21
+
+ Test Files 24 passed (27)
+      Tests 352 passed (369)
+   Start at 17:26:50
+   Duration 6.60s
+
+ ❯ tests/integration/prisma.test.ts 2/5
+ ❯ tests/integration/transaction-list.test.ts 13/15
+ ❯ tests/integration/transaction.test.ts 13/21
+
+ Test Files 24 passed (27)
+      Tests 356 passed (369)
+   Start at 17:26:50
+   Duration 6.80s
+ ✓ tests/integration/transaction-list.test.ts (15 tests) 4530ms
+
+ ❯ tests/integration/prisma.test.ts 2/5
+ ❯ tests/integration/transaction.test.ts 15/21
+
+ Test Files 25 passed (27)
+      Tests 360 passed (369)
+   Start at 17:26:50
+   Duration 6.90s
+
+ ❯ tests/integration/prisma.test.ts 2/5
+ ❯ tests/integration/transaction.test.ts 16/21
+
+ Test Files 25 passed (27)
+      Tests 361 passed (369)
+   Start at 17:26:50
+   Duration 7.10s
+
+ ❯ tests/integration/prisma.test.ts 2/5
+ ❯ tests/integration/transaction.test.ts 17/21
+
+ Test Files 25 passed (27)
+      Tests 362 passed (369)
+   Start at 17:26:50
+   Duration 7.30s
+
+ ❯ tests/integration/prisma.test.ts 3/5
+ ❯ tests/integration/transaction.test.ts 18/21
+
+ Test Files 25 passed (27)
+      Tests 364 passed (369)
+   Start at 17:26:50
+   Duration 7.40s
+ ✓ tests/integration/transaction.test.ts (21 tests) 5189ms
+   ✓ CRUD de transações (createTransaction, updateTransaction, deleteTransaction) (21)
+     ✓ createTransaction (14)
+       ✓ cria transação com data civil preservada (2026-01-01 e 2026-12-31) e category completa 303ms
+
+ ❯ tests/integration/prisma.test.ts 3/5
+
+ Test Files 26 passed (27)
+      Tests 367 passed (369)
+   Start at 17:26:50
+   Duration 8.00s
+ ✓ tests/integration/prisma.test.ts (5 tests) 7364ms
+   ✓ prisma schema e migração inicial (5)
+     ✓ cria e lê um usuário em um banco SQLite temporário isolado 1942ms
+     ✓ recusa categoria com o mesmo titleKey para o mesmo usuário 2247ms
+     ✓ deixa categoryId nulo na transação ao excluir a categoria 1392ms
+     ✓ permite o mesmo titleKey para usuários diferentes 1007ms
+     ✓ recusa categoria de usuário inexistente com P2003 774ms
+
+ Test Files  27 passed (27)
+      Tests  369 passed (369)
+   Start at  17:26:50
+   Duration  8.10s (tests 63%, import 26%, transform 10%)
+```
+
+#### Frontend — `lint`
+```text
+npm notice run financy-frontend@0.0.0 lint
+npm notice run eslint .
+```
+
+#### Frontend — `typecheck`
+```text
+npm notice run financy-frontend@0.0.0 typecheck
+npm notice run tsc -p tsconfig.app.json --noEmit && tsc -p tsconfig.node.json --noEmit
+```
+
+#### Frontend — `test`
+```text
+npm notice run financy-frontend@0.0.0 test
+npm notice run vitest run
+
+ RUN  v5.1.2 /home/gabezin/projetos/financy/frontend
+
+
+ Test Files 0 passed (24)
+      Tests 0 passed (0)
+   Start at 17:24:04
+   Duration 906ms
+
+ ❯ src/routes.test.tsx [queued]
+
+ Test Files 0 passed (24)
+      Tests 0 passed (0)
+   Start at 17:24:04
+   Duration 1.11s
+
+ ❯ src/components/nav-link.test.tsx [queued]
+ ❯ src/components/query-error-state.test.tsx [queued]
+ ❯ src/components/transaction-dialog.test.tsx [queued]
+ ❯ src/lib/session.test.ts [queued]
+ ❯ src/lib/transaction-validation.test.ts [queued]
+ ❯ src/pages/app/categories/category-dialog.test.tsx [queued]
+ ❯ src/pages/app/categories/delete-category-dialog.test.tsx [queued]
+ ❯ src/pages/app/profile/profile.test.tsx [queued]
+ ❯ src/pages/app/transactions/delete-transaction-dialog.test.tsx [queued]
+ ❯ src/routes.test.tsx [queued]
+ ❯ src/store/auth.test.ts 0/13
+
+ Test Files 0 passed (24)
+      Tests 0 passed (13)
+   Start at 17:24:04
+   Duration 1.51s
+ ✓ src/store/auth.test.ts (13 tests) 25ms
+ ✓ src/lib/transaction-validation.test.ts (20 tests) 24ms
+
+ ❯ src/components/nav-link.test.tsx 0/2
+ ❯ src/components/query-error-state.test.tsx [queued]
+ ❯ src/components/transaction-dialog.test.tsx [queued]
+ ❯ src/lib/session.test.ts [queued]
+ ❯ src/lib/transaction-validation.test.ts 20/20
+ ❯ src/pages/app/categories/category-dialog.test.tsx [queued]
+ ❯ src/pages/app/categories/delete-category-dialog.test.tsx [queued]
+ ❯ src/pages/app/profile/profile.test.tsx [queued]
+ ❯ src/pages/app/transactions/delete-transaction-dialog.test.tsx [queued]
+ ❯ src/routes.test.tsx [queued]
+ ❯ src/store/auth.test.ts 13/13
+
+ Test Files 2 passed (24)
+      Tests 33 passed (35)
+   Start at 17:24:04
+   Duration 1.61s
+ ✓ src/lib/session.test.ts (6 tests) 22ms
+
+ ❯ src/components/nav-link.test.tsx 1/2
+ ❯ src/components/query-error-state.test.tsx [queued]
+ ❯ src/components/transaction-dialog.test.tsx [queued]
+ ❯ src/lib/session.test.ts 6/6
+ ❯ src/lib/transaction-validation.test.ts 20/20
+ ❯ src/pages/app/categories/category-dialog.test.tsx [queued]
+ ❯ src/pages/app/categories/delete-category-dialog.test.tsx [queued]
+ ❯ src/pages/app/profile/profile.test.tsx [queued]
+ ❯ src/pages/app/transactions/delete-transaction-dialog.test.tsx [queued]
+ ❯ src/routes.test.tsx [queued]
+ ❯ src/store/auth.test.ts 13/13
+
+ Test Files 3 passed (24)
+      Tests 40 passed (41)
+   Start at 17:24:04
+   Duration 1.81s
+ ✓ src/components/nav-link.test.tsx (2 tests) 206ms
+
+ ❯ src/components/nav-link.test.tsx 2/2
+ ❯ src/components/query-error-state.test.tsx 0/3
+ ❯ src/components/transaction-dialog.test.tsx [queued]
+ ❯ src/lib/session.test.ts 6/6
+ ❯ src/lib/transaction-validation.test.ts 20/20
+ ❯ src/pages/app/categories/category-dialog.test.tsx [queued]
+ ❯ src/pages/app/categories/delete-category-dialog.test.tsx [queued]
+ ❯ src/pages/app/profile/profile.test.tsx [queued]
+ ❯ src/pages/app/transactions/delete-transaction-dialog.test.tsx [queued]
+ ❯ src/routes.test.tsx [queued]
+ ❯ src/store/auth.test.ts 13/13
+
+ Test Files 4 passed (24)
+      Tests 41 passed (44)
+   Start at 17:24:04
+   Duration 2.11s
+
+ ❯ src/components/nav-link.test.tsx 2/2
+ ❯ src/components/query-error-state.test.tsx 1/3
+ ❯ src/components/transaction-dialog.test.tsx [queued]
+ ❯ src/lib/session.test.ts 6/6
+ ❯ src/lib/transaction-validation.test.ts 20/20
+ ❯ src/pages/app/categories/category-dialog.test.tsx [queued]
+ ❯ src/pages/app/categories/delete-category-dialog.test.tsx [queued]
+ ❯ src/pages/app/profile/profile.test.tsx [queued]
+ ❯ src/pages/app/transactions/delete-transaction-dialog.test.tsx [queued]
+ ❯ src/routes.test.tsx [queued]
+ ❯ src/store/auth.test.ts 13/13
+
+ Test Files 4 passed (24)
+      Tests 42 passed (44)
+   Start at 17:24:04
+   Duration 2.32s
+ ✓ src/components/query-error-state.test.tsx (3 tests) 192ms
+
+
+
+ ❯ src/components/nav-link.test.tsx 2/2
+ ❯ src/components/query-error-state.test.tsx 3/3
+ ❯ src/components/transaction-dialog.test.tsx [queued]
+ ❯ src/pages/app/categories/category-dialog.test.tsx [queued]
+ ❯ src/pages/app/categories/delete-category-dialog.test.tsx 0/2
+ ❯ src/pages/app/profile/profile.test.tsx [queued]
+ ❯ src/pages/app/transactions/delete-transaction-dialog.test.tsx [queued]
+ ❯ src/routes.test.tsx [queued]
+
+ Test Files 5 passed (24)
+      Tests 44 passed (46)
+   Start at 17:24:04
+   Duration 2.72s
+
+
+
+ ❯ src/components/query-error-state.test.tsx 3/3
+ ❯ src/components/transaction-dialog.test.tsx [queued]
+ ❯ src/lib/category-validation.test.ts [queued]
+ ❯ src/pages/app/categories/category-dialog.test.tsx [queued]
+ ❯ src/pages/app/categories/delete-category-dialog.test.tsx 0/2
+ ❯ src/pages/app/profile/profile.test.tsx [queued]
+ ❯ src/pages/app/transactions/delete-transaction-dialog.test.tsx 0/2
+ ❯ src/routes.test.tsx [queued]
+
+ Test Files 5 passed (24)
+      Tests 44 passed (48)
+   Start at 17:24:04
+   Duration 2.82s
+
+
+
+ ❯ src/components/transaction-dialog.test.tsx [queued]
+ ❯ src/lib/category-validation.test.ts [queued]
+ ❯ src/lib/transaction-filters.test.ts [queued]
+ ❯ src/pages/app/categories/category-dialog.test.tsx 0/2
+ ❯ src/pages/app/categories/delete-category-dialog.test.tsx 0/2
+ ❯ src/pages/app/profile/profile.test.tsx [queued]
+ ❯ src/pages/app/transactions/delete-transaction-dialog.test.tsx 0/2
+ ❯ src/routes.test.tsx [queued]
+
+ Test Files 5 passed (24)
+      Tests 44 passed (50)
+   Start at 17:24:04
+   Duration 3.02s
+ ✓ src/pages/app/categories/delete-category-dialog.test.tsx (2 tests) 306ms
+ ✓ src/pages/app/transactions/delete-transaction-dialog.test.tsx (2 tests) 297ms
+
+ ❯ src/components/transaction-dialog.test.tsx 0/2
+ ❯ src/lib/auth-validation.test.ts [queued]
+ ❯ src/lib/category-validation.test.ts [queued]
+ ❯ src/lib/transaction-filters.test.ts 0/21
+ ❯ src/pages/app/categories/category-dialog.test.tsx 0/2
+ ❯ src/pages/app/categories/delete-category-dialog.test.tsx 2/2
+ ❯ src/pages/app/profile/profile.test.tsx [queued]
+ ❯ src/pages/app/transactions/delete-transaction-dialog.test.tsx 2/2
+ ❯ src/routes.test.tsx [queued]
+
+ Test Files 7 passed (24)
+      Tests 48 passed (73)
+   Start at 17:24:04
+   Duration 3.12s
+ ✓ src/lib/transaction-filters.test.ts (21 tests) 37ms
+
+ ❯ src/components/transaction-dialog.test.tsx 0/2
+ ❯ src/lib/auth-validation.test.ts [queued]
+ ❯ src/lib/category-validation.test.ts [queued]
+ ❯ src/lib/dates.test.ts [queued]
+ ❯ src/lib/transaction-filters.test.ts 21/21
+ ❯ src/pages/app/categories/category-dialog.test.tsx 0/2
+ ❯ src/pages/app/profile/profile.test.tsx [queued]
+ ❯ src/pages/app/transactions/delete-transaction-dialog.test.tsx 2/2
+ ❯ src/routes.test.tsx [queued]
+
+ Test Files 8 passed (24)
+      Tests 69 passed (73)
+   Start at 17:24:04
+   Duration 3.22s
+ ✓ src/lib/category-validation.test.ts (27 tests) 22ms
+ ✓ src/lib/auth-validation.test.ts (21 tests) 18ms
+ ✓ src/lib/dates.test.ts (15 tests) 20ms
+
+ ❯ src/components/transaction-dialog.test.tsx 0/2
+ ❯ src/lib/auth-validation.test.ts 21/21
+ ❯ src/lib/category-validation.test.ts 27/27
+ ❯ src/lib/dates.test.ts 15/15
+ ❯ src/lib/transaction-filters.test.ts 21/21
+ ❯ src/pages/app/categories/category-dialog.test.tsx 1/2
+ ❯ src/pages/app/profile/profile.test.tsx [queued]
+ ❯ src/pages/app/transactions/delete-transaction-dialog.test.tsx 2/2
+ ❯ src/routes.test.tsx [queued]
+
+ Test Files 11 passed (24)
+      Tests 133 passed (136)
+   Start at 17:24:04
+   Duration 3.52s
+ ✓ src/pages/app/categories/category-dialog.test.tsx (2 tests) 559ms
+   ✓ CategoryDialog (2)
+     ✓ não fecha com Esc nem com clique fora enquanto salva 375ms
+ ✓ src/components/transaction-dialog.test.tsx (2 tests) 612ms
+   ✓ TransactionDialog (2)
+     ✓ não fecha com Esc nem com clique fora enquanto salva 425ms
+
+ ❯ src/lib/auth-validation.test.ts 21/21
+ ❯ src/lib/category-validation.test.ts 27/27
+ ❯ src/lib/dates.test.ts 15/15
+ ❯ src/lib/format.test.ts [queued]
+ ❯ src/lib/transaction-filters.test.ts 21/21
+ ❯ src/pages/app/categories/category-dialog.test.tsx 2/2
+ ❯ src/pages/app/profile/profile.test.tsx [queued]
+ ❯ src/routes.test.tsx [queued]
+
+ Test Files 13 passed (24)
+      Tests 136 passed (136)
+   Start at 17:24:04
+   Duration 3.62s
+ ✓ src/lib/format.test.ts (43 tests) 15ms
+
+ ❯ src/lib/auth-validation.test.ts 21/21
+ ❯ src/lib/category-validation.test.ts 27/27
+ ❯ src/lib/dates.test.ts 15/15
+ ❯ src/lib/transaction-filters.test.ts 21/21
+ ❯ src/pages/app/categories/category-dialog.test.tsx 2/2
+ ❯ src/pages/app/profile/profile.test.tsx 0/7
+ ❯ src/routes.test.tsx [queued]
+
+ Test Files 14 passed (24)
+      Tests 179 passed (186)
+   Start at 17:24:04
+   Duration 3.72s
+
+ ❯ src/lib/auth-validation.test.ts 21/21
+ ❯ src/lib/category-validation.test.ts 27/27
+ ❯ src/lib/dates.test.ts 15/15
+ ❯ src/lib/transaction-filters.test.ts 21/21
+ ❯ src/pages/app/categories/category-dialog.test.tsx 2/2
+ ❯ src/pages/app/profile/profile.test.tsx 0/7
+ ❯ src/routes.test.tsx 0/13
+
+ Test Files 14 passed (24)
+      Tests 179 passed (199)
+   Start at 17:24:04
+   Duration 3.92s
+
+ ❯ src/lib/auth-validation.test.ts 21/21
+ ❯ src/lib/category-validation.test.ts 27/27
+ ❯ src/lib/dates.test.ts 15/15
+ ❯ src/lib/transaction-filters.test.ts 21/21
+ ❯ src/pages/app/categories/category-dialog.test.tsx 2/2
+ ❯ src/pages/app/profile/profile.test.tsx 0/7
+ ❯ src/routes.test.tsx 1/13
+
+ Test Files 14 passed (24)
+      Tests 180 passed (199)
+   Start at 17:24:04
+   Duration 4.12s
+
+
+ ❯ src/lib/apollo.test.ts [queued]
+ ❯ src/lib/auth-validation.test.ts 21/21
+ ❯ src/lib/dates.test.ts 15/15
+ ❯ src/pages/app/categories/category-dialog.test.tsx 2/2
+ ❯ src/pages/app/profile/profile.test.tsx 2/7
+ ❯ src/routes.test.tsx 3/13
+
+ Test Files 14 passed (24)
+      Tests 184 passed (199)
+   Start at 17:24:04
+   Duration 4.22s
+
+
+ ❯ src/lib/apollo.test.ts [queued]
+ ❯ src/lib/dates.test.ts 15/15
+ ❯ src/lib/utils.test.ts 1/5
+ ❯ src/pages/app/categories/category-dialog.test.tsx 2/2
+ ❯ src/pages/app/profile/profile.test.tsx 3/7
+ ❯ src/routes.test.tsx 6/13
+
+ Test Files 14 passed (24)
+      Tests 189 passed (204)
+   Start at 17:24:04
+   Duration 4.32s
+ ✓ src/lib/utils.test.ts (5 tests) 21ms
+ ✓ src/lib/amount-input.test.ts (19 tests) 9ms
+
+ ❯ src/lib/apollo.test.ts [queued]
+ ❯ src/lib/pagination.test.ts [queued]
+ ❯ src/lib/session-sync.test.ts [queued]
+ ❯ src/pages/app/profile/profile.test.tsx 5/7
+ ❯ src/routes.test.tsx 6/13
+
+ Test Files 16 passed (24)
+      Tests 214 passed (223)
+   Start at 17:24:04
+   Duration 4.42s
+ ✓ src/pages/app/profile/profile.test.tsx (7 tests) 671ms
+ ✓ src/lib/pagination.test.ts (11 tests) 11ms
+ ✓ src/pages/app/categories/delete-category-message.test.ts (3 tests) 8ms
+
+ ❯ src/lib/apollo.test.ts [queued]
+ ❯ src/lib/session-sync.test.ts 0/4
+ ❯ src/routes.test.tsx 9/13
+
+ Test Files 19 passed (24)
+      Tests 233 passed (241)
+   Start at 17:24:04
+   Duration 4.52s
+ ✓ src/lib/session-sync.test.ts (4 tests) 8ms
+ ✓ src/routes.test.tsx (13 tests) 797ms
+ ✓ src/pages/app/profile/profile-helpers.test.ts (6 tests) 4ms
+
+ ❯ src/lib/apollo.test.ts [queued]
+ ❯ src/pages/app/dashboard/dashboard-helpers.test.ts [queued]
+
+ Test Files 22 passed (24)
+      Tests 247 passed (247)
+   Start at 17:24:04
+   Duration 4.62s
+
+ ❯ src/lib/apollo.test.ts [queued]
+ ❯ src/pages/app/dashboard/dashboard-helpers.test.ts 0/3
+
+ Test Files 22 passed (24)
+      Tests 247 passed (250)
+   Start at 17:24:04
+   Duration 4.72s
+ ✓ src/pages/app/dashboard/dashboard-helpers.test.ts (3 tests) 4ms
+ ✓ src/lib/apollo.test.ts (2 tests) 6ms
+
+ Test Files  24 passed (24)
+      Tests  252 passed (252)
+   Start at  17:24:04
+   Duration  4.84s (environment 53%, import 29%, tests 9%, transform 8%, setup 1%)
+
+Environment  jsdom was created 24 times · 23.66s total, 53% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+```
+
+#### Frontend — `build`
+```text
+npm notice run financy-frontend@0.0.0 build
+npm notice run vite build
+vite v8.4.3 building client environment for production...
+transforming (27) node_modules/zod/v4/classic/external.js
+transforming (76) node_modules/@apollo/client/react/context/ApolloContext.js
+transforming (299) node_modules/zod/v4/locales/pl.js
+transforming (723) node_modules/@radix-ui/react-form/dist/index.mjs
+transforming (953) src/index.css
+transforming (2083) node_modules/lucide-react/dist/esm/icons/minimize-2.mjs
+✓ 3150 modules transformed.
+rendering chunks (1)...
+computing gzip size...
+dist/index.html                                              0.39 kB │ gzip:   0.26 kB
+dist/assets/Logo-DqlRxsVm.svg                                6.19 kB │ gzip:   2.33 kB
+dist/assets/inter-vietnamese-wght-normal-DhWuCktV.woff2     10.30 kB
+dist/assets/inter-greek-ext-wght-normal-B3KD7d9_.woff2      11.33 kB
+dist/assets/inter-cyrillic-wght-normal-2agz58b6.woff2       18.78 kB
+dist/assets/inter-greek-wght-normal-Cya7PFu9.woff2          18.90 kB
+dist/assets/inter-cyrillic-ext-wght-normal-msQlbvh4.woff2   25.98 kB
+dist/assets/inter-latin-wght-normal-B-_oQOMI.woff2          48.36 kB
+dist/assets/inter-latin-ext-wght-normal-D1UEuuI2.woff2      85.16 kB
+dist/assets/index-DRFpmb3r.css                              61.50 kB │ gzip:  11.38 kB
+dist/assets/index-Dq1kw5UR.js                              940.18 kB │ gzip: 284.27 kB
+
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 1.25s
+```
+
+#### Frontend — `npx prettier --check .`
+```text
+npm notice run financy-frontend@0.0.0 npx
+npm notice run 'prettier' --check .
+Checking formatting...
+.env.env.example.prettierignore.prettierrccomponents.jsoneslint.config.mjsindex.htmlpackage-lock.jsonpackage.jsonsrc/app.tsxsrc/assets/Logo.svgsrc/components/account-menu.tsxsrc/components/auth-checking-skeleton.tsxsrc/components/category-icon.tsxsrc/components/category-tag.tsxsrc/components/form-field.tsxsrc/components/header.tsxsrc/components/nav-link.test.tsxsrc/components/nav-link.tsxsrc/components/or-divider.tsxsrc/components/password-field.tsxsrc/components/query-error-state.test.tsxsrc/components/query-error-state.tsxsrc/components/transaction-dialog.test.tsxsrc/components/transaction-dialog.tsxsrc/components/transaction-type-badge.tsxsrc/components/transaction-type-toggle.tsxsrc/components/ui/alert-dialog.tsxsrc/components/ui/alert.tsxsrc/components/ui/avatar.tsxsrc/components/ui/button.tsxsrc/components/ui/card.tsxsrc/components/ui/checkbox.tsxsrc/components/ui/dialog.tsxsrc/components/ui/dropdown-menu.tsxsrc/components/ui/input.tsxsrc/components/ui/label.tsxsrc/components/ui/select.tsxsrc/components/ui/separator.tsxsrc/components/ui/skeleton.tsxsrc/components/ui/sonner.tsxsrc/components/ui/spinner.tsxsrc/components/uncategorized-tag.tsxsrc/graphql/categories.tssrc/graphql/create-category.tssrc/graphql/create-transaction.tssrc/graphql/dashboard.tssrc/graphql/delete-category.tssrc/graphql/delete-transaction.tssrc/graphql/login.tssrc/graphql/me.tssrc/graphql/register.tssrc/graphql/transactions.tssrc/graphql/types.tssrc/graphql/update-category.tssrc/graphql/update-profile.tssrc/graphql/update-transaction.tssrc/index.csssrc/lib/amount-input.test.tssrc/lib/amount-input.tssrc/lib/apollo.test.tssrc/lib/apollo.tssrc/lib/auth-validation.test.tssrc/lib/auth-validation.tssrc/lib/category-validation.test.tssrc/lib/category-validation.tssrc/lib/constants.tssrc/lib/dates.test.tssrc/lib/dates.tssrc/lib/env.tssrc/lib/format.test.tssrc/lib/format.tssrc/lib/graphql-errors.tssrc/lib/pagination.test.tssrc/lib/pagination.tssrc/lib/session-sync.test.tssrc/lib/session-sync.tssrc/lib/session.test.tssrc/lib/session.tssrc/lib/text-validation.tssrc/lib/transaction-filters.test.tssrc/lib/transaction-filters.tssrc/lib/transaction-validation.test.tssrc/lib/transaction-validation.tssrc/lib/use-sign-out.tssrc/lib/utils.test.tssrc/lib/utils.tssrc/main.tsxsrc/pages/_layouts/app.tsxsrc/pages/_layouts/auth.tsxsrc/pages/404.tsxsrc/pages/app/categories/categories-empty-state.tsxsrc/pages/app/categories/categories-skeleton.tsxsrc/pages/app/categories/categories.tsxsrc/pages/app/categories/category-appearance-pickers.tsxsrc/pages/app/categories/category-card.tsxsrc/pages/app/categories/category-dialog.test.tsxsrc/pages/app/categories/category-dialog.tsxsrc/pages/app/categories/category-summary-cards.tsxsrc/pages/app/categories/delete-category-dialog.test.tsxsrc/pages/app/categories/delete-category-dialog.tsxsrc/pages/app/categories/delete-category-message.test.tssrc/pages/app/categories/delete-category-message.tssrc/pages/app/dashboard/dashboard-categories-summary.tsxsrc/pages/app/dashboard/dashboard-helpers.test.tssrc/pages/app/dashboard/dashboard-helpers.tssrc/pages/app/dashboard/dashboard-recent-transactions.tsxsrc/pages/app/dashboard/dashboard-section-header.tsxsrc/pages/app/dashboard/dashboard-skeleton.tsxsrc/pages/app/dashboard/dashboard-summary-cards.tsxsrc/pages/app/dashboard/dashboard.tsxsrc/pages/app/profile/profile-header.tsxsrc/pages/app/profile/profile-helpers.test.tssrc/pages/app/profile/profile-helpers.tssrc/pages/app/profile/profile.test.tsxsrc/pages/app/profile/profile.tsxsrc/pages/app/transactions/delete-transaction-dialog.test.tsxsrc/pages/app/transactions/delete-transaction-dialog.tsxsrc/pages/app/transactions/transaction-filters-bar.tsxsrc/pages/app/transactions/transactions-empty-state.tsxsrc/pages/app/transactions/transactions-pagination.tsxsrc/pages/app/transactions/transactions-skeleton.tsxsrc/pages/app/transactions/transactions-table.tsxsrc/pages/app/transactions/transactions.tsxsrc/pages/auth/sign-in.tsxsrc/pages/auth/sign-up.tsxsrc/pages/error.tsxsrc/routes.test.tsxsrc/routes.tsxsrc/store/auth.test.tssrc/store/auth.tssrc/test-setup.tstsconfig.app.jsontsconfig.app.tsbuildinfotsconfig.jsontsconfig.node.jsontsconfig.node.tsbuildinfovite.config.tsvitest.config.tsAll matched files use Prettier code style!
+```

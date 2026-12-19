@@ -3,9 +3,9 @@
 Atualizado pelo agente ao fim de cada sessão.
 
 ## Resumo
-- Fase atual: F10 (Revisão final) — Blocos 1 e 2 concluídos em `chore/revisao-final` (aguardando Bloco 3)
-- Última tarefa concluída: F10 Bloco 2 + ajuste do Bloco 2 — correções de largura dos modais (448 px, TDD), ícones de resumo de Categorias (24 px, `gray-700` e `purple-base`), testes de caracterização dos 4 modais, formatação Prettier do projeto e `PRD.md` linha 71, conferidos no `navegador-teste` em 1280 px
-- Próxima tarefa: F10 Bloco 3 (`README.md`, checklist do desafio e prova do zero) na branch `chore/revisao-final`
+- Fase atual: F10 (Revisão final) — Blocos 1, 2 e 3 concluídos em `chore/revisao-final` (pronta para PR)
+- Última tarefa concluída: F10 Bloco 3 — ajuste `refactor(front)` em `category-summary-cards.tsx`, `README.md` com 11 seções (+ 1b), `docs/fases/README.md`, checklist dos 22 itens + T1–T4 + FSD 12.2, registros em `DECISOES_TECNICAS.md`/`ERROS.md`/`PLANO.md` e prova do zero em `/tmp/financy-clone` (369 testes no back, 252 no front, `prettier --check .` e `schema:emit` verdes)
+- Próxima tarefa: Abrir PR de `chore/revisao-final` para `main` (feito pelo usuário)
 
 ## Tarefas
 | Tarefa | Branch | PR | Estado | Observações |
@@ -37,4 +37,4 @@ Atualizado pelo agente ao fim de cada sessão.
 | F9 Brief (dashboard e perfil) | `docs/f9-brief` | #32 | concluída | Brief dos 2 blocos da F9 em `docs/fases/F9-brief.md` |
 | F9 Dashboard e Perfil | `feat/front-dashboard-perfil` | #33 | concluída | Blocos 1 (Dashboard) e 2 (Perfil) concluídos e conferidos no `navegador-teste` com isolamento entre contas; 238 testes no front e 369 no back verdes |
 | F10 Brief (revisão final) | `docs/f10-brief` | #34 | concluída | Brief dos 3 blocos da F10 em `docs/fases/F10-brief.md` |
-| F10 Revisão final | `chore/revisao-final` | — | em andamento | Blocos 1 e 2 (com ajuste) concluídos e conferidos no `navegador-teste` (252 testes no front e 369 no back verdes); aguardando Bloco 3 |
+| F10 Revisão final | `chore/revisao-final` | — | pronta para PR | Blocos 1, 2 e 3 concluídos; conferência no `navegador-teste` e prova do zero (`/tmp/financy-clone`) feitas; 252 testes no front e 369 no back verdes; `schema:emit` e `prettier --check .` verdes |

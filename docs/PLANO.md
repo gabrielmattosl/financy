@@ -24,6 +24,7 @@ Extras (branch `extras`, só depois do envio do desafio): Docker e docker-compos
 
 ## Dívidas técnicas
 - `backend/vitest.config.ts` usa sintaxe ESM em projeto CommonJS, gerando aviso do Vite sobre `configLoader: 'native'` (migrar para `.mts`/`.mjs` se o Vitest exigir no futuro).
-- Busca `contains` no SQLite ignora maiúsculas/minúsculas apenas em letras ASCII (limitação aceita no FSD 4.4; documentar no `README.md` na F10).
+- Busca `contains` no SQLite ignora maiúsculas/minúsculas apenas em letras ASCII (limitação aceita no FSD 4.4; documentada no `README.md`).
 - CLI `prisma@6.19.3` possui 4 avisos de vulnerabilidade apenas em devDependencies (`npm audit --omit=dev` limpo; revisão depende de Prisma 7, fora do FSD).
 - Chunk principal do `vite build` no frontend passa de 500 kB (medição de 18/12: 935 kB / 283 kB gzip); opções para depois do envio: separar bibliotecas em chunks próprios (cache) e `lazy` nas rotas.
+- `frontend/.prettierrc` sem `tailwindStylesheet`: o `prettier-plugin-tailwindcss` não reconhece os tokens do `@theme` (`max-w-auth`, `text-brand-base`…) e os ordena como classes desconhecidas; só ordem de classes, sem efeito na tela; configurar depois do envio (reformata ~15 arquivos).

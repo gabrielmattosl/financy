@@ -48,6 +48,7 @@ Versão para aprovação · 05/12/2026 · Modelo do capítulo 7 do eBook VCG (de
 - Título de categoria único por usuário; conflito vira erro de campo.
 - Excluir categoria **não apaga** transações: elas ficam sem categoria (relação opcional). Detalhes no FSD.
 - Exclusões são **definitivas** (sem soft delete).
+- Banco sem CHECK (18/12, aceito pelo usuário): valor > 0 e tipo INCOME/EXPENSE são validados pelo GraphQL e pelo Zod no servidor, com testes; o Prisma não gera CHECK no SQLite e um SQL manual ficaria fora do `migrate diff`. Migrations conferidas em 18/12: uma migration (`init`), sem diferença entre migrations, schema e banco de desenvolvimento.
 
 ### Segurança (valem desde a primeira fase)
 - Nenhum SQL montado por concatenação ou interpolação; só consultas do Prisma. Qualquer SQL bruto exige parâmetros.
