@@ -68,7 +68,7 @@ O sistema tem **6 páginas** (Entrar, Cadastro, Dashboard, Transações, Categor
 ### 5.4 Dashboard
 - Três cards: saldo total, receitas do mês e despesas do mês.
 - Lista das 5 transações mais recentes, com link "Ver todas" e atalho "Nova transação".
-- Card de categorias com tag, quantidade de itens e o **saldo da categoria em reais** (entradas menos saídas), com sinal e cor (`+` verde, `−` vermelho, zero em cinza), e link "Gerenciar".
+- Card de categorias com tag, quantidade de itens e o **saldo da categoria em reais** (entradas menos saídas), com sinal (`+ R$` / `- R$` / `R$ 0,00`) em cinza escuro (decisão de 19/12), e link "Gerenciar".
 
 ## 6. Funcionalidades Fora de Escopo
 | Item | Motivo |
