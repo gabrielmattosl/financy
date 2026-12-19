@@ -3,9 +3,9 @@
 Atualizado pelo agente ao fim de cada sessão.
 
 ## Resumo
-- Fase atual: F9 (Dashboard e Perfil) — pronta para PR (`feat/front-dashboard-perfil`; Blocos 1 e 2 concluídos e conferidos no `navegador-teste`)
-- Última tarefa concluída: F9 Bloco 2 — Perfil (validações separadas por domínio em `lib/`, tela Perfil em ciclo TDD, conferência no `navegador-teste` e isolamento entre contas verificados)
-- Próxima tarefa: abrir PR da F9 (`feat/front-dashboard-perfil` → `main`) e, após merge, iniciar F10 (Revisão final)
+- Fase atual: F10 (Revisão final) — Bloco 1 concluído em `chore/revisao-final` (aguardando Bloco 2)
+- Última tarefa concluída: F10 Bloco 1 — `QueryErrorState` em ciclo TDD, rótulos dos cartões em 768–1023 px, alinhamento documentação × código, descrições GraphQL + `schema.graphql`, comentários de origem no Figma/types.ts, auditoria de botões e segurança, conferência no `navegador-teste`
+- Próxima tarefa: F10 Bloco 2 (ajustes visuais conforme lista da revisão) na branch `chore/revisao-final`
 
 ## Tarefas
 | Tarefa | Branch | PR | Estado | Observações |
@@ -35,4 +35,6 @@ Atualizado pelo agente ao fim de cada sessão.
 | F8 Brief (transações UI) | `docs/f8-brief` | #30 | concluída | Brief dos 2 blocos da F8 em `docs/fases/F8-brief.md` |
 | F8 Transações (UI) | `feat/front-transacoes` | #31 | concluída | Blocos 1 e 2 concluídos e conferidos no `navegador-teste` (lista, filtros persistidos vinculados ao `userId`, paginação, exclusão, modal criar/editar e isolamento; 215 testes no front e 369 no back verdes) |
 | F9 Brief (dashboard e perfil) | `docs/f9-brief` | #32 | concluída | Brief dos 2 blocos da F9 em `docs/fases/F9-brief.md` |
-| F9 Dashboard e Perfil | `feat/front-dashboard-perfil` | — | pronta para PR | Blocos 1 (Dashboard) e 2 (Perfil) concluídos e conferidos no `navegador-teste` com isolamento entre contas; 238 testes no front e 369 no back verdes |
+| F9 Dashboard e Perfil | `feat/front-dashboard-perfil` | #33 | concluída | Blocos 1 (Dashboard) e 2 (Perfil) concluídos e conferidos no `navegador-teste` com isolamento entre contas; 238 testes no front e 369 no back verdes |
+| F10 Brief (revisão final) | `docs/f10-brief` | #34 | concluída | Brief dos 3 blocos da F10 em `docs/fases/F10-brief.md` |
+| F10 Revisão final | `chore/revisao-final` | — | em andamento | Bloco 1 concluído e conferido no `navegador-teste` (241 testes no front e 369 no back verdes); aguardando Blocos 2 e 3 |
