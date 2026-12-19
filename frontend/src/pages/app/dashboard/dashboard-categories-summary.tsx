@@ -31,15 +31,15 @@ export function DashboardCategoriesSummary({
       />
 
       {hasCategoriesWithTransactions ? (
-        <ul className="divide-y divide-gray-200">
+        <ul className="py-2">
           {categories.map((category) => (
-            <li key={category.id} className="flex items-center justify-between gap-3 px-6 py-4">
+            <li key={category.id} className="flex items-center justify-between gap-3 px-6 py-3">
               <div className="min-w-0">
                 <CategoryTag title={category.title} color={category.color} />
               </div>
 
               <div className="flex shrink-0 items-center gap-3">
-                <span className="text-xs whitespace-nowrap text-gray-500 tabular-nums">
+                <span className="text-sm whitespace-nowrap text-gray-500 tabular-nums">
                   {formatItemCount(category.transactionCount)}
                 </span>
                 <span className="min-w-24 text-right text-sm font-semibold whitespace-nowrap text-gray-800 tabular-nums">
