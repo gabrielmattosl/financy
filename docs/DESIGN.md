@@ -85,7 +85,7 @@ Inter em tudo. Texto principal 16px (`text-base`) em subtítulos de página e do
 - Header fixo no topo: logo à esquerda, links "Dashboard · Transações · Categorias" (ativo em `brand-base` e peso 600), avatar redondo com iniciais à direita (leva ao Perfil).
 - Conteúdo centralizado, largura máxima `1280px` (`--container-content`), margem lateral `48px` no desktop (largura útil `1184px` em `1280px`; `24px` abaixo de `1024px`), `48px` entre cabeçalho e conteúdo no desktop e espaçamento vertical entre blocos `24px`.
 - Grades: dashboard com 3 cards de resumo; categorias com 3 cards de resumo e grid de cartões (3 colunas).
-- Páginas de login e cadastro: card central (448px, padding 32px, medido no Figma) sobre o fundo `gray-100`, logo acima.
+- Páginas de login e cadastro: logo e card central (448px, padding 32px, medido no Figma) alinhados ao topo (logo a 48px do topo) sobre o fundo `gray-100`.
 
 ## Elevação e forma
 

@@ -91,7 +91,7 @@ export function SignIn() {
 
       <div className="flex flex-col gap-1 text-center">
         <h1 className="text-xl font-bold text-gray-800">Fazer login</h1>
-        <p className="text-sm text-gray-600">Entre na sua conta para continuar</p>
+        <p className="text-base text-gray-600">Entre na sua conta para continuar</p>
       </div>
 
       {credentialsError && (
@@ -142,7 +142,7 @@ export function SignIn() {
           <button
             type="button"
             onClick={() => toast.info(MESSAGES.comingSoon)}
-            className="text-brand-base hover:text-brand-dark focus-visible:ring-brand-base rounded-sm text-sm font-medium focus-visible:ring-2 focus-visible:outline-none"
+            className="rounded-sm text-sm font-medium text-brand-base hover:text-brand-dark focus-visible:ring-2 focus-visible:ring-brand-base focus-visible:outline-none"
           >
             Recuperar senha
           </button>
