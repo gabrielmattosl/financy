@@ -1,3 +1,4 @@
+// Figma: Header › avatar com iniciais
 import { Link } from 'react-router';
 
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';

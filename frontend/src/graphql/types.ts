@@ -1,3 +1,4 @@
+// Espelha backend/schema.graphql. Tipos escritos à mão: o graphql-codegen foi cortado por prazo (FSD 11.4).
 export type TransactionType = 'INCOME' | 'EXPENSE';
 
 export type CategoryIcon =

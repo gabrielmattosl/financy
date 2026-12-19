@@ -1,3 +1,4 @@
+// Figma: Style Guide › Input (campo de senha com mostrar/ocultar)
 import { Eye, EyeClosed, Lock } from 'lucide-react';
 import { useState } from 'react';
 

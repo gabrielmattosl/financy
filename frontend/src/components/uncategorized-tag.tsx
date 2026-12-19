@@ -1,3 +1,4 @@
+// Sem equivalente no Figma: estado definido no DESIGN.md (Tag "Sem categoria")
 import { Tag } from 'lucide-react';
 
 import { cn } from '@/lib/utils';

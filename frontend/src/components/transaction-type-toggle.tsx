@@ -1,3 +1,4 @@
+// Figma: Modal Nova transação › controle Despesa / Receita
 import { CircleArrowDown, CircleArrowUp, type LucideIcon } from 'lucide-react';
 
 import type { TransactionType } from '@/graphql/types';

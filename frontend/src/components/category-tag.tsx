@@ -1,3 +1,4 @@
+// Figma: Style Guide › Tag
 import type { CategoryColor } from '@/graphql/types';
 import { CATEGORY_COLOR_MAP } from '@/lib/constants';
 import { cn } from '@/lib/utils';

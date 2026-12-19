@@ -1,3 +1,4 @@
+// Figma: Style Guide › ícone de categoria
 import type { CategoryColor, CategoryIcon as CategoryIconName } from '@/graphql/types';
 import { CATEGORY_COLOR_MAP, CATEGORY_ICON_MAP } from '@/lib/constants';
 import { cn } from '@/lib/utils';

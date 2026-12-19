@@ -1,3 +1,4 @@
+// Figma: Header › link de navegação
 import { Link, type LinkProps, useLocation } from 'react-router';
 
 import { cn } from '@/lib/utils';

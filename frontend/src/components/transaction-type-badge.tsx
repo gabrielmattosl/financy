@@ -1,3 +1,4 @@
+// Figma: Style Guide › Tipo de transação (Entrada / Saída)
 import { CircleArrowDown, CircleArrowUp, type LucideIcon } from 'lucide-react';
 
 import type { TransactionType } from '@/graphql/types';

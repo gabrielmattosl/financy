@@ -1,3 +1,4 @@
+// Sem equivalente no Figma: estado definido no DESIGN.md (Estados que o Figma não traz)
 import { Skeleton } from '@/components/ui/skeleton';
 
 interface AuthCheckingSkeletonProps {

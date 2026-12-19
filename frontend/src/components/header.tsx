@@ -1,3 +1,4 @@
+// Figma: Header (Dashboard, Transações, Categorias e Perfil)
 import { ChevronDown } from 'lucide-react';
 import { Link } from 'react-router';
 

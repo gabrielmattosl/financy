@@ -1,3 +1,4 @@
+// Sem equivalente no Figma: estado definido no DESIGN.md (Estados que o Figma não traz)
 import { CircleAlert } from 'lucide-react';
 import { useState } from 'react';
 
