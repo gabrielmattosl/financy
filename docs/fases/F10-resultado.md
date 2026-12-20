@@ -3329,3 +3329,202 @@ Notas do tour (nenhuma correção realizada):
 - **Observação de automação no passo `13`:** ao preencher `Descrição` com 115 caracteres via CDP `fill`, o contador permaneceu momentaneamente estagnado até um evento real de teclado (`press_key`), quando atualizou imediatamente para `116/120` (com `Backspace`, `115/120`). Não se confirmou como bug de aplicação.
 - **Console:** zero erros (`types: ["error"]` vazio) e 1 issue de acessibilidade não-erro: `[issue] No label associated with a form field (count: 2)`.
 - **Servidores:** ambos encerrados ao final do tour (`task-47` e `task-48` cancelados).
+
+
+## Ajuste final
+
+Executado na branch `chore/revisao-final` a partir de `715e525`.
+
+### Commits do ajuste final
+- `728b268` — `fix(front): centralizar menu do cabeçalho e ajustar espaçamento entre links`
+- `5e16c72` — `fix(front): redistribuir colunas dos filtros de transações para exibir período completo`
+- `2dfa55c` — `test(front): cobrir manutenção de título e campos ao fechar modal de edição` (vermelho)
+- `48ca7da` — `fix(front): manter título e campos da edição ao fechar modais` (verde)
+- `8d812ca` — `refactor(front): aplicar guard clause no reset dos modais de edição` (refatorar)
+- `1a618b7` — `fix(front): associar rótulos de ícone e cor aos grupos no modal de categoria`
+
+### Antes / depois medido
+
+| Item | Antes | Depois (medido no `navegador-teste`) |
+|---|---|---|
+| 1. Menu do cabeçalho (`header.tsx`) | ~50 px à direita do centro (`justify-between` com logo 134 px e avatar 32 px) e 32 px entre textos dos links (`gap-6` + `px-1`) | Em `1280×800` (`clientWidth: 1265`, barra vertical de 15 px): centro do cabeçalho `632,5 px`, centro do `<nav>` **`632,49 px`** (0,01 px do centro do cabeçalho; `-7,51 px` de `640` apenas pela scrollbar vertical). Espaço entre textos: `Dashboard → Transações = 24 px`, `Transações → Categorias = 24 px` (`boxGapPx = 16 px`). Em `768×900`: centro `376,49 px` (cabeçalho `376,5 px`), sem sobreposição nem overflow (`scrollWidth: 753`). Em `640×800`: `<nav>` oculto, botão `Menu` visível e alinhado à direita (`24 px` da borda). |
+| 2. Select de mês (`transaction-filters-bar.tsx`) | `"Todos os períodos"` cortado como `"Todos os p"` sem reticências em `1280 px` (prints 27, 28, 34) | Em `1280×800`, com os filtros no valor mais longo (`Entrada`, `Sem categoria`, `Todos os períodos`, `Todos`): todos `fits: true` — `Tipo` `58,09 / 81 px`; `Categoria` `109,25 / 129 px`; `Mês` `140,16 / 193 px`; `Ano` `46,52 / 73 px`; `Buscar` (`"Buscar por descrição"`) `161,73 / 175,25 px`; `Limpar filtros` `100,89 / 143 px`. |
+| 3. Modais ao fechar edição (`transaction-dialog.tsx`, `category-dialog.tsx`, `transactions.tsx`, `categories.tsx`) | Ao fechar/salvar edição, aparecia `"Nova transação"` / `"Nova categoria"` vazio por um instante (print 29) | `MutationObserver` no `navegador-teste`: `Editar transação` permaneceu `{ state: "closed", title: "Editar transação", descValue: "Almoço no restaurante central" }` até desmontar; `Editar categoria` permaneceu `{ state: "closed", title: "Editar categoria", titleValue: "Alimentação" }` até desmontar. |
+| 4. Campos sem rótulo apontados pelo Chrome | `msgid=14 [issue] No label associated with a form field (count: 2)` ao abrir modal de categoria | Os 2 elementos eram `<Label>` sem `htmlFor` em `frontend/src/pages/app/categories/category-appearance-pickers.tsx` (`Ícone` e `Cor`). Trocados por `<span id="...">` associado via `role="group"` e `aria-labelledby`. Após recarregar `/categorias` e abrir o modal: 0 issues de label e 0 erros no console (`orphanLabels: []`). Nota: no modal de transação existe um `<select aria-hidden="true" tabindex="-1">` interno do Radix que gera apenas avisos de autofill (`autocomplete` / `id or name`), não o issue de rótulo; não alterado. |
+
+### Ciclo TDD — Item 3 (fechamento dos modais de edição)
+
+- **Vermelho** (`2dfa55c`): adicionados 4 testes (2 em `transaction-dialog.test.tsx` e 2 em `category-dialog.test.tsx`, cobrindo o modal isolado e a página inteira `Transactions` / `Categories`, com simulação de `animationName: 'fadeOut'` para manter o `DialogContent` montado enquanto `data-state="closed"`). Os 252 testes já existentes permaneceram verdes porque nenhum deles verificava o estado intermediário `data-state="closed"` durante a animação de saída; os 4 novos testes falharam pelos motivos esperados:
+```text
+ ❯ src/pages/app/categories/category-dialog.test.tsx (4 tests | 2 failed) 887ms
+   ❯ CategoryDialog (4)
+     ✓ não fecha com Esc nem com clique fora enquanto salva 372ms
+     ✓ fecha com Esc sem salvar e reabre com os campos limpos 175ms
+     × mantém título "Editar categoria" e campos preenchidos enquanto fecha 89ms
+     × mantém título "Editar categoria" na página Categorias ao fechar e abre limpo ao criar 248ms
+
+ ❯ src/components/transaction-dialog.test.tsx (4 tests | 2 failed) 1098ms
+   ❯ TransactionDialog (4)
+     ✓ não fecha com Esc nem com clique fora enquanto salva 372ms
+     ✓ fecha com Esc sem salvar e reabre com os campos limpos 231ms
+     × mantém título "Editar transação" e campos preenchidos enquanto fecha 109ms
+     × mantém título "Editar transação" na página Transações ao fechar e abre limpo ao criar 382ms
+
+ FAIL  src/components/transaction-dialog.test.tsx > TransactionDialog > mantém título "Editar transação" e campos preenchidos enquanto fecha
+AssertionError: expected '' to be 'Almoço' // Object.is equality
+
+ FAIL  src/components/transaction-dialog.test.tsx > TransactionDialog > mantém título "Editar transação" na página Transações ao fechar e abre limpo ao criar
+TestingLibraryElementError: Unable to find an accessible element with the role "heading" and name "Editar transação"
+
+ FAIL  src/pages/app/categories/category-dialog.test.tsx > CategoryDialog > mantém título "Editar categoria" e campos preenchidos enquanto fecha
+AssertionError: expected '' to be 'Alimentação' // Object.is equality
+
+ FAIL  src/pages/app/categories/category-dialog.test.tsx > CategoryDialog > mantém título "Editar categoria" na página Categorias ao fechar e abre limpo ao criar
+TestingLibraryElementError: Unable to find an accessible element with the role "heading" and name "Editar categoria"
+
+ Test Files  2 failed | 22 passed (24)
+      Tests  4 failed | 252 passed (256)
+   Start at  19:56:54
+   Duration  4.49s (environment 57%, import 27%, tests 11%, transform 4%, setup 1%)
+```
+- **Verde** (`48ca7da`): `useEffect` dos dois modais passou a chamar `reset(getDefaultValues(...))` somente quando `open` é `true`; `handleCloseDialog` em `transactions.tsx` e `categories.tsx` deixou de zerar `editingTransaction`/`editingCategory`. Nenhum teste do commit vermelho foi alterado.
+- **Refatorar** (`8d812ca`): substituído o `if (open) { reset(...); }` por guard clause `if (!open) { return; }` em `transaction-dialog.tsx` e `category-dialog.tsx`, conforme checklist de estilo do `AGENTS.md`, sem alterar comportamento nem testes.
+
+### Tabela de aceite no navegador (`navegador-teste`, `isolatedContext=ajuste-final`)
+
+| Verificação | Resultado | Evidência medida |
+|---|---|---|
+| Centro do menu em `1280×800` | OK | `headerWidth: 1265`, `navCenterX: 632.49` (centro exato do cabeçalho `632.5`) |
+| Espaço entre links do menu | OK | `Dashboard -> Transações: 24 px`, `Transações -> Categorias: 24 px` |
+| Cabeçalho em `768×900` | OK | `navCenterX: 376.49`, `headerCenterX: 376.5`, sem sobreposição nem overflow (`scrollWidth: 753`) |
+| Botão `Menu` em `640×800` | OK | `<nav>` oculto, botão `Menu` visível à direita com avatar (`24 px` da borda) |
+| 4 selects + busca + botão em `1280×800` | OK | `Entrada` (`58.09/81`), `Sem categoria` (`109.25/129`), `Todos os períodos` (`140.16/193`), `Todos` (`46.52/73`), `Buscar por descrição` (`161.73/175.25`), `Limpar filtros` (`100.89/143`) |
+| Fechar `Editar transação` sem flash | OK | `MutationObserver`: `open` → `closed` manteve `"Editar transação"` e `"Almoço no restaurante central"` → desmontado |
+| Fechar `Editar categoria` sem flash | OK | `MutationObserver`: `open` → `closed` manteve `"Editar categoria"` e `"Alimentação"` → desmontado |
+| Modal de categoria sem issue de label | OK | `list_console_messages(types: ["issue"])` vazio e `types: ["error"]` vazio; `orphanLabels: []`; grupos `category-icon-label` (16 botões) e `category-color-label` (7 botões) |
+
+### Verificações finais do frontend (saídas literais)
+
+#### `npm --prefix frontend run lint`
+```text
+npm notice run financy-frontend@0.0.0 lint
+npm notice run eslint .
+```
+
+#### `npm --prefix frontend run typecheck`
+```text
+npm notice run financy-frontend@0.0.0 typecheck
+npm notice run tsc -p tsconfig.app.json --noEmit && tsc -p tsconfig.node.json --noEmit
+```
+
+#### `npm --prefix frontend test`
+```text
+npm notice run financy-frontend@0.0.0 test
+npm notice run vitest run
+
+ RUN  v5.1.2 /home/gabezin/projetos/financy/frontend
+
+
+ Test Files 0 passed (24)
+      Tests 0 passed (0)
+   Start at 20:06:41
+   Duration 905ms
+
+ ❯ src/pages/app/categories/delete-category-dialog.test.tsx [queued]
+
+ Test Files 0 passed (24)
+      Tests 0 passed (0)
+   Start at 20:06:41
+   Duration 1.21s
+
+ ❯ src/components/nav-link.test.tsx [queued]
+ ❯ src/components/query-error-state.test.tsx [queued]
+ ❯ src/components/transaction-dialog.test.tsx [queued]
+ ❯ src/lib/category-validation.test.ts [queued]
+ ❯ src/lib/session.test.ts [queued]
+ ❯ src/lib/transaction-filters.test.ts 0/21
+ ❯ src/pages/app/categories/category-dialog.test.tsx [queued]
+ ❯ src/pages/app/categories/delete-category-dialog.test.tsx [queued]
+ ❯ src/pages/app/profile/profile.test.tsx [queued]
+ ❯ src/pages/app/transactions/delete-transaction-dialog.test.tsx [queued]
+ ❯ src/routes.test.tsx [queued]
+
+ Test Files 0 passed (24)
+      Tests 0 passed (21)
+   Start at 20:06:41
+   Duration 1.31s
+ ✓ src/lib/transaction-filters.test.ts (21 tests) 28ms
+ ✓ src/lib/category-validation.test.ts (27 tests) 16ms
+ ✓ src/lib/session.test.ts (6 tests) 23ms
+ ✓ src/components/nav-link.test.tsx (2 tests) 120ms
+ ✓ src/components/query-error-state.test.tsx (3 tests) 164ms
+ ✓ src/lib/format.test.ts (43 tests) 21ms
+ ✓ src/pages/app/transactions/delete-transaction-dialog.test.tsx (2 tests) 245ms
+ ✓ src/pages/app/categories/delete-category-dialog.test.tsx (2 tests) 239ms
+ ✓ src/store/auth.test.ts (13 tests) 20ms
+ ✓ src/lib/transaction-validation.test.ts (20 tests) 21ms
+ ✓ src/lib/auth-validation.test.ts (21 tests) 18ms
+ ✓ src/lib/utils.test.ts (5 tests) 17ms
+ ✓ src/pages/app/categories/category-dialog.test.tsx (4 tests) 836ms
+   ✓ CategoryDialog (4)
+     ✓ não fecha com Esc nem com clique fora enquanto salva 350ms
+ ✓ src/pages/app/profile/profile.test.tsx (7 tests) 676ms
+ ✓ src/routes.test.tsx (13 tests) 776ms
+ ✓ src/components/transaction-dialog.test.tsx (4 tests) 1057ms
+   ✓ TransactionDialog (4)
+     ✓ não fecha com Esc nem com clique fora enquanto salva 346ms
+     ✓ mantém título "Editar transação" na página Transações ao fechar e abre limpo ao criar 437ms
+ ✓ src/lib/amount-input.test.ts (19 tests) 7ms
+ ✓ src/lib/pagination.test.ts (11 tests) 7ms
+ ✓ src/lib/dates.test.ts (15 tests) 6ms
+ ✓ src/pages/app/categories/delete-category-message.test.ts (3 tests) 4ms
+ ✓ src/lib/session-sync.test.ts (4 tests) 7ms
+ ✓ src/pages/app/profile/profile-helpers.test.ts (6 tests) 4ms
+ ✓ src/pages/app/dashboard/dashboard-helpers.test.ts (3 tests) 3ms
+ ✓ src/lib/apollo.test.ts (2 tests) 5ms
+
+ Test Files  24 passed (24)
+      Tests  256 passed (256)
+   Start at  20:06:41
+   Duration  4.49s (environment 59%, import 27%, tests 11%, transform 3%)
+
+Environment  jsdom was created 24 times · 23.68s total, 59% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+```
+
+#### `npm --prefix frontend run build`
+```text
+npm notice run financy-frontend@0.0.0 build
+npm notice run vite build
+vite v8.4.3 building client environment for production...
+✓ 3150 modules transformed.
+rendering chunks (1)...
+computing gzip size...
+dist/index.html                                              0.46 kB │ gzip:   0.29 kB
+dist/assets/Logo-DqlRxsVm.svg                                6.19 kB │ gzip:   2.33 kB
+dist/assets/inter-vietnamese-wght-normal-DhWuCktV.woff2     10.30 kB
+dist/assets/inter-greek-ext-wght-normal-B3KD7d9_.woff2      11.33 kB
+dist/assets/inter-cyrillic-wght-normal-2agz58b6.woff2       18.78 kB
+dist/assets/inter-greek-wght-normal-Cya7PFu9.woff2          18.90 kB
+dist/assets/inter-cyrillic-ext-wght-normal-msQlbvh4.woff2   25.98 kB
+dist/assets/inter-latin-wght-normal-B-_oQOMI.woff2          48.36 kB
+dist/assets/inter-latin-ext-wght-normal-D1UEuuI2.woff2      85.16 kB
+dist/assets/index-B_GuMCmf.css                              61.91 kB │ gzip:  11.45 kB
+dist/assets/index-CBm2dfo-.js                              940.53 kB │ gzip: 284.35 kB
+
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 914ms
+```
+
+#### `env -C frontend npx prettier --check .`
+```text
+npm notice run financy-frontend@0.0.0 npx
+npm notice run 'prettier' --check .
+Checking formatting...
+.env.env.example.prettierignore.prettierrccomponents.jsoneslint.config.mjsindex.htmlpackage-lock.jsonpackage.jsonpublic/favicon.svgsrc/app.tsxsrc/assets/Logo.svgsrc/components/account-menu.tsxsrc/components/auth-checking-skeleton.tsxsrc/components/category-icon.tsxsrc/components/category-tag.tsxsrc/components/form-field.tsxsrc/components/header.tsxsrc/components/nav-link.test.tsxsrc/components/nav-link.tsxsrc/components/or-divider.tsxsrc/components/password-field.tsxsrc/components/query-error-state.test.tsxsrc/components/query-error-state.tsxsrc/components/transaction-dialog.test.tsxsrc/components/transaction-dialog.tsxsrc/components/transaction-type-badge.tsxsrc/components/transaction-type-toggle.tsxsrc/components/ui/alert-dialog.tsxsrc/components/ui/alert.tsxsrc/components/ui/avatar.tsxsrc/components/ui/button.tsxsrc/components/ui/card.tsxsrc/components/ui/checkbox.tsxsrc/components/ui/dialog.tsxsrc/components/ui/dropdown-menu.tsxsrc/components/ui/input.tsxsrc/components/ui/label.tsxsrc/components/ui/select.tsxsrc/components/ui/separator.tsxsrc/components/ui/skeleton.tsxsrc/components/ui/sonner.tsxsrc/components/ui/spinner.tsxsrc/components/uncategorized-tag.tsxsrc/graphql/categories.tssrc/graphql/create-category.tssrc/graphql/create-transaction.tssrc/graphql/dashboard.tssrc/graphql/delete-category.tssrc/graphql/delete-transaction.tssrc/graphql/login.tssrc/graphql/me.tssrc/graphql/register.tssrc/graphql/transactions.tssrc/graphql/types.tssrc/graphql/update-category.tssrc/graphql/update-profile.tssrc/graphql/update-transaction.tssrc/index.csssrc/lib/amount-input.test.tssrc/lib/amount-input.tssrc/lib/apollo.test.tssrc/lib/apollo.tssrc/lib/auth-validation.test.tssrc/lib/auth-validation.tssrc/lib/category-validation.test.tssrc/lib/category-validation.tssrc/lib/constants.tssrc/lib/dates.test.tssrc/lib/dates.tssrc/lib/env.tssrc/lib/format.test.tssrc/lib/format.tssrc/lib/graphql-errors.tssrc/lib/pagination.test.tssrc/lib/pagination.tssrc/lib/session-sync.test.tssrc/lib/session-sync.tssrc/lib/session.test.tssrc/lib/session.tssrc/lib/text-validation.tssrc/lib/transaction-filters.test.tssrc/lib/transaction-filters.tssrc/lib/transaction-validation.test.tssrc/lib/transaction-validation.tssrc/lib/use-sign-out.tssrc/lib/utils.test.tssrc/lib/utils.tssrc/main.tsxsrc/pages/_layouts/app.tsxsrc/pages/_layouts/auth.tsxsrc/pages/404.tsxsrc/pages/app/categories/categories-empty-state.tsxsrc/pages/app/categories/categories-skeleton.tsxsrc/pages/app/categories/categories.tsxsrc/pages/app/categories/category-appearance-pickers.tsxsrc/pages/app/categories/category-card.tsxsrc/pages/app/categories/category-dialog.test.tsxsrc/pages/app/categories/category-dialog.tsxsrc/pages/app/categories/category-summary-cards.tsxsrc/pages/app/categories/delete-category-dialog.test.tsxsrc/pages/app/categories/delete-category-dialog.tsxsrc/pages/app/categories/delete-category-message.test.tssrc/pages/app/categories/delete-category-message.tssrc/pages/app/dashboard/dashboard-categories-summary.tsxsrc/pages/app/dashboard/dashboard-helpers.test.tssrc/pages/app/dashboard/dashboard-helpers.tssrc/pages/app/dashboard/dashboard-recent-transactions.tsxsrc/pages/app/dashboard/dashboard-section-header.tsxsrc/pages/app/dashboard/dashboard-skeleton.tsxsrc/pages/app/dashboard/dashboard-summary-cards.tsxsrc/pages/app/dashboard/dashboard.tsxsrc/pages/app/profile/profile-header.tsxsrc/pages/app/profile/profile-helpers.test.tssrc/pages/app/profile/profile-helpers.tssrc/pages/app/profile/profile.test.tsxsrc/pages/app/profile/profile.tsxsrc/pages/app/transactions/delete-transaction-dialog.test.tsxsrc/pages/app/transactions/delete-transaction-dialog.tsxsrc/pages/app/transactions/transaction-filters-bar.tsxsrc/pages/app/transactions/transactions-empty-state.tsxsrc/pages/app/transactions/transactions-pagination.tsxsrc/pages/app/transactions/transactions-skeleton.tsxsrc/pages/app/transactions/transactions-table.tsxsrc/pages/app/transactions/transactions.tsxsrc/pages/auth/sign-in.tsxsrc/pages/auth/sign-up.tsxsrc/pages/error.tsxsrc/routes.test.tsxsrc/routes.tsxsrc/store/auth.test.tssrc/store/auth.tssrc/test-setup.tstsconfig.app.jsontsconfig.app.tsbuildinfotsconfig.jsontsconfig.node.jsontsconfig.node.tsbuildinfovite.config.tsvitest.config.tsAll matched files use Prettier code style!
+```

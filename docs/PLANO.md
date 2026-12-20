@@ -28,3 +28,9 @@ Extras (branch `extras`, só depois do envio do desafio): Docker e docker-compos
 - CLI `prisma@6.19.3` possui 4 avisos de vulnerabilidade apenas em devDependencies (`npm audit --omit=dev` limpo; revisão depende de Prisma 7, fora do FSD).
 - Chunk principal do `vite build` no frontend passa de 500 kB (medição de 18/12: 935 kB / 283 kB gzip); opções para depois do envio: separar bibliotecas em chunks próprios (cache) e `lazy` nas rotas.
 - `frontend/.prettierrc` sem `tailwindStylesheet`: o `prettier-plugin-tailwindcss` não reconhece os tokens do `@theme` (`max-w-auth`, `text-brand-base`…) e os ordena como classes desconhecidas; só ordem de classes, sem efeito na tela; configurar depois do envio (reformata ~15 arquivos).
+- Tabela de Transações com rolagem lateral em `768 px` (destino `extras`, depois do envio).
+- Criar categoria de dentro do modal de transação (destino `extras`, depois do envio).
+- Sugestões de título/cor de categoria, cortadas na FSD 11.4 (destino `extras`, depois do envio).
+- Aviso de saldo negativo (destino `extras`, depois do envio).
+
+Aceitos sem ação: barra de rolagem no cadastro com 3 erros em `800 px` de altura (normal); contador que não atualiza com preenchimento automático (efeito da ferramenta, teclado real atualiza).
