@@ -283,7 +283,7 @@ npm --prefix frontend test
 ```
 
 - **Backend (27 arquivos, 369 testes):** validação de ambiente (`env`), hash de senha e JWT, contexto e guarda de autenticação, `format-error`, limite de profundidade GraphQL, `helmet`/`cors`/limite de 100 kb, `logger`, cadastro/login/perfil, categorias (CRUD e overview com `mostUsed`), transações (CRUD, filtros combinados, paginação fixa de 10, datas civis, limites), dashboard e **isolamento entre dois usuários em todas as operações**. Cada arquivo de teste usa um banco SQLite temporário próprio, nunca o banco de desenvolvimento nem `.env`.
-- **Frontend (24 arquivos, 252 testes):** formatação de moeda/data/iniciais/rodapé (`format.ts`), máscara de valor (`amount-input.ts`), utilitários de data e paginação, schemas Zod de autenticação/categoria/transação, store de sessão e escolha de storage (`localStorage`/`sessionStorage`), sincronização entre abas, link de erro `UNAUTHENTICATED` do Apollo, filtros vinculados ao `userId`, helper `cn`, rotas (visitante, autenticado, verificação e 404), estado de erro `QueryErrorState`, perfil e bloqueio de fechamento/reset dos 4 modais.
+- **Frontend (24 arquivos, 256 testes):** formatação de moeda/data/iniciais/rodapé (`format.ts`), máscara de valor (`amount-input.ts`), utilitários de data e paginação, schemas Zod de autenticação/categoria/transação, store de sessão e escolha de storage (`localStorage`/`sessionStorage`), sincronização entre abas, link de erro `UNAUTHENTICATED` do Apollo, filtros vinculados ao `userId`, helper `cn`, rotas (visitante, autenticado, verificação e 404), estado de erro `QueryErrorState`, perfil e bloqueio de fechamento/reset dos 4 modais.
 
 ## 7. Estrutura de pastas
 

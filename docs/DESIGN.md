@@ -101,7 +101,6 @@ Sem sombra nos cartões; borda `gray-200` de 1px, raio 8px. Sombra suave só em 
 - **Tag de categoria**: pílula com fundo `light` e texto `dark` da família da categoria.
 - **Linha de categoria do Dashboard**: tag da categoria, "N itens" e saldo à direita com sinal em `gray-800`: positivo `+ R$ …`, negativo `- R$ …`, zero `R$ 0,00`.
 - **Tag "Sem categoria"**: pílula cinza (`gray-100` de fundo, `gray-600` de texto, ícone `tag`), usada nas transações órfãs e como opção do filtro de categoria.
-- **Atalhos de sugestão de categoria**: fileira de pílulas clicáveis no topo do modal "Nova categoria" (ícone + nome, com a cor da categoria); ao clicar, preenche título, ícone e cor.
 - **Modal de confirmação de exclusão**: título, texto explicativo (para categoria: nº de transações que ficarão sem categoria e que o saldo não muda), botão "Cancelar" (secundário) e botão de excluir em vermelho; ambos seguem a regra de desativar durante a ação.
 - **Tipo da transação**: _Entrada_ verde com `circle-arrow-up`; _Saída_ vermelho com `circle-arrow-down`.
 - **Card de resumo**: no Dashboard, ícone no topo (wallet, circle-arrow-up, circle-arrow-down), rótulo `gray-500`, valor grande `gray-800`. Na tela Categorias, layout horizontal: ícone de 24px à esquerda, valor grande `gray-800` em cima e rótulo em maiúsculas `gray-500` embaixo (`tag` em `gray-700`, `arrow-up-down` em `purple-base` e, em "Categoria mais utilizada", ícone e cor da própria categoria; sem categoria usada, `tag` em `gray-700` e "—").

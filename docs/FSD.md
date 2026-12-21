@@ -18,7 +18,7 @@ Documento autossuficiente: o agente de código implementa o sistema lendo `docs/
 - "Recuperar senha": link visível, apenas mostra o aviso "Em breve". [F][N]
 - Página `/` mostra Entrar (sem sessão) ou Dashboard (com sessão). [E]
 
-**Categorias** [E]: criar, editar, listar, excluir; título (único por pessoa), descrição opcional, ícone (16) e cor (7) [F]; sugestões prontas no modal de criação [N]; excluir categoria com transações é permitido, as transações ficam sem categoria [N].
+**Categorias** [E]: criar, editar, listar, excluir; título (único por pessoa), descrição opcional, ícone (16) e cor (7) [F]; sugestões prontas no modal de criação [N] (cortadas por prazo, ver 11.4); excluir categoria com transações é permitido, as transações ficam sem categoria [N].
 
 **Transações** [E]: criar, editar, listar, excluir; tipo, descrição, data, valor, categoria; filtros de busca, tipo, categoria (inclui "Sem categoria") e período [F][N]; paginação de 10 por página [F]; confirmação antes de excluir [N].
 
@@ -504,7 +504,7 @@ Campos: **Título** (placeholder "Ex. Alimentação"), **Descrição** (campo de
 1. **Cadastro:** preenche nome, e-mail, senha → Cadastrar (botão desativa) → valida → cria conta e sessão → Dashboard. Erros: campo inválido (no campo), `EMAIL_TAKEN`, falha geral (toast).
 2. **Entrada:** e-mail, senha, "Lembrar-me" opcional → Entrar → sessão guardada no storage escolhido → Dashboard. Erro: `INVALID_CREDENTIALS` (aviso no formulário).
 3. **Sessão expirada:** qualquer chamada com `UNAUTHENTICATED` → limpa sessão e cache → entrada com aviso.
-4. **Criar categoria:** Categorias → "+ Nova categoria" → (opcional) clica numa sugestão → ajusta → Salvar → aparece na grade e nos contadores. Erro: título duplicado.
+4. **Criar categoria:** Categorias → "+ Nova categoria" → preenche título, ícone e cor → Salvar → aparece na grade e nos contadores. Erro: título duplicado.
 5. **Editar categoria:** lápis → modal preenchido → Salvar → atualizações refletem nas transações exibidas.
 6. **Excluir categoria:** lixeira (desativa) → confirmação com N → confirma → categoria some; transações permanecem como "Sem categoria"; saldos não mudam.
 7. **Criar transação:** "+ Nova transação" (Dashboard ou Transações) → Despesa/Receita, descrição, data, valor, categoria → Salvar → lista, totais e Dashboard atualizam. Sem categorias: orientado a criar uma.
@@ -560,7 +560,7 @@ Função `logger` própria (sem biblioteca), uma linha JSON por evento na saída
 | **F4** Transações e Dashboard | CRUD, lista com filtros e paginação de 10, `dashboard` | testes: filtros, página fora do intervalo, sem categoria, totais, limites de valor, acesso cruzado |
 | **F5** Front base | Vite, Tailwind v4 com tokens em `@theme` (DESIGN), shadcn, Apollo + tipos do front escritos à mão em `src/graphql/types.ts` (FSD 11.4), rotas, layout/cabeçalho, utilitários de formatação | build e lint ok; rotas privadas redirecionam; testes de `format.ts` |
 | **F6** Entrar e Cadastro | páginas, sessão (Zustand + storage), `Lembrar-me`, logout, expiração | fluxo completo com o backend; testes do store e dos schemas |
-| **F7** Categorias (UI) | página, modal com sugestões, exclusão com confirmação | CRUD visual; estados vazio/carregando; botão desativa durante a ação |
+| **F7** Categorias (UI) | página, modal (sugestões cortadas, ver 11.4), exclusão com confirmação | CRUD visual; estados vazio/carregando; botão desativa durante a ação |
 | **F8** Transações (UI) | página, filtros, paginação, modal, exclusão | idem; "a a b \| N resultados"; filtros combinam |
 | **F9** Dashboard e Perfil | cartões, recentes, resumo por categoria, perfil | valores batem com o backend |
 | **F10** Revisão final | revisão de segurança (seção 10), README (como rodar, variáveis, glossário, mapa Figma→Tailwind), conferência visual com o Figma, checklist dos 22 itens | checklist 100% marcado; repo público com `backend/` e `frontend/`; `main` verde |
