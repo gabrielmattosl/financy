@@ -1,4 +1,3 @@
-import { Label } from '@/components/ui/label';
 import type { CategoryColor, CategoryIcon } from '@/graphql/types';
 import {
   CATEGORY_COLOR_LABELS,
@@ -28,8 +27,17 @@ export function CategoryAppearancePickers({
   return (
     <>
       <div className="space-y-2">
-        <Label className="text-gray-700">Ícone</Label>
-        <div className="grid grid-cols-4 gap-2 sm:grid-cols-8">
+        <span
+          id="category-icon-label"
+          className="block text-sm leading-none font-medium text-gray-700 select-none"
+        >
+          Ícone
+        </span>
+        <div
+          role="group"
+          aria-labelledby="category-icon-label"
+          className="grid grid-cols-4 gap-2 sm:grid-cols-8"
+        >
           {CATEGORY_ICONS.map((icon) => {
             const Icon = CATEGORY_ICON_MAP[icon];
             const isSelected = selectedIcon === icon;
@@ -57,8 +65,13 @@ export function CategoryAppearancePickers({
       </div>
 
       <div className="space-y-2">
-        <Label className="text-gray-700">Cor</Label>
-        <div className="grid grid-cols-7 gap-2">
+        <span
+          id="category-color-label"
+          className="block text-sm leading-none font-medium text-gray-700 select-none"
+        >
+          Cor
+        </span>
+        <div role="group" aria-labelledby="category-color-label" className="grid grid-cols-7 gap-2">
           {CATEGORY_COLORS.map((color) => {
             const colorClasses = CATEGORY_COLOR_MAP[color];
             const isSelected = selectedColor === color;

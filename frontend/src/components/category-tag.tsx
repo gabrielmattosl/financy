@@ -1,3 +1,4 @@
+// Figma: Style Guide › Tag
 import type { CategoryColor } from '@/graphql/types';
 import { CATEGORY_COLOR_MAP } from '@/lib/constants';
 import { cn } from '@/lib/utils';
@@ -14,7 +15,7 @@ export function CategoryTag({ title, color, className }: CategoryTagProps) {
   return (
     <span
       className={cn(
-        'inline-flex max-w-full items-center truncate rounded-full px-3 py-1 text-xs font-medium',
+        'inline-flex max-w-full items-center truncate rounded-full px-3 py-1 text-sm font-medium',
         colorClasses.light,
         colorClasses.dark,
         className,

@@ -1,3 +1,4 @@
+// Figma: Login e Cadastro › divisor "ou"
 import { Separator } from '@/components/ui/separator';
 
 export function OrDivider() {

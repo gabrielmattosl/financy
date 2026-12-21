@@ -1,3 +1,4 @@
+// Figma: Modal Nova transação / Editar transação
 import { useMutation } from '@apollo/client/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { X } from 'lucide-react';
@@ -135,7 +136,11 @@ export function TransactionDialog({
   const isSaving = isSubmitting || isCreating || isUpdating;
 
   useEffect(() => {
-    reset(open ? getDefaultValues(transaction) : getDefaultValues(null));
+    if (!open) {
+      return;
+    }
+
+    reset(getDefaultValues(transaction));
   }, [open, transaction, reset]);
 
   const selectedType = useWatch({ control, name: 'type' }) ?? DEFAULT_TRANSACTION_TYPE;
@@ -213,7 +218,7 @@ export function TransactionDialog({
         onEscapeKeyDown={preventCloseWhileSaving}
         onPointerDownOutside={preventCloseWhileSaving}
         onInteractOutside={preventCloseWhileSaving}
-        className="sm:max-w-auth shadow-overlay max-h-[calc(100vh-2rem)] overflow-y-auto rounded-lg border border-gray-200 bg-white p-6 ring-0"
+        className="shadow-overlay sm:max-w-auth max-h-[calc(100vh-2rem)] overflow-y-auto rounded-lg border border-gray-200 bg-white p-6 ring-0"
       >
         <div className="flex items-start justify-between gap-4">
           <DialogHeader className="gap-1 text-left">
@@ -261,7 +266,7 @@ export function TransactionDialog({
               id="transaction-description"
               type="text"
               maxLength={TRANSACTION_DESCRIPTION_MAX_LENGTH}
-              placeholder="Ex.: Almoço no restaurante"
+              placeholder="Ex. Almoço no restaurante"
               disabled={isSaving}
               aria-invalid={Boolean(descriptionErrorMessage)}
               aria-describedby={
@@ -305,7 +310,7 @@ export function TransactionDialog({
               <div className="relative">
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-sm font-medium text-gray-700"
+                  className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-base font-medium text-gray-700"
                 >
                   R$
                 </span>
@@ -318,7 +323,7 @@ export function TransactionDialog({
                   disabled={isSaving}
                   aria-invalid={Boolean(errors.amountCents)}
                   aria-describedby={errors.amountCents ? 'transaction-amount-error' : undefined}
-                  className="pl-10 tabular-nums"
+                  className="pl-11 tabular-nums"
                 />
               </div>
               {errors.amountCents && (

@@ -29,7 +29,10 @@ export class TransactionResolver {
     return this.transactionService;
   }
 
-  @Query(() => TransactionPage)
+  @Query(() => TransactionPage, {
+    description:
+      'Lista as transações da pessoa logada, 10 por página, com filtros opcionais. Exige sessão.',
+  })
   async transactions(
     @Ctx() context: GraphQLContext,
     @Arg('filter', () => TransactionFilter, { nullable: true })
@@ -42,7 +45,9 @@ export class TransactionResolver {
     return this.getTransactionService().listTransactions(userId, validatedFilter, validatedPage);
   }
 
-  @Mutation(() => Transaction)
+  @Mutation(() => Transaction, {
+    description: 'Cria uma nova transação para a pessoa logada. Exige sessão.',
+  })
   async createTransaction(
     @Arg('input', () => TransactionInput) input: TransactionInput,
     @Ctx() context: GraphQLContext,
@@ -52,7 +57,9 @@ export class TransactionResolver {
     return this.getTransactionService().createTransaction(userId, validated);
   }
 
-  @Mutation(() => Transaction)
+  @Mutation(() => Transaction, {
+    description: 'Atualiza os dados de uma transação da pessoa logada. Exige sessão.',
+  })
   async updateTransaction(
     @Arg('id', () => ID) id: string,
     @Arg('input', () => TransactionInput) input: TransactionInput,
@@ -63,7 +70,9 @@ export class TransactionResolver {
     return this.getTransactionService().updateTransaction(userId, id, validated);
   }
 
-  @Mutation(() => Boolean)
+  @Mutation(() => Boolean, {
+    description: 'Exclui definitivamente uma transação da pessoa logada. Exige sessão.',
+  })
   async deleteTransaction(
     @Arg('id', () => ID) id: string,
     @Ctx() context: GraphQLContext,

@@ -6,20 +6,9 @@ import { Card } from '@/components/ui/card';
 import type { DashboardCategorySummary } from '@/graphql/types';
 import { ROUTES } from '@/lib/constants';
 import { formatItemCount, formatSignedCurrency } from '@/lib/format';
-import { cn } from '@/lib/utils';
 
-import {
-  type BalanceTone,
-  getBalanceTone,
-  getDashboardCategoriesEmptyMessage,
-} from './dashboard-helpers';
+import { getDashboardCategoriesEmptyMessage } from './dashboard-helpers';
 import { DashboardSectionHeader } from './dashboard-section-header';
-
-const BALANCE_TONE_CLASS: Record<BalanceTone, string> = {
-  positive: 'text-success',
-  negative: 'text-danger',
-  neutral: 'text-gray-500',
-};
 
 interface DashboardCategoriesSummaryProps {
   categories: DashboardCategorySummary[];
@@ -42,32 +31,23 @@ export function DashboardCategoriesSummary({
       />
 
       {hasCategoriesWithTransactions ? (
-        <ul className="divide-y divide-gray-200">
-          {categories.map((category) => {
-            const balanceTone = getBalanceTone(category.balanceCents);
+        <ul className="py-2">
+          {categories.map((category) => (
+            <li key={category.id} className="flex items-center justify-between gap-3 px-6 py-3">
+              <div className="min-w-0">
+                <CategoryTag title={category.title} color={category.color} />
+              </div>
 
-            return (
-              <li key={category.id} className="flex items-center justify-between gap-3 px-6 py-4">
-                <div className="min-w-0">
-                  <CategoryTag title={category.title} color={category.color} />
-                </div>
-
-                <div className="flex shrink-0 items-center gap-3">
-                  <span className="text-xs whitespace-nowrap text-gray-500 tabular-nums">
-                    {formatItemCount(category.transactionCount)}
-                  </span>
-                  <span
-                    className={cn(
-                      'min-w-24 text-right text-sm font-semibold whitespace-nowrap tabular-nums',
-                      BALANCE_TONE_CLASS[balanceTone],
-                    )}
-                  >
-                    {formatSignedCurrency(category.balanceCents)}
-                  </span>
-                </div>
-              </li>
-            );
-          })}
+              <div className="flex shrink-0 items-center gap-3">
+                <span className="text-sm whitespace-nowrap text-gray-500 tabular-nums">
+                  {formatItemCount(category.transactionCount)}
+                </span>
+                <span className="min-w-24 text-right text-sm font-semibold whitespace-nowrap text-gray-800 tabular-nums">
+                  {formatSignedCurrency(category.balanceCents)}
+                </span>
+              </div>
+            </li>
+          ))}
         </ul>
       ) : (
         <div className="flex flex-col items-center justify-center gap-3 px-6 py-12 text-center">

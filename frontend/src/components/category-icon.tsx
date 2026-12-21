@@ -1,3 +1,4 @@
+// Figma: Style Guide › ícone de categoria
 import type { CategoryColor, CategoryIcon as CategoryIconName } from '@/graphql/types';
 import { CATEGORY_COLOR_MAP, CATEGORY_ICON_MAP } from '@/lib/constants';
 import { cn } from '@/lib/utils';
@@ -15,7 +16,7 @@ export function CategoryIcon({ icon, color, className }: CategoryIconProps) {
   return (
     <div
       className={cn(
-        'flex size-10 shrink-0 items-center justify-center rounded-full',
+        'flex size-10 shrink-0 items-center justify-center rounded-lg',
         colorClasses.light,
         className,
       )}

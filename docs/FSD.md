@@ -22,7 +22,7 @@ Documento autossuficiente: o agente de código implementa o sistema lendo `docs/
 
 **Transações** [E]: criar, editar, listar, excluir; tipo, descrição, data, valor, categoria; filtros de busca, tipo, categoria (inclui "Sem categoria") e período [F][N]; paginação de 10 por página [F]; confirmação antes de excluir [N].
 
-**Dashboard** [F]: saldo total, receitas e despesas do mês, 5 transações recentes, resumo por categoria com saldo (entradas − saídas) com sinal e cor [N].
+**Dashboard** [F]: saldo total, receitas e despesas do mês, 5 transações recentes, resumo por categoria com saldo (entradas − saídas) com sinal [N].
 
 ### 1.3 Fora do escopo (não implementar)
 Ver seção 13.
@@ -46,7 +46,7 @@ Toda ação assíncrona desativa o botão que a disparou assim que é clicado e 
 | Frontend | React 19 + Vite, sem framework [E]; React Router; Apollo Client [E: GraphQL] |
 | UI | Tailwind CSS v4 (`@tailwindcss/vite`, tokens em `@theme`), shadcn/ui (Radix), lucide-react, fonte Inter |
 | Formulários | React Hook Form + Zod; estado de sessão com Zustand |
-| Tipos do front | graphql-codegen lendo `backend/schema.graphql` (gerado por `schema:emit` e versionado; não depende do servidor ligado) |
+| Tipos do front | Tipos escritos à mão em `src/graphql/types.ts` (FSD 11.4), espelhando `backend/schema.graphql` (gerado por `schema:emit` e versionado) |
 | Qualidade | ESLint, Prettier, TypeScript estrito |
 | CI | GitHub Actions |
 
@@ -87,7 +87,7 @@ O backend valida tudo na inicialização com Zod (`safeParse`); se algo faltar o
 Implementação: `NODE_ENV` com `z.enum([...]).default('production')` e um `superRefine` consultando um mapa `{ development: 1, test: 1, production: 32 }`.
 
 ### 2.4 Scripts (cada projeto)
-Backend: `dev` (`cross-env NODE_ENV=development`), `build`, `start`, `test` (`cross-env NODE_ENV=test`), `lint`, `typecheck`, `db:migrate` (desenvolvimento), `db:deploy` (aplica migrações existentes), `db:generate`, `schema:emit` (grava `backend/schema.graphql`), `seed` (dados de demonstração opcionais, nunca obrigatórios). Frontend: `dev`, `build`, `preview`, `test`, `lint`, `typecheck`, `codegen` (lê `../backend/schema.graphql`). `cross-env` é dependência de desenvolvimento do backend (funciona também no Windows).
+Backend: `dev` (`cross-env NODE_ENV=development`), `build`, `start`, `test` (`cross-env NODE_ENV=test`), `lint`, `typecheck`, `db:migrate` (desenvolvimento), `db:deploy` (aplica migrações existentes), `db:generate`, `schema:emit` (grava `backend/schema.graphql`). Frontend: `dev`, `build`, `preview`, `test`, `lint`, `typecheck` (tipos do front escritos à mão em `src/graphql/types.ts`, FSD 11.4). `cross-env` é dependência de desenvolvimento do backend (funciona também no Windows).
 
 ### 2.5 Ambientes
 Desenvolvimento local (back na porta 4000, front na 5173). Não há ambiente de homologação nem produção; deploy não faz parte do desafio. O README ensina a executar do zero em menos de 10 comandos.
@@ -221,7 +221,7 @@ Usar **Prisma Migrate**. A migração inicial cria as três tabelas, os índices
 
 ## 5. Contrato da API (GraphQL)
 
-Endpoint único `POST /graphql` (variável `VITE_BACKEND_URL` aponta para ele). Autenticação por cabeçalho `Authorization: Bearer <token>`. Introspecção e página do Apollo ativas só fora de produção (`NODE_ENV`). O esquema é escrito por código (TypeGraphQL); o front gera tipos a partir dele (codegen).
+Endpoint único `POST /graphql` (variável `VITE_BACKEND_URL` aponta para ele). Autenticação por cabeçalho `Authorization: Bearer <token>`. Introspecção e página do Apollo ativas só fora de produção (`NODE_ENV`). O esquema é escrito por código (TypeGraphQL); tipos do front escritos à mão em `src/graphql/types.ts` (FSD 11.4).
 
 ### 5.1 Enumerações
 - `TransactionType`: `INCOME`, `EXPENSE`.
@@ -317,7 +317,7 @@ Erros GraphQL com `extensions.code`:
 | `INTERNAL` | qualquer erro inesperado; mensagem genérica, sem detalhes | |
 
 ### 5.7 Esquema exportado
-`npm run schema:emit` (backend) grava `backend/schema.graphql` com o esquema atual; o arquivo é versionado e o CI verifica que está atualizado. O `codegen` do front lê esse arquivo, então não precisa do servidor ligado.
+`npm run schema:emit` (backend) grava `backend/schema.graphql` com o esquema atual; o arquivo é versionado e o CI verifica que está atualizado. Tipos do front escritos à mão em `src/graphql/types.ts` (FSD 11.4), espelhando esse arquivo.
 
 ---
 
@@ -362,6 +362,7 @@ Regra de texto (título e descrição da categoria), aplicada nesta ordem:
 | `NOT_FOUND` | "Registro não encontrado." |
 | `UNAUTHENTICATED` | "Sua sessão expirou. Entre novamente." |
 | `INTERNAL` / rede | "Não foi possível completar a ação. Tente novamente." |
+| Falha ao carregar dados de tela | "Não foi possível carregar os dados." |
 | Valor inválido | "Informe um valor maior que zero." |
 | Valor acima do teto | "O valor deve ser no máximo R$ 20.000.000,00." |
 | Data inválida ou fora da faixa | "Informe uma data válida." |
@@ -438,9 +439,9 @@ Aparência (cores, tipografia, componentes, estados visuais) está em `docs/DESI
 - **Botões de ação:** desativados assim que clicados, com spinner, até a ação terminar (seção 1.4).
 - **Carregando:** skeleton (cinza) nos cartões, tabela e grade; nunca tela em branco.
 - **Vazio:** ícone + texto central cinza + botão para criar.
-- **Erro:** erro de campo logo abaixo do campo (estado Error); erro geral e sucesso em toast.
+- **Erro:** erro de campo logo abaixo do campo (estado Error); erro geral e sucesso em toast; quando a consulta principal falha sem dados em tela (Dashboard, Transações e Categorias), exibir estado de erro com a mensagem "Não foi possível carregar os dados." e botão "Tentar novamente" (além do toast de `INTERNAL`).
 - **Foco visível** em todo elemento interativo; formulários enviam com Enter.
-- **Formatação:** moeda `R$ 1.234,56` formatada com `Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' })` sobre o **valor absoluto** de `centavos / 100`; o sinal é prefixado à mão: `−` (U+2212) para negativo e `+` para entrada (o `Intl` gera hífen comum); data `dd/mm/aa` obtida **reordenando o texto `YYYY-MM-DD`** (nunca por `new Date`); valores com `font-variant-numeric: tabular-nums`.
+- **Formatação:** moeda `R$ 1.234,56` formatada com `Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' })` sobre o **valor absoluto** de `centavos / 100`; o sinal ASCII é prefixado à mão com espaço (`- R$ 89,50`, `+ R$ 340,25`, saldo negativo `- R$ 1.234,56`); data `dd/mm/aa` obtida **reordenando o texto `YYYY-MM-DD`** (nunca por `new Date`); valores com `font-variant-numeric: tabular-nums`.
 - **Atualização depois de mutações:** toda mutação de categoria ou transação usa `refetchQueries: 'active'` (refaz só as consultas montadas na tela atual, sem aviso de consulta inexistente) e invalida no cache do Apollo os campos afetados das outras telas (`cache.evict` + `cache.gc()` no `update`: transação descarta `transactions`, `categories` e `dashboard`; categoria descarta `transactions` e `dashboard`), para que as outras telas busquem os dados atualizados ao abrir.
 - **Transação sem categoria:** ao lado da descrição usa o ícone `tag` em cinza e a tag "Sem categoria".
 - **Responsivo (mobile-first):** estilos base = tela pequena; `md` (≥768 px) e `lg` (≥1024 px) ampliam. A partir de `lg` o resultado segue o Figma. Abaixo disso: cartões empilhados, tabela dentro de um contêiner com rolagem horizontal, cabeçalho compacto, modais com margem lateral e altura máxima com rolagem. Sem design dedicado para celular.
@@ -456,22 +457,22 @@ Título "Criar conta", subtítulo "Comece a controlar suas finanças ainda hoje"
 
 ### 8.4 Dashboard (`/` com sessão)
 - Três cartões: **Saldo total** (wallet), **Receitas do mês** (circle-arrow-up), **Despesas do mês** (circle-arrow-down). O mês é o do relógio do navegador.
-- **Transações recentes**: 5 itens com ícone da categoria, descrição, data `dd/mm/aa`, tag da categoria (ou "Sem categoria"), valor com sinal e ícone de tipo. Link "Ver todas >" (`/transacoes`) e rodapé "+ Nova transação" (abre o modal).
-- **Categorias**: título com link "Gerenciar >" (`/categorias`); linhas com tag, "N itens" e **saldo** (`+R$` verde, `−R$` vermelho, `R$ 0,00` cinza).
+- **Transações recentes**: 5 itens com ícone da categoria, descrição, data `dd/mm/aa`, tag da categoria (ou "Sem categoria"), valor com sinal em `gray-800` e ícone de tipo colorido. Link "Ver todas >" (`/transacoes`) e rodapé "+ Nova transação" (abre o modal).
+- **Categorias**: título com link "Gerenciar >" (`/categorias`); linhas com tag, "N itens" e **saldo** (`+ R$`, `- R$` ou `R$ 0,00` em `gray-800`).
 - Vazios: "Nenhuma transação ainda." (com botão "+ Nova transação"); em Categorias, "Nenhuma categoria ainda." (com link **Criar categoria** para `/categorias`) quando não há nenhuma categoria cadastrada, ou "Nenhuma categoria com transações ainda." (sem link) quando existem categorias mas nenhuma tem transação. Após criar/editar/excluir transação ou categoria, os dados são recarregados.
 
 ### 8.5 Transações (`/transacoes`)
-- Cabeçalho: título "Transações", subtítulo "Gerencie todas as transações financeiras", botão **+ Nova transação**.
+- Cabeçalho: título "Transações", subtítulo "Gerencie todas as suas transações financeiras", botão **+ Nova transação**.
 - **Filtros:** *Buscar* (ícone search, placeholder "Buscar por descrição", aplica após 400 ms sem digitar); *Tipo* (Todos, Entrada, Saída); *Categoria* (Todas, Sem categoria, cada categoria); *Período* (dois selects, mês e ano; abre no **mês atual**; o ano lista do ano atual menos 10 até o ano atual mais 1, e a opção "Todos os períodos" no select de mês limpa os dois; transações fora dessa faixa aparecem em "Todos os períodos"); botão **Limpar filtros** (volta tudo para "Todos", inclusive o período). Mudar qualquer filtro volta à página 1. Filtros e página guardados no `sessionStorage` da aba (`financy.transactionFilters`), vinculados ao usuário (ignorados se outra pessoa entrar na mesma aba) e apagados com a sessão; a URL não leva parâmetros (decisão do usuário em 16/12).
-- **Tabela:** Descrição (ícone da categoria, ou `tag` cinza se não tiver, + texto), Data, Categoria (tag ou "Sem categoria" cinza), Tipo (Entrada verde / Saída vermelha com ícone), Valor (`+`/`−`, cor), Ações (lixeira vermelha e editar).
+- **Tabela:** Descrição (ícone da categoria, ou `tag` cinza se não tiver, + texto), Data, Categoria (tag ou "Sem categoria" cinza), Tipo (Entrada verde / Saída vermelha com ícone), Valor (`+ R$` / `- R$` em `gray-800`), Ações (lixeira vermelha e editar).
 - **Rodapé:** "a a b | N resultados" (ex.: "1 a 10 | 27 resultados"; singular: "1 a 1 | 1 resultado") e paginação `‹ 1 2 3 ›` com a página ativa em verde; botões desativados nos extremos; com muitas páginas, mostrar janela com reticências. Com `total = 0` o rodapé e a paginação não aparecem (vale o estado vazio).
 - **Excluir:** abre confirmação "Excluir transação?" — "Esta ação não pode ser desfeita." — botões **Cancelar** e **Excluir**. Se a página ficar vazia, voltar à anterior. Toast "Transação excluída."
 - Vazios: sem nenhuma transação, "Nenhuma transação encontrada." + botão; com filtros ativos e sem resultado, "Nada encontrado para esses filtros." + **Limpar filtros**.
 
 ### 8.6 Categorias (`/categorias`)
 - Título "Categorias", subtítulo "Organize suas transações por categorias", botão **+ Nova categoria**.
-- Três cartões: **Total de categorias** (ícone `tag`), **Total de transações** (`arrow-up-down`), **Categoria mais utilizada** (`piggy-bank`; nome, ou "—" se não houver). Ícones estimados; o Figma manda.
-- Grade de cartões (3 colunas no desktop): ícone da categoria em círculo (fundo `light`, ícone `base`), título, descrição, tag, "N itens", ações lixeira e editar. Esses cartões **não** mostram valor em reais.
+- Três cartões (ícone à esquerda, valor grande em cima e rótulo em maiúsculas embaixo): **Total de categorias** (ícone `tag`), **Total de transações** (`arrow-up-down`), **Categoria mais utilizada** (ícone e cor da própria categoria; se nenhuma tiver transação, ícone `tag` cinza e "—").
+- Grade de cartões (4 colunas no desktop): ícone da categoria em quadrado arredondado (fundo `light`, ícone `base`), título, descrição, tag, "N itens", ações lixeira e editar. Esses cartões **não** mostram valor em reais.
 - **Excluir:** ao clicar na lixeira, o botão **daquela linha** desativa e abre a confirmação; ele é reativado ao cancelar ou ao concluir. Texto com N > 1: *"Excluir categoria?" — "A categoria "{título}" será removida. As {N} transações dela ficarão sem categoria e não serão apagadas, então o saldo não muda. Para recategorizá-las, edite uma a uma."*; com N = 1: *"A categoria "{título}" será removida. A 1 transação dela ficará sem categoria e não será apagada, então o saldo não muda. Para recategorizá-la, edite-a."*; com N = 0: *"A categoria "{título}" será removida."* Botões **Cancelar** e **Excluir categoria** (vermelho); ambos desativados enquanto exclui, exceto Cancelar antes de confirmar. Toast "Categoria excluída."
 - Vazio: "Nenhuma categoria ainda." + botão **+ Nova categoria**.
 
@@ -479,7 +480,7 @@ Título "Criar conta", subtítulo "Comece a controlar suas finanças ainda hoje"
 Avatar com iniciais, nome e e-mail. Campo **Nome completo** (editável, 2–80), campo **E-mail** desabilitado com a dica "O e-mail não pode ser alterado". Botão **Salvar alterações** (desativado enquanto o nome não mudou) e botão **Sair da conta** (contorno vermelho). Sucesso: toast "Perfil atualizado."
 
 ### 8.8 Modal de transação
-Título "Nova transação" (ou "Editar transação"), subtítulo "Registre sua despesa ou receita", botão fechar (X). Controle **Despesa / Receita** (padrão Despesa). Campos: **Descrição** (placeholder "Ex.: Almoço no restaurante"); **Data** (seletor; padrão hoje, data local do navegador); **Valor** (prefixo "R$", máscara `0,00` que preenche da direita para a esquerda e converte para centavos; ao colar, só os dígitos são aproveitados; apagar tudo volta a `0,00`; dígitos além do teto de R$ 20.000.000,00 são ignorados); **Categoria** (select; sem categorias: desabilitado, dica "Crie uma categoria primeiro." com link que fecha o modal e leva a `/categorias`). Botão **Salvar** (largura total). Em edição os campos vêm preenchidos; se a transação está sem categoria, o select vem vazio e exige escolha ("Escolha uma categoria."). Fechar (X, Esc, clique fora) descarta e limpa; não fecha enquanto salva. Sucesso: toast, fecha e recarrega os dados.
+Título "Nova transação" (ou "Editar transação"), subtítulo "Registre sua despesa ou receita", botão fechar (X). Controle **Despesa / Receita** (padrão Despesa). Campos: **Descrição** (placeholder "Ex. Almoço no restaurante"); **Data** (seletor; padrão hoje, data local do navegador); **Valor** (prefixo "R$", máscara `0,00` que preenche da direita para a esquerda e converte para centavos; ao colar, só os dígitos são aproveitados; apagar tudo volta a `0,00`; dígitos além do teto de R$ 20.000.000,00 são ignorados); **Categoria** (select; sem categorias: desabilitado, dica "Crie uma categoria primeiro." com link que fecha o modal e leva a `/categorias`). Botão **Salvar** (largura total). Em edição os campos vêm preenchidos; se a transação está sem categoria, o select vem vazio e exige escolha ("Escolha uma categoria."). Fechar (X, Esc, clique fora) descarta e limpa; não fecha enquanto salva. Sucesso: toast, fecha e recarrega os dados.
 
 ### 8.9 Modal de categoria
 Título "Nova categoria" (ou "Editar categoria"), subtítulo "Organize suas transações com categorias", X. **Sugestões** (só ao criar; **Sugestões cortadas por prazo (11.4)**): pílulas clicáveis que preenchem título, ícone e cor; as que a pessoa já tem ficam desativadas:
@@ -494,7 +495,7 @@ Título "Nova categoria" (ou "Editar categoria"), subtítulo "Organize suas tran
 | Educação | book-open | green |
 | Salário | briefcase-business | green |
 
-Campos: **Título** (placeholder "Ex.: Alimentação"), **Descrição** (opcional), **Ícone** (grade com os 16, um selecionado), **Cor** (7 amostras, uma selecionada). Botão **Salvar**. `CATEGORY_DUPLICATE` aparece no campo título. Título e descrição têm limite rígido (`maxLength` 40/120), contador "N/40" ou "N/120" junto ao campo atualizado a cada tecla e repetem a regra de texto do servidor (6.1); ao atingir o limite (ou ao colar texto maior, cortado no limite), borda e contador ficam em vermelho com a mensagem de "longo" da seção 6.2.
+Campos: **Título** (placeholder "Ex. Alimentação"), **Descrição** (campo de 1 linha com a dica "Opcional" abaixo), **Ícone** (grade com os 16, um selecionado), **Cor** (7 amostras, uma selecionada). Botão **Salvar**. `CATEGORY_DUPLICATE` aparece no campo título. Título e descrição têm limite rígido (`maxLength` 40/120), contador "N/40" ou "N/120" junto ao campo atualizado a cada tecla e repetem a regra de texto do servidor (6.1); ao atingir o limite (ou ao colar texto maior, cortado no limite), borda e contador ficam em vermelho com a mensagem de "longo" da seção 6.2.
 
 ---
 
@@ -557,7 +558,7 @@ Função `logger` própria (sem biblioteca), uma linha JSON por evento na saída
 | **F2** Autenticação | `register`, `login`, `me`, `updateProfile`, JWT, bcrypt, contexto e guarda | testes: cadastro, e-mail duplicado, login inválido (mesma mensagem), sem token, token expirado |
 | **F3** Categorias | CRUD, `categories` (overview), saldo por categoria, título único | testes: duplicata, acesso cruzado, excluir mantém transações sem categoria |
 | **F4** Transações e Dashboard | CRUD, lista com filtros e paginação de 10, `dashboard` | testes: filtros, página fora do intervalo, sem categoria, totais, limites de valor, acesso cruzado |
-| **F5** Front base | Vite, Tailwind v4 com tokens em `@theme` (DESIGN), shadcn, Apollo + codegen, rotas, layout/cabeçalho, utilitários de formatação | build e lint ok; rotas privadas redirecionam; testes de `format.ts` |
+| **F5** Front base | Vite, Tailwind v4 com tokens em `@theme` (DESIGN), shadcn, Apollo + tipos do front escritos à mão em `src/graphql/types.ts` (FSD 11.4), rotas, layout/cabeçalho, utilitários de formatação | build e lint ok; rotas privadas redirecionam; testes de `format.ts` |
 | **F6** Entrar e Cadastro | páginas, sessão (Zustand + storage), `Lembrar-me`, logout, expiração | fluxo completo com o backend; testes do store e dos schemas |
 | **F7** Categorias (UI) | página, modal com sugestões, exclusão com confirmação | CRUD visual; estados vazio/carregando; botão desativa durante a ação |
 | **F8** Transações (UI) | página, filtros, paginação, modal, exclusão | idem; "a a b \| N resultados"; filtros combinam |

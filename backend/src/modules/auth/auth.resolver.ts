@@ -20,27 +20,37 @@ export class AuthResolver {
     return this.authService;
   }
 
-  @Query(() => User)
+  @Query(() => User, {
+    description: 'Retorna os dados da pessoa autenticada. Exige sessão.',
+  })
   async me(@Ctx() context: GraphQLContext): Promise<User> {
     const userId = requireAuth(context);
     return this.getAuthService().getMe(userId);
   }
 
-  @Mutation(() => AuthPayload)
+  @Mutation(() => AuthPayload, {
+    description:
+      'Cria uma nova conta de usuário e devolve o token JWT com os dados da conta. Pública.',
+  })
   async register(@Arg('input', () => RegisterInput) input: RegisterInput): Promise<AuthPayload> {
     const authService = this.getAuthService();
     const validated = parseOrThrowValidation(registerInputSchema, input);
     return authService.register(validated);
   }
 
-  @Mutation(() => AuthPayload)
+  @Mutation(() => AuthPayload, {
+    description:
+      'Autentica com e-mail e senha e devolve o token JWT com os dados da conta. Pública.',
+  })
   async login(@Arg('input', () => LoginInput) input: LoginInput): Promise<AuthPayload> {
     const authService = this.getAuthService();
     const validated = parseOrThrowValidation(loginInputSchema, input);
     return authService.login(validated);
   }
 
-  @Mutation(() => User)
+  @Mutation(() => User, {
+    description: 'Atualiza o nome da pessoa autenticada. Exige sessão.',
+  })
   async updateProfile(
     @Arg('name', () => String) name: string,
     @Ctx() context: GraphQLContext,

@@ -1,3 +1,4 @@
+// Sem equivalente no Figma: estado definido no DESIGN.md (Tag "Sem categoria")
 import { Tag } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
@@ -10,7 +11,7 @@ export function UncategorizedTag({ className }: UncategorizedTagProps) {
   return (
     <span
       className={cn(
-        'inline-flex max-w-full items-center gap-1.5 truncate rounded-full bg-gray-100 px-3 py-1 text-xs font-medium text-gray-600',
+        'inline-flex max-w-full items-center gap-1.5 truncate rounded-full bg-gray-100 px-3 py-1 text-sm font-medium text-gray-600',
         className,
       )}
     >
@@ -28,7 +29,7 @@ export function UncategorizedIcon({ className }: UncategorizedIconProps) {
   return (
     <div
       className={cn(
-        'flex size-10 shrink-0 items-center justify-center rounded-full bg-gray-100',
+        'flex size-10 shrink-0 items-center justify-center rounded-lg bg-gray-100',
         className,
       )}
     >

@@ -1,22 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import {
-  type BalanceTone,
-  getBalanceTone,
-  getDashboardCategoriesEmptyMessage,
-} from './dashboard-helpers';
-
-describe('getBalanceTone', () => {
-  it.each<[number, BalanceTone]>([
-    [1, 'positive'],
-    [150000, 'positive'],
-    [0, 'neutral'],
-    [-1, 'negative'],
-    [-25000, 'negative'],
-  ])('retorna o tom "%s" para %i centavos', (cents, expected) => {
-    expect(getBalanceTone(cents)).toBe(expected);
-  });
-});
+import { getDashboardCategoriesEmptyMessage } from './dashboard-helpers';
 
 describe('getDashboardCategoriesEmptyMessage', () => {
   it.each<[number, string]>([

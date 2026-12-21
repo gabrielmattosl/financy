@@ -1,3 +1,4 @@
+// Figma: Modal Nova transação › controle Despesa / Receita
 import { CircleArrowDown, CircleArrowUp, type LucideIcon } from 'lucide-react';
 
 import type { TransactionType } from '@/graphql/types';
@@ -53,7 +54,7 @@ export function TransactionTypeToggle({ value, disabled, onChange }: Transaction
             aria-pressed={isActive}
             onClick={() => onChange(option.value)}
             className={cn(
-              'focus-visible:ring-brand-base flex h-11 cursor-pointer items-center justify-center gap-2 rounded-lg border text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50',
+              'focus-visible:ring-brand-base flex h-11 cursor-pointer items-center justify-center gap-2 rounded-lg border text-base font-medium transition-colors focus-visible:ring-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50',
               isActive
                 ? cn(option.activeBorderClass, 'bg-gray-100 text-gray-800')
                 : 'border-transparent bg-transparent text-gray-500 hover:text-gray-700',

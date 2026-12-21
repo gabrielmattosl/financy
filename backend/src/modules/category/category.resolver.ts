@@ -20,13 +20,18 @@ export class CategoryResolver {
     return this.categoryService;
   }
 
-  @Query(() => CategoriesOverview)
+  @Query(() => CategoriesOverview, {
+    description:
+      'Lista as categorias da pessoa logada com totais e a categoria mais utilizada. Exige sessão.',
+  })
   async categories(@Ctx() context: GraphQLContext): Promise<CategoriesOverview> {
     const userId = requireAuth(context);
     return this.getCategoryService().listCategoriesOverview(userId);
   }
 
-  @Mutation(() => Category)
+  @Mutation(() => Category, {
+    description: 'Cria uma nova categoria para a pessoa logada. Exige sessão.',
+  })
   async createCategory(
     @Arg('input', () => CategoryInput) input: CategoryInput,
     @Ctx() context: GraphQLContext,
@@ -36,7 +41,10 @@ export class CategoryResolver {
     return this.getCategoryService().createCategory(userId, validated);
   }
 
-  @Mutation(() => Category)
+  @Mutation(() => Category, {
+    description:
+      'Atualiza título, descrição, ícone e cor de uma categoria da pessoa logada. Exige sessão.',
+  })
   async updateCategory(
     @Arg('id', () => ID) id: string,
     @Arg('input', () => CategoryInput) input: CategoryInput,
@@ -47,7 +55,10 @@ export class CategoryResolver {
     return this.getCategoryService().updateCategory(userId, id, validated);
   }
 
-  @Mutation(() => Boolean)
+  @Mutation(() => Boolean, {
+    description:
+      'Exclui uma categoria da pessoa logada, mantendo suas transações sem categoria. Exige sessão.',
+  })
   async deleteCategory(
     @Arg('id', () => ID) id: string,
     @Ctx() context: GraphQLContext,

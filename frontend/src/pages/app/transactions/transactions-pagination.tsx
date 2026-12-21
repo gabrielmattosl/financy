@@ -9,6 +9,7 @@ interface TransactionsPaginationProps {
   pageSize: number;
   total: number;
   totalPages: number;
+  isLoading?: boolean;
   onPageChange: (page: number) => void;
 }
 
@@ -17,6 +18,7 @@ export function TransactionsPagination({
   pageSize,
   total,
   totalPages,
+  isLoading = false,
   onPageChange,
 }: TransactionsPaginationProps) {
   if (total <= 0) {
@@ -35,7 +37,7 @@ export function TransactionsPagination({
           type="button"
           variant="outline"
           size="icon"
-          disabled={page <= 1}
+          disabled={page <= 1 || isLoading}
           onClick={() => onPageChange(page - 1)}
           aria-label="Página anterior"
         >
@@ -63,6 +65,7 @@ export function TransactionsPagination({
               type="button"
               variant={isCurrent ? 'default' : 'outline'}
               size="icon"
+              disabled={isLoading}
               onClick={() => onPageChange(item)}
               aria-label={`Página ${item}`}
               aria-current={isCurrent ? 'page' : undefined}
@@ -77,7 +80,7 @@ export function TransactionsPagination({
           type="button"
           variant="outline"
           size="icon"
-          disabled={page >= totalPages}
+          disabled={page >= totalPages || isLoading}
           onClick={() => onPageChange(page + 1)}
           aria-label="Próxima página"
         >

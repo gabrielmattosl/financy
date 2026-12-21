@@ -56,7 +56,7 @@ export function DashboardRecentTransactions({
               return (
                 <li
                   key={transaction.id}
-                  className="flex flex-wrap items-center justify-between gap-3 px-6 py-4"
+                  className="flex flex-wrap items-center justify-between gap-3 px-6 py-4 sm:grid sm:grid-cols-[minmax(0,1fr)_10rem_10.5rem] sm:items-center sm:gap-4"
                 >
                   <div className="flex min-w-0 flex-1 items-center gap-3">
                     {transaction.category ? (
@@ -68,16 +68,16 @@ export function DashboardRecentTransactions({
                       <UncategorizedIcon />
                     )}
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-medium text-gray-800">
+                      <p className="truncate text-base font-medium text-gray-800">
                         {transaction.description}
                       </p>
-                      <p className="text-xs text-gray-500 tabular-nums">
+                      <p className="text-sm text-gray-500 tabular-nums">
                         {formatCivilDate(transaction.date)}
                       </p>
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-4">
+                  <div className="min-w-0 sm:flex sm:justify-center">
                     {transaction.category ? (
                       <CategoryTag
                         title={transaction.category.title}
@@ -86,18 +86,13 @@ export function DashboardRecentTransactions({
                     ) : (
                       <UncategorizedTag />
                     )}
+                  </div>
 
-                    <div
-                      className={cn(
-                        'inline-flex items-center gap-1.5 text-sm font-semibold whitespace-nowrap tabular-nums',
-                        colorClass,
-                      )}
-                    >
-                      <span>
-                        {formatTransactionAmount(transaction.amountCents, transaction.type)}
-                      </span>
-                      <Icon className="size-4 shrink-0" aria-hidden="true" />
-                    </div>
+                  <div className="inline-flex items-center gap-1.5 text-sm font-semibold whitespace-nowrap text-gray-800 tabular-nums sm:justify-self-end">
+                    <span>
+                      {formatTransactionAmount(transaction.amountCents, transaction.type)}
+                    </span>
+                    <Icon className={cn('size-4 shrink-0', colorClass)} aria-hidden="true" />
                   </div>
                 </li>
               );
@@ -122,7 +117,7 @@ export function DashboardRecentTransactions({
             <ReceiptText className="size-6 text-gray-500" aria-hidden="true" />
           </div>
           <p className="text-sm text-gray-500">{MESSAGES.noTransactionsYet}</p>
-          <Button type="button" className="h-10" onClick={onCreateTransaction}>
+          <Button type="button" className="h-10 text-sm" onClick={onCreateTransaction}>
             <Plus className="size-4" aria-hidden="true" />
             Nova transação
           </Button>

@@ -13,7 +13,7 @@ export function TransactionsSkeleton() {
         {SKELETON_ROWS.map((item) => (
           <div key={item} className="flex items-center justify-between gap-4 px-6 py-4">
             <div className="flex items-center gap-3">
-              <Skeleton className="size-10 rounded-full bg-gray-200" />
+              <Skeleton className="size-10 rounded-lg bg-gray-200" />
               <Skeleton className="h-4 w-44 bg-gray-200" />
             </div>
             <Skeleton className="hidden h-4 w-16 bg-gray-200 sm:block" />

@@ -3,6 +3,7 @@ import { Plus } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
+import { QueryErrorState } from '@/components/query-error-state';
 import { TransactionDialog } from '@/components/transaction-dialog';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -48,8 +49,11 @@ export function Transactions() {
   const [editingTransaction, setEditingTransaction] = useState<Transaction | null>(null);
   const [deletingTransaction, setDeletingTransaction] = useState<Transaction | null>(null);
 
-  const { data: categoriesData, error: categoriesError } =
-    useQuery<CategoriesQueryData>(CATEGORIES_QUERY);
+  const {
+    data: categoriesData,
+    error: categoriesError,
+    refetch: refetchCategories,
+  } = useQuery<CategoriesQueryData>(CATEGORIES_QUERY);
 
   const categories = useMemo(() => categoriesData?.categories.categories ?? [], [categoriesData]);
 
@@ -67,15 +71,17 @@ export function Transactions() {
     [effectiveFilters],
   );
 
-  const { data, loading, error } = useQuery<TransactionsQueryData, TransactionsQueryVariables>(
-    TRANSACTIONS_QUERY,
-    {
-      variables: {
-        filter: filterVariable,
-        page: effectiveFilters.page,
-      },
+  const {
+    data,
+    loading,
+    error,
+    refetch: refetchTransactions,
+  } = useQuery<TransactionsQueryData, TransactionsQueryVariables>(TRANSACTIONS_QUERY, {
+    variables: {
+      filter: filterVariable,
+      page: effectiveFilters.page,
     },
-  );
+  });
 
   useEffect(() => {
     if (searchInput === filters.search) {
@@ -95,15 +101,26 @@ export function Transactions() {
     }
   }, [userId, effectiveFilters]);
 
+  const queryError = error ?? categoriesError;
+  const hasLoadError = Boolean(queryError && !isUnauthenticatedError(queryError));
+
   useEffect(() => {
-    const queryError = error ?? categoriesError;
-    if (queryError && !isUnauthenticatedError(queryError)) {
+    if (hasLoadError) {
       toast.error(MESSAGES.internal);
     }
-  }, [error, categoriesError]);
+  }, [hasLoadError, queryError]);
 
   const pageData = data?.transactions;
+  const hasQueryError = !loading && !pageData && Boolean(error && !isUnauthenticatedError(error));
   const hasActiveFilters = hasActiveTransactionFilters(effectiveFilters);
+
+  const handleRetry = useCallback(async () => {
+    const requests: Array<Promise<unknown>> = [refetchTransactions()];
+    if (categoriesError) {
+      requests.push(refetchCategories());
+    }
+    await Promise.allSettled(requests);
+  }, [refetchTransactions, refetchCategories, categoriesError]);
 
   const handleTypeChange = useCallback((type: TransactionTypeFilter) => {
     setFilters((current) => ({ ...current, type, page: 1 }));
@@ -138,7 +155,6 @@ export function Transactions() {
 
   const handleCloseDialog = useCallback(() => {
     setIsDialogOpen(false);
-    setEditingTransaction(null);
   }, []);
 
   const handleTransactionDeleted = useCallback(() => {
@@ -154,11 +170,11 @@ export function Transactions() {
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h1 className="text-2xl font-bold text-gray-800">Transações</h1>
-            <p className="text-sm text-gray-500">Gerencie todas as transações financeiras</p>
+            <p className="text-base text-gray-500">Gerencie todas as suas transações financeiras</p>
           </div>
           <Button
             type="button"
-            className="h-10 self-start sm:self-auto"
+            className="h-10 self-start text-sm sm:self-auto"
             onClick={handleOpenCreateDialog}
           >
             <Plus className="size-4" aria-hidden="true" />
@@ -171,6 +187,7 @@ export function Transactions() {
           searchInput={searchInput}
           categories={categories}
           hasActiveFilters={hasActiveFilters}
+          isLoading={loading}
           onSearchInputChange={setSearchInput}
           onTypeChange={handleTypeChange}
           onCategoryChange={handleCategoryChange}
@@ -179,6 +196,8 @@ export function Transactions() {
         />
 
         {loading && !pageData && <TransactionsSkeleton />}
+
+        {hasQueryError && <QueryErrorState refetch={handleRetry} />}
 
         {pageData &&
           (pageData.total > 0 ? (
@@ -194,12 +213,14 @@ export function Transactions() {
                 pageSize={pageData.pageSize}
                 total={pageData.total}
                 totalPages={pageData.totalPages}
+                isLoading={loading}
                 onPageChange={handlePageChange}
               />
             </Card>
           ) : (
             <TransactionsEmptyState
               hasActiveFilters={hasActiveFilters}
+              isLoading={loading}
               onCreateClick={handleOpenCreateDialog}
               onClearFilters={handleClearFilters}
             />

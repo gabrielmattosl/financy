@@ -12,7 +12,7 @@ export function CategoriesEmptyState({ onCreateClick }: CategoriesEmptyStateProp
     <Card className="items-center justify-center gap-4 border border-gray-200 px-6 py-12 text-center ring-0">
       <Tag className="size-10 text-gray-400" aria-hidden="true" />
       <p className="text-sm text-gray-500">Nenhuma categoria ainda.</p>
-      <Button type="button" className="h-10" onClick={onCreateClick}>
+      <Button type="button" className="h-10 text-sm" onClick={onCreateClick}>
         <Plus className="size-4" aria-hidden="true" />
         Nova categoria
       </Button>

@@ -55,7 +55,9 @@ export function CategoryCard({
       </div>
 
       <div className="flex items-center justify-between gap-2 pt-2">
-        <CategoryTag title={category.title} color={category.color} />
+        <div className="min-w-0">
+          <CategoryTag title={category.title} color={category.color} />
+        </div>
         <span className="shrink-0 text-sm text-gray-500 tabular-nums">
           {formatItemCount(category.transactionCount)}
         </span>

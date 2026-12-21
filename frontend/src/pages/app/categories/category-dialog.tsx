@@ -17,11 +17,12 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
-import { Textarea } from '@/components/ui/textarea';
 import { evictCategoryRelatedQueries } from '@/graphql/categories';
 import { CREATE_CATEGORY_MUTATION } from '@/graphql/create-category';
 import type {
   Category,
+  CategoryColor,
+  CategoryIcon,
   CreateCategoryMutationData,
   CreateCategoryMutationVariables,
   UpdateCategoryMutationData,
@@ -36,7 +37,7 @@ import {
   DESCRIPTION_LONG_MESSAGE,
   TITLE_LONG_MESSAGE,
 } from '@/lib/category-validation';
-import { CATEGORY_COLORS, CATEGORY_ICONS, MESSAGES } from '@/lib/constants';
+import { MESSAGES } from '@/lib/constants';
 import {
   applyValidationFieldErrors,
   getGraphQLErrorCode,
@@ -49,8 +50,8 @@ import { CategoryAppearancePickers } from './category-appearance-pickers';
 
 type CategoryFormInput = z.input<typeof categoryFormSchema>;
 
-const DEFAULT_CATEGORY_ICON = CATEGORY_ICONS[0];
-const DEFAULT_CATEGORY_COLOR = CATEGORY_COLORS[0];
+const DEFAULT_CATEGORY_ICON: CategoryIcon = 'BRIEFCASE_BUSINESS';
+const DEFAULT_CATEGORY_COLOR: CategoryColor = 'GREEN';
 const ALLOWED_CATEGORY_FIELDS = new Set<keyof CategoryFormInput>([
   'title',
   'description',
@@ -117,7 +118,11 @@ export function CategoryDialog({ open, category, onClose }: CategoryDialogProps)
   const isSaving = isSubmitting || isCreating || isUpdating;
 
   useEffect(() => {
-    reset(open ? getDefaultValues(category) : getDefaultValues(null));
+    if (!open) {
+      return;
+    }
+
+    reset(getDefaultValues(category));
   }, [open, category, reset]);
 
   const titleValue = useWatch({ control, name: 'title' }) ?? '';
@@ -197,7 +202,7 @@ export function CategoryDialog({ open, category, onClose }: CategoryDialogProps)
         onEscapeKeyDown={preventCloseWhileSaving}
         onPointerDownOutside={preventCloseWhileSaving}
         onInteractOutside={preventCloseWhileSaving}
-        className="sm:max-w-auth shadow-overlay max-h-[calc(100vh-2rem)] overflow-y-auto rounded-lg border border-gray-200 bg-white p-6 ring-0"
+        className="shadow-overlay sm:max-w-auth max-h-[calc(100vh-2rem)] overflow-y-auto rounded-lg border border-gray-200 bg-white p-6 ring-0"
       >
         <div className="flex items-start justify-between gap-4">
           <DialogHeader className="gap-1 text-left">
@@ -239,7 +244,7 @@ export function CategoryDialog({ open, category, onClose }: CategoryDialogProps)
               id="category-title"
               type="text"
               maxLength={CATEGORY_TITLE_MAX_LENGTH}
-              placeholder="Ex.: Alimentação, Saúde, Transporte"
+              placeholder="Ex. Alimentação"
               disabled={isSaving}
               aria-invalid={Boolean(titleErrorMessage)}
               aria-describedby={titleErrorMessage ? 'category-title-error' : undefined}
@@ -255,7 +260,7 @@ export function CategoryDialog({ open, category, onClose }: CategoryDialogProps)
           <div className="space-y-1.5">
             <div className="flex items-center justify-between gap-2">
               <Label htmlFor="category-description" className="text-gray-700">
-                Descrição <span className="font-normal text-gray-500">(opcional)</span>
+                Descrição
               </Label>
               <span
                 className={cn(
@@ -266,19 +271,25 @@ export function CategoryDialog({ open, category, onClose }: CategoryDialogProps)
                 {descriptionLength}/{CATEGORY_DESCRIPTION_MAX_LENGTH}
               </span>
             </div>
-            <Textarea
+            <Input
               id="category-description"
-              rows={2}
+              type="text"
               maxLength={CATEGORY_DESCRIPTION_MAX_LENGTH}
               placeholder="Descrição da categoria"
               disabled={isSaving}
               aria-invalid={Boolean(descriptionErrorMessage)}
-              aria-describedby={descriptionErrorMessage ? 'category-description-error' : undefined}
+              aria-describedby={
+                descriptionErrorMessage ? 'category-description-error' : 'category-description-hint'
+              }
               {...register('description')}
             />
-            {descriptionErrorMessage && (
+            {descriptionErrorMessage ? (
               <p id="category-description-error" role="alert" className="text-danger text-xs">
                 {descriptionErrorMessage}
+              </p>
+            ) : (
+              <p id="category-description-hint" className="text-xs text-gray-500">
+                Opcional
               </p>
             )}
           </div>

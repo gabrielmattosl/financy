@@ -75,21 +75,59 @@ input LoginInput {
 }
 
 type Mutation {
+  """Cria uma nova categoria para a pessoa logada. Exige sessão."""
   createCategory(input: CategoryInput!): Category!
+
+  """Cria uma nova transação para a pessoa logada. Exige sessão."""
   createTransaction(input: TransactionInput!): Transaction!
+
+  """
+  Exclui uma categoria da pessoa logada, mantendo suas transações sem categoria. Exige sessão.
+  """
   deleteCategory(id: ID!): Boolean!
+
+  """Exclui definitivamente uma transação da pessoa logada. Exige sessão."""
   deleteTransaction(id: ID!): Boolean!
+
+  """
+  Autentica com e-mail e senha e devolve o token JWT com os dados da conta. Pública.
+  """
   login(input: LoginInput!): AuthPayload!
+
+  """
+  Cria uma nova conta de usuário e devolve o token JWT com os dados da conta. Pública.
+  """
   register(input: RegisterInput!): AuthPayload!
+
+  """
+  Atualiza título, descrição, ícone e cor de uma categoria da pessoa logada. Exige sessão.
+  """
   updateCategory(id: ID!, input: CategoryInput!): Category!
+
+  """Atualiza o nome da pessoa autenticada. Exige sessão."""
   updateProfile(name: String!): User!
+
+  """Atualiza os dados de uma transação da pessoa logada. Exige sessão."""
   updateTransaction(id: ID!, input: TransactionInput!): Transaction!
 }
 
 type Query {
+  """
+  Lista as categorias da pessoa logada com totais e a categoria mais utilizada. Exige sessão.
+  """
   categories: CategoriesOverview!
+
+  """
+  Retorna saldo total, receitas e despesas do mês informado, 5 transações recentes e resumo por categoria. Exige sessão.
+  """
   dashboard(month: Int!, year: Int!): DashboardSummary!
+
+  """Retorna os dados da pessoa autenticada. Exige sessão."""
   me: User!
+
+  """
+  Lista as transações da pessoa logada, 10 por página, com filtros opcionais. Exige sessão.
+  """
   transactions(filter: TransactionFilter, page: Int = 1): TransactionPage!
 }
 

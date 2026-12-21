@@ -86,7 +86,7 @@ export function SignUp() {
 
       <div className="flex flex-col gap-1 text-center">
         <h1 className="text-xl font-bold text-gray-800">Criar conta</h1>
-        <p className="text-sm text-gray-600">Comece a controlar suas finanças ainda hoje</p>
+        <p className="text-base text-gray-600">Comece a controlar suas finanças ainda hoje</p>
       </div>
 
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-4">

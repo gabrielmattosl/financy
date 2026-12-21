@@ -14,7 +14,7 @@ Roteiro de fases. Prazo final de envio: **20/12/2026** (portal fecha em 21/12). 
 | F7 | Categorias (UI) | `feat/front-categorias` |
 | F8 | Transações (UI) | `feat/front-transacoes` |
 | F9 | Dashboard e Perfil | `feat/front-dashboard-perfil` |
-| F10 | Revisão final | `docs/revisao-final` |
+| F10 | Revisão final | `chore/revisao-final` |
 
 Nota (ordem de corte FSD 11.4): aplicada em 14/12 nos itens 1 a 3 — cortados sugestões no modal de categoria, `seed` e `graphql-codegen` (tipos do front escritos à mão).
 
@@ -24,8 +24,13 @@ Extras (branch `extras`, só depois do envio do desafio): Docker e docker-compos
 
 ## Dívidas técnicas
 - `backend/vitest.config.ts` usa sintaxe ESM em projeto CommonJS, gerando aviso do Vite sobre `configLoader: 'native'` (migrar para `.mts`/`.mjs` se o Vitest exigir no futuro).
-- Busca `contains` no SQLite ignora maiúsculas/minúsculas apenas em letras ASCII (limitação aceita no FSD 4.4; documentar no `README.md` na F10).
+- Busca `contains` no SQLite ignora maiúsculas/minúsculas apenas em letras ASCII (limitação aceita no FSD 4.4; documentada no `README.md`).
 - CLI `prisma@6.19.3` possui 4 avisos de vulnerabilidade apenas em devDependencies (`npm audit --omit=dev` limpo; revisão depende de Prisma 7, fora do FSD).
 - Chunk principal do `vite build` no frontend passa de 500 kB (medição de 18/12: 935 kB / 283 kB gzip); opções para depois do envio: separar bibliotecas em chunks próprios (cache) e `lazy` nas rotas.
-- F10: rótulos dos cartões de resumo quebram em 2 linhas entre 768 e 1023 px.
-- F10: Dashboard, Transações e Categorias ficam em branco (só toast) quando a consulta falha; criar estado de erro comum.
+- `frontend/.prettierrc` sem `tailwindStylesheet`: o `prettier-plugin-tailwindcss` não reconhece os tokens do `@theme` (`max-w-auth`, `text-brand-base`…) e os ordena como classes desconhecidas; só ordem de classes, sem efeito na tela; configurar depois do envio (reformata ~15 arquivos).
+- Tabela de Transações com rolagem lateral em `768 px` (destino `extras`, depois do envio).
+- Criar categoria de dentro do modal de transação (destino `extras`, depois do envio).
+- Sugestões de título/cor de categoria, cortadas na FSD 11.4 (destino `extras`, depois do envio).
+- Aviso de saldo negativo (destino `extras`, depois do envio).
+
+Aceitos sem ação: barra de rolagem no cadastro com 3 erros em `800 px` de altura (normal); contador que não atualiza com preenchimento automático (efeito da ferramenta, teclado real atualiza).

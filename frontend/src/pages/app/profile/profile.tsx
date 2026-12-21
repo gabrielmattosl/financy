@@ -131,7 +131,7 @@ export function Profile() {
   return (
     <>
       <title>Perfil | Financy</title>
-      <div className="max-w-auth mx-auto w-full py-4">
+      <div className="max-w-auth mx-auto w-full py-4 lg:py-0">
         <h1 className="sr-only">Perfil</h1>
         <Card className="border-gray-200 bg-white shadow-none">
           <CardContent className="flex flex-col gap-6 p-8">

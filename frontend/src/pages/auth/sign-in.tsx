@@ -91,7 +91,7 @@ export function SignIn() {
 
       <div className="flex flex-col gap-1 text-center">
         <h1 className="text-xl font-bold text-gray-800">Fazer login</h1>
-        <p className="text-sm text-gray-600">Entre na sua conta para continuar</p>
+        <p className="text-base text-gray-600">Entre na sua conta para continuar</p>
       </div>
 
       {credentialsError && (

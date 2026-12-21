@@ -2,16 +2,19 @@ import { ArrowUpDown, Plus } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { Spinner } from '@/components/ui/spinner';
 import { MESSAGES } from '@/lib/constants';
 
 interface TransactionsEmptyStateProps {
   hasActiveFilters: boolean;
+  isLoading?: boolean;
   onCreateClick: () => void;
   onClearFilters: () => void;
 }
 
 export function TransactionsEmptyState({
   hasActiveFilters,
+  isLoading = false,
   onCreateClick,
   onClearFilters,
 }: TransactionsEmptyStateProps) {
@@ -24,11 +27,18 @@ export function TransactionsEmptyState({
         {hasActiveFilters ? MESSAGES.noFilteredTransactions : MESSAGES.noTransactions}
       </p>
       {hasActiveFilters ? (
-        <Button type="button" variant="outline" className="h-10" onClick={onClearFilters}>
+        <Button
+          type="button"
+          variant="outline"
+          className="h-10 text-sm"
+          disabled={isLoading}
+          onClick={onClearFilters}
+        >
+          {isLoading && <Spinner aria-hidden="true" />}
           Limpar filtros
         </Button>
       ) : (
-        <Button type="button" className="h-10" onClick={onCreateClick}>
+        <Button type="button" className="h-10 text-sm" onClick={onCreateClick}>
           <Plus className="size-4" aria-hidden="true" />
           Nova transação
         </Button>

@@ -5,14 +5,8 @@ import { CategoryTag } from '@/components/category-tag';
 import { TransactionTypeBadge } from '@/components/transaction-type-badge';
 import { Button } from '@/components/ui/button';
 import { UncategorizedIcon, UncategorizedTag } from '@/components/uncategorized-tag';
-import type { Transaction, TransactionType } from '@/graphql/types';
+import type { Transaction } from '@/graphql/types';
 import { formatCivilDate, formatTransactionAmount } from '@/lib/format';
-import { cn } from '@/lib/utils';
-
-const AMOUNT_COLOR_BY_TYPE: Record<TransactionType, string> = {
-  INCOME: 'text-success',
-  EXPENSE: 'text-danger',
-};
 
 interface TransactionsTableProps {
   transactions: Transaction[];
@@ -31,23 +25,23 @@ export function TransactionsTable({
     <div className="overflow-x-auto">
       <table className="w-full min-w-176 border-collapse text-left">
         <thead>
-          <tr className="border-b border-gray-200 text-xs font-medium tracking-wider text-gray-500 uppercase">
-            <th scope="col" className="px-6 py-4">
+          <tr className="border-b border-gray-200 text-xs tracking-wider text-gray-500 uppercase">
+            <th scope="col" className="px-6 py-4 font-normal">
               Descrição
             </th>
-            <th scope="col" className="px-4 py-4">
+            <th scope="col" className="px-4 py-4 text-center font-normal">
               Data
             </th>
-            <th scope="col" className="px-4 py-4">
+            <th scope="col" className="px-4 py-4 text-center font-normal">
               Categoria
             </th>
-            <th scope="col" className="px-4 py-4">
+            <th scope="col" className="px-4 py-4 text-center font-normal">
               Tipo
             </th>
-            <th scope="col" className="px-4 py-4 text-right">
+            <th scope="col" className="px-4 py-4 text-right font-normal">
               Valor
             </th>
-            <th scope="col" className="px-6 py-4 text-right">
+            <th scope="col" className="px-6 py-4 text-right font-normal">
               Ações
             </th>
           </tr>
@@ -71,15 +65,15 @@ export function TransactionsTable({
                     ) : (
                       <UncategorizedIcon />
                     )}
-                    <span className="text-sm font-medium text-gray-800">
+                    <span className="text-base font-medium text-gray-800">
                       {transaction.description}
                     </span>
                   </div>
                 </td>
-                <td className="px-4 py-4 text-sm whitespace-nowrap text-gray-500 tabular-nums">
+                <td className="px-4 py-4 text-center text-sm whitespace-nowrap text-gray-500 tabular-nums">
                   {formatCivilDate(transaction.date)}
                 </td>
-                <td className="px-4 py-4 whitespace-nowrap">
+                <td className="px-4 py-4 text-center whitespace-nowrap">
                   {transaction.category ? (
                     <CategoryTag
                       title={transaction.category.title}
@@ -89,15 +83,10 @@ export function TransactionsTable({
                     <UncategorizedTag />
                   )}
                 </td>
-                <td className="px-4 py-4 whitespace-nowrap">
+                <td className="px-4 py-4 text-center whitespace-nowrap">
                   <TransactionTypeBadge type={transaction.type} />
                 </td>
-                <td
-                  className={cn(
-                    'px-4 py-4 text-right text-sm font-semibold whitespace-nowrap tabular-nums',
-                    AMOUNT_COLOR_BY_TYPE[transaction.type],
-                  )}
-                >
+                <td className="px-4 py-4 text-right text-sm font-semibold whitespace-nowrap text-gray-800 tabular-nums">
                   {formatTransactionAmount(transaction.amountCents, transaction.type)}
                 </td>
                 <td className="px-6 py-4 text-right whitespace-nowrap">

@@ -85,7 +85,7 @@ export function DeleteTransactionDialog({
 
   return (
     <AlertDialog open={transaction !== null} onOpenChange={handleOpenChange}>
-      <AlertDialogContent className="sm:max-w-auth shadow-overlay rounded-lg border border-gray-200 bg-white p-6 ring-0">
+      <AlertDialogContent className="shadow-overlay data-[size=default]:sm:max-w-auth rounded-lg border border-gray-200 bg-white p-6 ring-0">
         <AlertDialogHeader>
           <AlertDialogTitle className="text-lg font-semibold text-gray-800">
             Excluir transação?
@@ -95,14 +95,14 @@ export function DeleteTransactionDialog({
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter className="mx-0 mb-0 border-t-0 bg-transparent p-0 pt-2">
-          <AlertDialogCancel disabled={isDeleting} className="h-10">
+          <AlertDialogCancel disabled={isDeleting} className="h-10 text-sm">
             Cancelar
           </AlertDialogCancel>
           <AlertDialogAction
             variant="destructive"
             disabled={isDeleting}
             onClick={handleConfirm}
-            className="h-10"
+            className="h-10 text-sm"
           >
             {isDeleting && <Spinner />}
             Excluir
